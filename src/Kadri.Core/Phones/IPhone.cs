@@ -21,4 +21,7 @@ public interface IPhone
 
     /// <summary>Copies one file from the phone into <paramref name="destination"/>.</summary>
     void Download(PhoneFile file, Stream destination, CancellationToken cancellationToken);
+
+    /// <summary>Copies the phone's own small preview of a file (a JPEG as a rule). False when it has none.</summary>
+    bool TryDownloadThumbnail(PhoneFile file, Stream destination, CancellationToken cancellationToken) => false;
 }

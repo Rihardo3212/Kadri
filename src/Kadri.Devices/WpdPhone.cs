@@ -166,6 +166,34 @@ public sealed class WpdPhone : IPhone, IDisposable
         }
     }
 
+    public bool TryDownloadThumbnail(PhoneFile file, Stream destination, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_lock)
+        {
+            try
+            {
+                return Wrap(() =>
+                {
+                    _device.Connect(MediaDeviceAccess.GenericRead, MediaDeviceShare.Read, false);
+                    try
+                    {
+                        _device.DownloadThumbnail(file.Path, destination);
+                        return destination.Position > 0;
+                    }
+                    finally
+                    {
+                        _device.Disconnect();
+                    }
+                });
+            }
+            catch (IOException)
+            {
+                return false; // Many phones have no preview for some files.
+            }
+        }
+    }
+
     public void Dispose() => _device.Dispose();
 
     private static WpdPhone? TryOpen(MediaDevice device)

@@ -69,6 +69,97 @@ public sealed class ImportLog : IDisposable
 
     public void Dispose() => _writer.Dispose();
 
+    /// <summary>
+    /// Where library files came from, by their full path in the library, looked up in all logs. For the few files that
+    /// need a hint, not for the whole library.
+    /// </summary>
+    public static IReadOnlyDictionary<string, string> FindOrigins(
+        string logsFolder,
+        IReadOnlySet<string> libraryFiles,
+        CancellationToken cancellationToken = default)
+    {
+        var origins = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (libraryFiles.Count == 0 || !Directory.Exists(logsFolder))
+        {
+            return origins;
+        }
+
+        foreach (var log in Directory.EnumerateFiles(logsFolder, "import-*.csv").Order(StringComparer.Ordinal))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            try
+            {
+                using var stream = new FileStream(log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                using var reader = new StreamReader(stream);
+                while (ReadRow(reader) is { } row)
+                {
+                    if (row.Count == Header.Length && row[6] is "Copied" or "Moved" && libraryFiles.Contains(row[3]))
+                    {
+                        origins[row[3]] = row[2];
+                    }
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Only a hint: go on with the other logs.
+            }
+        }
+
+        return origins;
+    }
+
+    /// <summary>The next row, whose quoted fields may hold commas, quotes and line breaks; null at the end.</summary>
+    internal static List<string>? ReadRow(TextReader reader)
+    {
+        if (reader.Peek() < 0)
+        {
+            return null;
+        }
+
+        var fields = new List<string>();
+        var field = new StringBuilder();
+        var quoted = false;
+        int c;
+        while ((c = reader.Read()) >= 0)
+        {
+            if (quoted)
+            {
+                if (c != '"')
+                {
+                    field.Append((char)c);
+                }
+                else if (reader.Peek() == '"')
+                {
+                    field.Append((char)reader.Read());
+                }
+                else
+                {
+                    quoted = false;
+                }
+            }
+            else if (c == '"')
+            {
+                quoted = true;
+            }
+            else if (c == ',')
+            {
+                fields.Add(field.ToString());
+                field.Clear();
+            }
+            else if (c == '\n')
+            {
+                break;
+            }
+            else if (c != '\r')
+            {
+                field.Append((char)c);
+            }
+        }
+
+        fields.Add(field.ToString());
+        return fields;
+    }
+
     private void WriteRow(IEnumerable<string> fields) => _writer.WriteLine(string.Join(',', fields.Select(Escape)));
 
     internal static string Escape(string field) =>

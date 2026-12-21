@@ -155,8 +155,8 @@ public sealed partial class Importer
             var file = files[i];
             progress?.Report(new ImportProgress(source.Name, ImportStage.Importing, i, files.Count, file.FullPath));
 
-            var result = ImportFile(source, file, index, log, summary, cancellationToken);
-            FileImported?.Invoke(this, new FileImportedEventArgs(source, file.FullPath, result));
+            var (result, libraryPath) = ImportFile(source, file, index, log, summary, cancellationToken);
+            FileImported?.Invoke(this, new FileImportedEventArgs(source, file.FullPath, result, libraryPath));
             if (isStaging && result == ImportResult.Duplicate)
             {
                 leftInStaging.Add(file.FullPath);
@@ -172,7 +172,7 @@ public sealed partial class Importer
         }
     }
 
-    private ImportResult ImportFile(
+    private (ImportResult Result, string? LibraryPath) ImportFile(
         ImportSource source,
         MediaFile file,
         LibraryIndex index,
@@ -195,7 +195,7 @@ public sealed partial class Importer
 
                 summary.Duplicates++;
                 Log(log, source, file, _library.ToFull(existing.LibraryPath), existing.DateTaken, existing.DateSource, ImportResult.Duplicate);
-                return ImportResult.Duplicate;
+                return (ImportResult.Duplicate, _library.ToFull(existing.LibraryPath));
             }
 
             date = _dates.Detect(file.FullPath);
@@ -216,19 +216,19 @@ public sealed partial class Importer
             {
                 summary.Duplicates++;
                 Log(log, source, file, placed.Path, date.Value, date.Source, ImportResult.Duplicate, "Identical file already in the library");
-                return ImportResult.Duplicate;
+                return (ImportResult.Duplicate, placed.Path);
             }
 
             summary.CountAdded(date.Value);
             var result = isStaging ? ImportResult.Moved : ImportResult.Copied;
             Log(log, source, file, placed.Path, date.Value, date.Source, result);
-            return result;
+            return (result, placed.Path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && !DiskSpace.IsFull(ex))
         {
             summary.Failed++;
             Log(log, source, file, null, date.Value, date.Source, ImportResult.Failed, ex.Message);
-            return ImportResult.Failed;
+            return (ImportResult.Failed, null);
         }
     }
 

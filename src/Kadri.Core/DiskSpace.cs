@@ -2,7 +2,7 @@ using Microsoft.Data.Sqlite;
 
 namespace Kadri.Core;
 
-internal static class DiskSpace
+public static class DiskSpace
 {
     private const int HandleDiskFull = unchecked((int)0x80070027);
     private const int DiskFull = unchecked((int)0x80070070);

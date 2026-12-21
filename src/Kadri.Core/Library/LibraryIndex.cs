@@ -149,6 +149,57 @@ public sealed class LibraryIndex : IDisposable
         return files;
     }
 
+    public void SetDateSource(string fingerprint, DateSource source)
+    {
+        using var cmd = Command("UPDATE files SET date_source = $dsrc WHERE fingerprint = $fp", ("$dsrc", source.ToString()), ("$fp", fingerprint));
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>Every file that has a place in the library, with where it is backed up.</summary>
+    public IReadOnlyList<LibraryPhoto> Photos()
+    {
+        using var cmd = Command(
+            """
+            SELECT f.fingerprint, f.library_path, f.size, f.date_taken, f.date_source, f.source_name, f.added_at,
+                   p.fingerprint IS NOT NULL, d.fingerprint IS NOT NULL
+            FROM files f
+            LEFT JOIN uploads p ON p.fingerprint = f.fingerprint AND p.target = $photos
+            LEFT JOIN uploads d ON d.fingerprint = f.fingerprint AND d.target = $drive
+            WHERE f.library_path <> ''
+            """,
+            ("$photos", UploadTargets.GooglePhotos),
+            ("$drive", UploadTargets.GoogleDrive));
+        using var reader = cmd.ExecuteReader();
+        var photos = new List<LibraryPhoto>();
+        while (reader.Read())
+        {
+            photos.Add(new LibraryPhoto(ReadFile(reader), reader.GetBoolean(7), reader.GetBoolean(8)));
+        }
+
+        return photos;
+    }
+
+    /// <summary>When something was last sent to <paramref name="target"/>, in UTC.</summary>
+    public DateTime? LastUpload(string target)
+    {
+        using var cmd = Command("SELECT MAX(uploaded_at) FROM uploads WHERE target = $target", ("$target", target));
+        return cmd.ExecuteScalar() is string value ? DateTime.SpecifyKind(ParseDate(value), DateTimeKind.Utc) : null;
+    }
+
+    /// <summary>When something was last imported from each phone, in UTC, by phone id.</summary>
+    public IReadOnlyDictionary<string, DateTime> LastPhoneImports()
+    {
+        using var cmd = Command("SELECT device_id, MAX(imported_at) FROM phone_imports GROUP BY device_id");
+        using var reader = cmd.ExecuteReader();
+        var phones = new Dictionary<string, DateTime>(StringComparer.Ordinal);
+        while (reader.Read())
+        {
+            phones[reader.GetString(0)] = DateTime.SpecifyKind(ParseDate(reader.GetString(1)), DateTimeKind.Utc);
+        }
+
+        return phones;
+    }
+
     /// <summary>Makes many changes at once, which is far quicker than one by one.</summary>
     public void InTransaction(Action changes)
     {
@@ -272,7 +323,7 @@ public sealed class LibraryIndex : IDisposable
         reader.GetString(1),
         reader.GetInt64(2),
         reader.IsDBNull(3) ? null : ParseDate(reader.GetString(3)),
-        Enum.Parse<DateSource>(reader.GetString(4)),
+        Enum.TryParse<DateSource>(reader.GetString(4), out var source) ? source : DateSource.None,
         reader.GetString(5),
         DateTime.SpecifyKind(ParseDate(reader.GetString(6)), DateTimeKind.Utc));
 

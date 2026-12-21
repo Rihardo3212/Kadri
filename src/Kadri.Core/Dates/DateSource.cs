@@ -8,6 +8,12 @@ public enum DateSource
     Video,
     FileName,
     FileModified,
+
+    /// <summary>Somebody chose the month in "Needs a date"; the day is not known.</summary>
+    Manual,
+
+    /// <summary>No date, and somebody said they don't know it either.</summary>
+    Skipped,
 }
 
 /// <summary>The date a photo or video was taken, in local time, or no date.</summary>

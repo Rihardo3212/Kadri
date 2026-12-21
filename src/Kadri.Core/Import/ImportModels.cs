@@ -88,7 +88,8 @@ public sealed class ImportSummary
 }
 
 /// <param name="SourcePath">The file in the source (for a phone: its copy in staging).</param>
-public sealed record FileImportedEventArgs(ImportSource Source, string SourcePath, ImportResult Result);
+/// <param name="LibraryPath">Where it is in the library, or null when it failed.</param>
+public sealed record FileImportedEventArgs(ImportSource Source, string SourcePath, ImportResult Result, string? LibraryPath);
 
 public enum ImportProblemKind
 {

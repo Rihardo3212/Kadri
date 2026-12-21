@@ -17,7 +17,10 @@ public sealed class AppSettings
 
     public bool UseModifiedDateFallback { get; set; }
 
-    /// <summary>Folders added with "Add folder", shown on the Connect screen.</summary>
+    /// <summary>Phones that were imported from on this PC, so Home can show when that was.</summary>
+    public List<KnownPhone> Phones { get; set; } = [];
+
+    /// <summary>Folders added with "Add folder", shown on the Import screen.</summary>
     public List<string> Folders { get; set; } = [];
 
     /// <summary>
@@ -50,4 +53,15 @@ public sealed class AppSettings
 
     public LayoutOptions Layout(System.Globalization.CultureInfo? monthNames) =>
         new() { Folders = FolderStyle, Naming = FileNaming, MonthNameCulture = monthNames };
+}
+
+/// <summary>A phone Kadri has seen before.</summary>
+public sealed class KnownPhone
+{
+    public string Id { get; set; } = "";
+
+    public string Name { get; set; } = "";
+
+    /// <summary>"Always import from this phone": start by itself when the phone is plugged in while Kadri is open.</summary>
+    public bool AutoImport { get; set; }
 }
