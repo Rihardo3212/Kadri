@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Renders the app icon (src/Kadri.App/Assets/Kadri.ico) from the logo and the README screenshots
+    (docs/screenshots) without a screen, using demo photos in a temp folder. Run it by hand:
+      dotnet run (in tools/Kadri.Screenshots)
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="Avalonia.Skia" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Kadri.App\Kadri.App.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\..\tests\Kadri.Core.Tests\Helpers\TestFiles.cs" Link="TestFiles.cs" />
+  </ItemGroup>
+</Project>

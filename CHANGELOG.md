@@ -18,4 +18,5 @@
   Phones and USB drives appear by themselves; each card shows how many (new) photos it has. The import
   shows progress per source, can be stopped, and ends with a summary and a chart of photos added per year.
   Google Photos sign-in and upload, the optional Google Drive copy, and an update check in Settings.
+- App icon made from the logo, and README screenshots, both rendered by `tools/Kadri.Screenshots` from a demo import.
 - CI (format, build, test on Windows) and release workflow (single-file `Kadri.exe` on `v*` tags).
