@@ -12,19 +12,19 @@
 
     <Border Classes="card">
       <StackPanel Spacing="14">
-        <StackPanel Orientation="Horizontal" Spacing="14">
-          <TextBlock Text="☁️" FontSize="32" VerticalAlignment="Center" />
-          <StackPanel VerticalAlignment="Center">
+        <Grid ColumnDefinitions="Auto,*">
+          <TextBlock Text="☁️" FontSize="32" VerticalAlignment="Center" Margin="0,0,14,0" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
             <TextBlock Classes="h2" Text="{l:T PhotosCardTitle}" />
             <TextBlock Classes="muted" Text="{l:T PhotosCardText}" />
           </StackPanel>
-        </StackPanel>
+        </Grid>
         <TextBlock Text="{Binding StatusText}" />
         <Button Content="{l:T OpenSettings}" Command="{Binding OpenSettingsCommand}" IsVisible="{Binding IsNotSetUp}" />
-        <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding NeedsSignIn}">
-          <Button Classes="accent" Content="{Binding SignInButtonText}" Command="{Binding SignInCommand}" IsEnabled="{Binding !IsSigningIn}" />
-          <TextBlock Classes="muted" Text="{l:T SigningIn}" IsVisible="{Binding IsSigningIn}" VerticalAlignment="Center" />
-        </StackPanel>
+        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding NeedsSignIn}">
+          <Button Classes="accent" Content="{Binding SignInButtonText}" Command="{Binding SignInCommand}" IsEnabled="{Binding !IsSigningIn}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Classes="muted" Text="{l:T SigningIn}" IsVisible="{Binding IsSigningIn}" VerticalAlignment="Center" Margin="12,0,0,0" />
+        </Grid>
         <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding PendingPhotosText}" IsVisible="{Binding !IsNotSetUp}" />
         <Button Classes="accent big" Content="{l:T UploadNew}" Command="{Binding UploadPhotosCommand}"
                 IsEnabled="{Binding CanUploadPhotos}" IsVisible="{Binding !IsNotSetUp}" />
@@ -42,10 +42,10 @@
 
     <Border Classes="card" IsVisible="{Binding DriveEnabled}">
       <StackPanel Spacing="12">
-        <StackPanel Orientation="Horizontal" Spacing="14">
-          <TextBlock Text="🗂️" FontSize="32" VerticalAlignment="Center" />
-          <TextBlock Classes="h2" Text="{l:T DriveCardTitle}" VerticalAlignment="Center" />
-        </StackPanel>
+        <Grid ColumnDefinitions="Auto,*">
+          <TextBlock Text="🗂️" FontSize="32" VerticalAlignment="Center" Margin="0,0,14,0" />
+          <TextBlock Grid.Column="1" Classes="h2" Text="{l:T DriveCardTitle}" VerticalAlignment="Center" />
+        </Grid>
         <TextBlock Text="{Binding DriveCardText}" IsVisible="{Binding DriveHasFolder}" />
         <TextBlock Classes="muted" Text="{l:T DriveSpaceNote}" />
         <TextBlock Classes="warning" Text="{l:T DriveNoFolder}" IsVisible="{Binding !DriveHasFolder}" />

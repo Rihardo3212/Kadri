@@ -29,10 +29,10 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
         <TextBlock Classes="muted" Text="{l:T NothingSelected}" IsVisible="{Binding !HasRows}" />
-        <StackPanel Orientation="Horizontal" Spacing="12">
-          <Button Classes="accent big" Content="{l:T ImportButton}" Command="{Binding ImportCommand}" />
+        <WrapPanel>
+          <Button Classes="accent big" Content="{l:T ImportButton}" Command="{Binding ImportCommand}" Margin="0,0,12,0" />
           <Button Classes="big" Content="{l:T Stop}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}" />
-        </StackPanel>
+        </WrapPanel>
         <TextBlock FontWeight="SemiBold" Text="{Binding Message}" IsVisible="{Binding HasMessage}" />
       </StackPanel>
     </Border>

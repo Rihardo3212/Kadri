@@ -15,10 +15,10 @@
             </CheckBox>
             <TextBlock Classes="muted" FontSize="12" Text="{Binding Subtitle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                        IsVisible="{Binding Subtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <ProgressBar IsIndeterminate="True" MinWidth="36" Width="36" VerticalAlignment="Center" IsVisible="{Binding IsCounting}" />
-              <TextBlock Text="{Binding Status}" />
-            </StackPanel>
+            <Grid ColumnDefinitions="Auto,*">
+              <ProgressBar IsIndeterminate="True" MinWidth="36" Width="36" Margin="0,0,8,0" VerticalAlignment="Center" IsVisible="{Binding IsCounting}" />
+              <TextBlock Grid.Column="1" Text="{Binding Status}" />
+            </Grid>
             <TextBlock Classes="warning" FontSize="12" Text="{l:T CloudHint}" IsVisible="{Binding ShowCloudHint}" />
             <Button Content="{l:T RemoveFromList}" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}"
                     Padding="8,3" FontSize="12" Margin="0,6,0,0" />
@@ -39,18 +39,19 @@
         <TextBlock Classes="h2" Text="{l:T LibraryFirstRunTitle}" />
         <TextBlock Text="{l:T LibraryFirstRunText}" />
         <TextBlock Text="{Binding SuggestedLibrary}" FontWeight="SemiBold" FontSize="15" />
-        <StackPanel Orientation="Horizontal" Spacing="10">
-          <Button Classes="accent" Content="{l:T UseThisFolder}" Command="{Binding UseSuggestedLibraryCommand}" />
-          <Button Content="{l:T ChooseAnotherFolder}" Command="{Binding ChooseLibraryCommand}" />
-        </StackPanel>
+        <WrapPanel>
+          <Button Classes="accent" Content="{l:T UseThisFolder}" Command="{Binding UseSuggestedLibraryCommand}" Margin="0,0,10,6" />
+          <Button Content="{l:T ChooseAnotherFolder}" Command="{Binding ChooseLibraryCommand}" Margin="0,0,10,6" />
+        </WrapPanel>
       </StackPanel>
     </Border>
 
-    <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding !NeedsLibrary}">
-      <TextBlock Classes="muted" Text="{l:T LibraryLabel}" VerticalAlignment="Center" />
-      <TextBlock Text="{Binding LibraryPath}" FontWeight="SemiBold" VerticalAlignment="Center" />
-      <Button Content="{l:T Change}" Command="{Binding ChooseLibraryCommand}" Padding="10,4" />
-    </StackPanel>
+    <!-- Left-aligned grid with a star column: the path takes only the room it needs, and wraps when it is long. -->
+    <Grid ColumnDefinitions="Auto,*,Auto" HorizontalAlignment="Left" IsVisible="{Binding !NeedsLibrary}">
+      <TextBlock Classes="muted" Text="{l:T LibraryLabel}" VerticalAlignment="Center" Margin="0,0,10,0" />
+      <TextBlock Grid.Column="1" Text="{Binding LibraryPath}" FontWeight="SemiBold" VerticalAlignment="Center" />
+      <Button Grid.Column="2" Content="{l:T Change}" Command="{Binding ChooseLibraryCommand}" Padding="10,4" Margin="10,0,0,0" VerticalAlignment="Center" />
+    </Grid>
 
     <StackPanel Spacing="10">
       <TextBlock Classes="h2" Text="{l:T PhonesHeader}" />

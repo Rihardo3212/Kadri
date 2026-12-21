@@ -184,6 +184,11 @@ public sealed partial class ConnectViewModel : ViewModelBase, IDisposable
                 _ = card.CountAsync();
             }
 
+            foreach (var card in Phones.Where(c => c.ShouldRecount))
+            {
+                _ = card.CountAsync(quiet: true);
+            }
+
         }
         finally
         {

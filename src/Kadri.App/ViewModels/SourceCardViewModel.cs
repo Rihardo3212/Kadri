@@ -30,6 +30,7 @@ public sealed partial class SourceCardViewModel : ViewModelBase, IDisposable
     private readonly string? _label;
     private int _count;
     private int _total;
+    private bool _counting;
 
     private SourceCardViewModel(SourceKind kind, string key, string? path, string? label, IPhone? phone, Func<string?> libraryRoot, Action<SourceCardViewModel>? remove)
     {
@@ -101,10 +102,27 @@ public sealed partial class SourceCardViewModel : ViewModelBase, IDisposable
     public static SourceCardViewModel ForFolder(string folder, Func<string?> libraryRoot, Action<SourceCardViewModel> remove) =>
         new(SourceKind.Folder, folder, folder, null, null, libraryRoot, remove);
 
+    /// <summary>
+    /// True for a phone that showed nothing (locked, or "Trust this computer" not tapped yet) or could not be read:
+    /// it is asked again on the next device check, so the card updates once the phone is unlocked.
+    /// </summary>
+    public bool ShouldRecount => Kind == SourceKind.Phone && !_counting && (State == CountState.Failed || (State == CountState.Counted && _total == 0));
+
     /// <summary>Counts photos (or new phone photos) in the background.</summary>
-    public async Task CountAsync()
+    /// <param name="quiet">Keep showing the last result while counting again.</param>
+    public async Task CountAsync(bool quiet = false)
     {
-        State = CountState.Counting;
+        if (_counting)
+        {
+            return;
+        }
+
+        _counting = true;
+        if (!quiet)
+        {
+            State = CountState.Counting;
+        }
+
         var token = _cts.Token;
         try
         {
@@ -142,6 +160,10 @@ public sealed partial class SourceCardViewModel : ViewModelBase, IDisposable
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             State = CountState.Failed;
+        }
+        finally
+        {
+            _counting = false;
         }
     }
 
