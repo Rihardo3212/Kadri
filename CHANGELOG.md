@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- Icons now sit in the middle of their tiles and in the sidebar. Tall icons such as the phone were pushed to the left.
+
 ## [0.2.0] - 2026-12-21
 
 Coming from 0.1.0? Download `Kadri.exe` below once and replace your old copy. From 0.2.0 on, Kadri updates itself.
