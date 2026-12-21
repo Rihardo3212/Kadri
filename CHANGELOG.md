@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## [0.2.0] - 2026-12-21
+
+Coming from 0.1.0? Download `Kadri.exe` below once and replace your old copy. From 0.2.0 on, Kadri updates itself.
+
 ### Added
 - A new look, in the style of Apple's apps: a translucent sidebar with icons, calmer colours with one accent, cards
   with soft shadows, coloured icons for phones, drives and folders, grouped settings, and a dark mode that follows
