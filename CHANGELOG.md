@@ -14,3 +14,4 @@
   - Never overwrites: copies through a `.part` file, skips identical files, numbers different ones `name (1).ext`.
   - Phone staging files are moved and the staging folder is emptied afterwards.
   - Library index in `_kadri\index.db` (SQLite) and one CSV log per import in `_kadri\logs`.
+- CI (format, build, test on Windows) and release workflow (single-file `Kadri.exe` on `v*` tags).
