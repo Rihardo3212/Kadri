@@ -1,5 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Google Photos upload and Google Drive mirror. Filled in M4/M5. -->
+  <!-- Google sign-in and Google Photos upload. Windows only (tokens are protected with DPAPI). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Google.Apis.Auth" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kadri.Google.Tests" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Kadri.Core\Kadri.Core.csproj" />
   </ItemGroup>

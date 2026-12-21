@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Share the temp folder, clock and file helpers with the engine tests. -->
+    <Compile Include="..\Kadri.Core.Tests\Helpers\TempDir.cs" Link="Helpers\TempDir.cs" />
+    <Compile Include="..\Kadri.Core.Tests\Helpers\TestClock.cs" Link="Helpers\TestClock.cs" />
+    <Compile Include="..\Kadri.Core.Tests\Helpers\TestFiles.cs" Link="Helpers\TestFiles.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Kadri.Google\Kadri.Google.csproj" />
+  </ItemGroup>
+</Project>
