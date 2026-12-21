@@ -12,8 +12,6 @@
     <PackageVersion Include="MetadataExtractor" Version="2.10.0" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.16" />
     <!-- Tests -->
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
   </ItemGroup>
 </Project>
