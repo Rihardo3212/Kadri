@@ -10,6 +10,9 @@ using Kadri.App;
 using Kadri.App.Localization;
 using Kadri.App.Services;
 using Kadri.App.ViewModels;
+using Kadri.Core.Backup;
+using Kadri.Core.Import;
+using Kadri.Core.Library;
 using Kadri.Core.Phones;
 using Kadri.Core.Settings;
 using Kadri.Core.Tests.Helpers;
@@ -18,11 +21,17 @@ namespace Kadri.Screenshots;
 
 internal static class Program
 {
+    private static readonly DateTime Today = new(2026, 12, 21);
     private static readonly int[] IconSizes = [16, 20, 24, 32, 40, 48, 64, 128, 256];
 
     [STAThread]
     private static int Main(string[] args)
     {
+        if (args is ["--try", ..])
+        {
+            return Try(copies: args.Length > 1 ? int.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture) : 1);
+        }
+
         var repo = FindRepoRoot();
         AppBuilder.Configure<App.App>()
             .UseSkia()
@@ -35,6 +44,7 @@ internal static class Program
         // --check <folder>: every screen at the smallest window size, light and dark, with an empty phone and the
         // update banner, to see that all text fits. --compare <folder>: English, normal size, light and dark.
         // Otherwise: the README screenshots.
+        // --try [n]: see Try.
         // --palettes <folder>: the alternative colour schemes in Palettes.cs, one sub-folder each.
         var mode = args.Length > 1 ? args[0] : "";
         if (mode == "--palettes")
@@ -70,6 +80,40 @@ internal static class Program
         }
 
         return 0;
+    }
+
+    /// <summary>
+    /// --try [n]: opens the real app with the demo library (n times as many photos) and plugs in a demo phone after a few
+    /// seconds. Nothing of the user's is read or changed; the demo is deleted when the window closes.
+    /// </summary>
+    private static int Try(int copies)
+    {
+        var temp = Path.Combine(Path.GetTempPath(), "kadri-try-" + Guid.NewGuid().ToString("N")[..8]);
+        var library = Path.Combine(temp, "Photos");
+        try
+        {
+            var pixel = new DemoPhone("Pixel 8", 84);
+            MakeDemoLibrary(library, Path.Combine(temp, "Old laptop"), pixel, new DemoPhone("Anna's iPhone", 0), withFound: true, copies);
+            var store = new SettingsStore(Path.Combine(temp, "settings.json"));
+            store.Save(new AppSettings
+            {
+                Language = "en",
+                LibraryPath = library,
+                Folders = [Path.Combine(temp, "Old laptop")],
+                DriveMirrorEnabled = true,
+                DriveFolder = Path.Combine(temp, "My Drive", "Kadri"),
+                CheckForUpdatesOnStart = false,
+            });
+            App.App.CreateServices = () => new AppServices(store, watchDevices: false) { DemoToday = Today };
+            App.App.Started += (_, vm) => DispatcherTimer.RunOnce(
+                () => vm.Connect.AddDemoCard(SourceCardViewModel.ForPhone(pixel, "demo", () => library), phone: true),
+                TimeSpan.FromSeconds(4));
+            return AppBuilder.Configure<App.App>().UsePlatformDetect().StartWithClassicDesktopLifetime([]);
+        }
+        finally
+        {
+            Directory.Delete(temp, recursive: true);
+        }
     }
 
     private static string FindRepoRoot()
@@ -137,19 +181,14 @@ internal static class Program
         var temp = Path.Combine(Path.GetTempPath(), "kadri-screenshots-" + Guid.NewGuid().ToString("N")[..8]);
         var library = Path.Combine(temp, "Photos");
         var laptop = Path.Combine(temp, "Old laptop");
-        Directory.CreateDirectory(library);
-        MakeDemoPhotos(laptop);
-        if (check)
-        {
-            // Shows the line about photos that were in the library folder already.
-            File.WriteAllBytes(Path.Combine(library, "IMG_20180505_120000.jpg"), [1, 2, 3]);
-            File.WriteAllBytes(Path.Combine(library, "IMG_20180506_120000.jpg"), [4, 5, 6]);
-        }
-
+        var end = $"-{language}{suffix}{(check ? "-small" : "")}.png";
         AppServices.DisplayPath = p => p.Replace(temp, @"D:", StringComparison.OrdinalIgnoreCase);
 
         try
         {
+            var pixel = new DemoPhone("Pixel 8", 84);
+            var iphone = new DemoPhone("Anna's iPhone", 0);
+            MakeDemoLibrary(library, laptop, pixel, iphone, withFound: check);
             var store = new SettingsStore(Path.Combine(temp, "settings.json"));
             store.Save(new AppSettings
             {
@@ -158,40 +197,73 @@ internal static class Program
                 Folders = [laptop],
                 DriveMirrorEnabled = true,
                 DriveFolder = Path.Combine(temp, "My Drive", "Kadri"),
+                Phones = [new KnownPhone { Id = iphone.Id, Name = iphone.Name }],
             });
 
-            using var vm = new MainViewModel(new AppServices(store, watchDevices: false));
-            vm.Connect.AddDemoCard(SourceCardViewModel.ForPhone(new DemoPhone(), "demo", () => library), phone: true);
+            using var vm = new MainViewModel(new AppServices(store, watchDevices: false) { DemoToday = Today });
+            vm.App.Photos.DemoFreeBytes = 212L << 30;
+            vm.Connect.AddDemoCard(SourceCardViewModel.ForPhone(pixel, "demo", () => library, wasThereAtStart: true), phone: true);
             if (check)
             {
-                vm.Connect.AddDemoCard(SourceCardViewModel.ForPhone(new DemoPhone("Apple iPhone", 0), "locked", () => library), phone: true);
+                vm.Connect.AddDemoCard(SourceCardViewModel.ForPhone(iphone, "locked", () => library), phone: true);
                 vm.Updater.CanReplaceOverride = true;
-                vm.Updater.ShowDemo(new Kadri.Core.Updates.UpdateInfo(new Version(0, 2, 0), "v0.2.0", "https://github.com/Rihardo3212/Kadri/releases/tag/v0.2.0", "https://github.com/x", "https://github.com/y"));
+                vm.Updater.ShowDemo(new Kadri.Core.Updates.UpdateInfo(new Version(9, 2, 0), "v9.2.0", "https://github.com/Rihardo3212/Kadri/releases/tag/v9.2.0", "https://github.com/x", "https://github.com/y"));
             }
 
-            var window = check ? new MainWindow { DataContext = vm, Width = 900, Height = 600 } : new MainWindow { DataContext = vm, Width = 1120, Height = 860 };
+            var window = check ? new MainWindow { DataContext = vm, Width = 900, Height = 600 } : new MainWindow { DataContext = vm, Width = 1120, Height = 780 };
             window.Show();
             Pump(() => vm.Connect.AllCards.All(c => !c.IsCounting));
-            Save(window, output, $"connect-{language}{suffix}{(check ? "-small" : "")}.png");
-
-            vm.Show(Page.Import);
-            var import = vm.Import.ImportCommand.ExecuteAsync(null);
-            Pump(() => import.IsCompleted);
-            Save(window, output, $"import-{language}{suffix}{(check ? "-small" : "")}.png");
-
-            vm.Show(Page.Upload);
             vm.Upload.ShowDemoState(PhotosState.SignedIn);
-            Save(window, output, $"upload-{language}{suffix}{(check ? "-small" : "")}.png");
+            var refresh = vm.App.Photos.RefreshAsync();
+            Pump(() => refresh.IsCompleted);
+            Save(window, output, "home" + end, check);
 
-            vm.Show(Page.Settings);
-            Save(window, output, $"settings-{language}{suffix}{(check ? "-small" : "")}.png");
+            vm.Show(Page.Library);
+            Save(window, output, "library" + end, check);
             if (check)
             {
-                // Scrolled, so a page sliding under the update banner would show.
-                window.GetVisualDescendants().OfType<ScrollViewer>().First().Offset = new Vector(0, 520);
-                Save(window, output, $"settings-{language}{suffix}-small-scrolled.png");
+                vm.Library.GoToYearCommand.Execute(vm.Library.Years.First(y => y.Mark.Year == 2020));
+                Save(window, output, "library-2020" + end);
+                vm.Library.ShowOnlyCommand.Execute(LibraryFilter.Found);
+                Save(window, output, "library-found" + end);
             }
 
+            vm.Show(Page.Dates);
+            vm.Dates.ToggleCommand.Execute(vm.Dates.Photos[1]);
+            vm.Dates.ToggleCommand.Execute(vm.Dates.Photos[2]);
+            vm.Dates.ToggleCommand.Execute(vm.Dates.Photos[0]);
+            vm.Dates.ToggleCommand.Execute(vm.Dates.Photos[0]);
+            Pump(() => vm.Dates.Years.Count > 0);
+            vm.Dates.ChooseYearCommand.Execute(vm.Dates.Years.First(y => y.Value == 2005));
+            vm.Dates.ChooseMonthCommand.Execute(vm.Dates.Months[5]);
+            Save(window, output, "dates" + end, check);
+
+            vm.Show(Page.Settings);
+            Save(window, output, "settings" + end, check);
+
+            vm.Show(Page.Import);
+            Save(window, output, "sources" + end, check);
+
+            var phone = new PhoneWindow { DataContext = vm.CreateArrival(vm.Connect.Phones[0]) };
+            phone.Show();
+            var previews = ((PhoneArrivalViewModel)phone.DataContext).LoadPreviewsAsync();
+            Pump(() => previews.IsCompleted);
+            Save(phone, output, "phone" + end);
+            phone.Close();
+
+            var latest = vm.App.Photos.Current.Photos.Skip(3).Take(10).Select(p => vm.App.Library!.ToFull(p.File.LibraryPath));
+            vm.Import.ShowDemoProgress(
+                [
+                    (new SourceProgressViewModel("Pixel 8", Kadri.App.ViewModels.SourceKind.Phone, 216), new ImportProgress("Pixel 8", ImportStage.Importing, 156, 216, null)),
+                    (new SourceProgressViewModel("Old laptop", Kadri.App.ViewModels.SourceKind.Folder, 84), null),
+                ],
+                latest, 164, 22, 1_503_238_553);
+            Save(window, output, "import" + end, check);
+            vm.Import.EndDemoProgress();
+
+            var import = vm.Import.ImportFromAsync([.. vm.Connect.AllCards.Where(c => c.NewCount > 0)]);
+            Pump(() => import.IsCompleted);
+            Save(window, output, "import-done" + end, check);
             window.Close();
         }
         finally
@@ -217,39 +289,116 @@ internal static class Program
         Dispatcher.UIThread.RunJobs();
     }
 
-    private static void Save(Window window, string folder, string name)
+    /// <param name="scrolled">Save the page a second time, scrolled down.</param>
+    private static void Save(Window window, string folder, string name, bool scrolled = false)
     {
-        Dispatcher.UIThread.RunJobs();
-        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        Render(window);
+        Pump(() => Thumbnails.Pending == 0);
+        Thread.Sleep(50);
+        Render(window);
         var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("Nothing was rendered.");
         frame.Save(Path.Combine(folder, name));
         Console.WriteLine(name);
+        if (scrolled && window.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault(s => s.IsEffectivelyVisible && s.Extent.Height > s.Viewport.Height + 20) is { } page)
+        {
+            // Also shows whether a page slides under the update banner.
+            page.Offset = new Vector(0, 440);
+            Save(window, folder, name.Replace(".png", "-scrolled.png", StringComparison.Ordinal));
+            page.Offset = default;
+        }
     }
 
-    /// <summary>A few years of photos, some copied twice and a few without a date.</summary>
-    private static void MakeDemoPhotos(string folder)
+    private static void Render(Window window)
     {
-        var perYear = new Dictionary<int, int> { [2016] = 9, [2017] = 14, [2018] = 22, [2019] = 31, [2020] = 18, [2021] = 26, [2022] = 35, [2023] = 29, [2024] = 40 };
-        var seed = 1;
-        foreach (var (year, count) in perYear)
+        for (var i = 0; i < 3; i++)
         {
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        }
+    }
+
+    /// <summary>A family's library: ten years of photos, the latest not backed up, a few without a date.</summary>
+    private static void MakeDemoLibrary(string library, string laptop, DemoPhone pixel, DemoPhone iphone, bool withFound, int copies = 1)
+    {
+        var camera = Path.Combine(Path.GetDirectoryName(library)!, "Camera");
+        var perYear = new Dictionary<int, int>
+        {
+            [2016] = 21,
+            [2017] = 33,
+            [2018] = 51,
+            [2019] = 73,
+            [2020] = 43,
+            [2021] = 60,
+            [2022] = 82,
+            [2023] = 69,
+            [2024] = 95,
+            [2025] = 112,
+            [2026] = 143,
+        };
+        var seed = 0;
+        void Add(DateTime taken)
+        {
+            var picture = DemoPictures.Names[seed % DemoPictures.Names.Count];
+            TestFiles.Write(camera, $"PXL_{taken:yyyyMMdd_HHmmss}{seed % 1000:000}.jpg", DemoPictures.Jpeg(picture, taken, seed));
+            seed++;
+        }
+
+        // The latest first, so that December starts with the same pictures as in the design.
+        for (var i = 0; i < 42; i++)
+        {
+            Add(Today.AddHours(-3 - (i * 11)));
+        }
+
+        foreach (var (year, perCopy) in perYear)
+        {
+            var count = perCopy * copies;
             for (var i = 0; i < count; i++)
             {
-                var taken = new DateTime(year, 1 + (i % 12), 1 + (i % 27), 10 + (i % 9), i % 60, 0);
-                var name = $"IMG_{taken:yyyyMMdd_HHmmss}.jpg";
-                var bytes = TestFiles.Jpeg(original: taken.ToString("yyyy:MM:dd HH:mm:ss"), seed: seed++);
-                TestFiles.Write(folder, name, bytes);
-                if (i % 7 == 0)
-                {
-                    TestFiles.Write(Path.Combine(folder, "Copies"), name, bytes);
-                }
+                Add(new DateTime(year, 1, 5, 9, 0, 0).AddMinutes(i * (year == 2026 ? 460_000 : 500_000) / count));
             }
         }
 
-        for (var i = 0; i < 6; i++)
+        foreach (var (year, picture) in new[] { (2024, "snow"), (2021, "cake"), (2018, "mountain") })
         {
-            TestFiles.Write(Path.Combine(folder, "Scans"), $"scan{i + 1:000}.jpg", TestFiles.Jpeg(seed: 1000 + i));
+            var taken = new DateTime(year, 12, 21, 12, 0, 0);
+            TestFiles.Write(camera, $"IMG_{taken:yyyyMMdd_HHmmss}.jpg", DemoPictures.Jpeg(picture, taken, 9000 + year));
         }
+
+        var number = 14;
+        foreach (var picture in new[] { "house", "dog", "poppy", "boat", "cake", "pair" })
+        {
+            var path = TestFiles.Write(Path.Combine(laptop, "Midsummer"), $"holiday {number++:000}.jpg", DemoPictures.Jpeg(picture, null, number));
+            File.SetLastWriteTime(path, new DateTime(2005, 6, 24, 20, 15, 0));
+        }
+
+        if (withFound)
+        {
+            // Files that were in the library folder already.
+            TestFiles.Write(library, "IMG_20180505_120000.jpg", DemoPictures.Jpeg("beach", null, 9100));
+            TestFiles.Write(library, "IMG_20180506_120000.jpg", DemoPictures.Jpeg("city", null, 9101));
+        }
+
+        new Importer(library).Import([new Kadri.Core.Import.ImportSource(camera, "Pixel 8"), new Kadri.Core.Import.ImportSource(laptop, "Old laptop")]);
+        var paths = new LibraryPaths(library);
+        var photos = LibrarySnapshot.Load(paths, includeFound: false).Photos;
+        using var index = LibraryIndex.Open(paths);
+        index.InTransaction(() =>
+        {
+            foreach (var photo in photos.Skip(36))
+            {
+                index.AddUpload(photo.File.Fingerprint, UploadTargets.GooglePhotos, "id", "album", new DateTime(2026, 12, 9, 9, 0, 0, DateTimeKind.Utc));
+            }
+
+            foreach (var photo in photos.Skip(44))
+            {
+                index.AddUpload(photo.File.Fingerprint, UploadTargets.GoogleDrive, "id", null, new DateTime(2026, 12, 2, 9, 0, 0, DateTimeKind.Utc));
+            }
+
+            index.AddPhoneImport(pixel.Id, "before", 1, new DateTime(2026, 12, 9, 9, 0, 0, DateTimeKind.Utc));
+            index.AddPhoneImport(iphone.Id, "before", 1, new DateTime(2026, 11, 3, 9, 0, 0, DateTimeKind.Utc));
+        });
+        Directory.Delete(camera, recursive: true);
     }
 
     /// <summary>A phone with recent photos, served from memory.</summary>
@@ -257,14 +406,14 @@ internal static class Program
     {
         private readonly Dictionary<string, byte[]> _files = [];
 
-        public DemoPhone(string name = "Pixel 8", int count = 48)
+        public DemoPhone(string name, int count)
         {
             Name = name;
             for (var i = 0; i < count; i++)
             {
-                var taken = new DateTime(2025, 1 + (i % 12), 1 + (i % 27), 9 + (i % 10), i, 0);
+                var taken = Today.AddMinutes(-90 - (i * 200));
                 _files[$@"\Internal shared storage\DCIM\Camera\PXL_{taken:yyyyMMdd_HHmmss}000.jpg"] =
-                    [.. TestFiles.Jpeg(original: taken.ToString("yyyy:MM:dd HH:mm:ss"), seed: 5000 + i), .. new byte[200_000]]; // full-size, not a cloud preview
+                    [.. DemoPictures.Jpeg(DemoPictures.Names[(i + 7) % DemoPictures.Names.Count], taken, 5000 + i), .. new byte[200_000]]; // full-size, not a cloud preview
             }
         }
 
@@ -277,5 +426,11 @@ internal static class Program
 
         public void Download(PhoneFile file, Stream destination, CancellationToken cancellationToken) =>
             destination.Write(_files[file.Path]);
+
+        public bool TryDownloadThumbnail(PhoneFile file, Stream destination, CancellationToken cancellationToken)
+        {
+            destination.Write(_files[file.Path]);
+            return true;
+        }
     }
 }

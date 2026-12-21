@@ -17,6 +17,9 @@
     <ProjectReference Include="..\..\src\Kadri.App\Kadri.App.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Scenes\*.svg" LogicalName="Scenes.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Include="..\..\tests\Kadri.Core.Tests\Helpers\TestFiles.cs" Link="TestFiles.cs" />
   </ItemGroup>
 </Project>
