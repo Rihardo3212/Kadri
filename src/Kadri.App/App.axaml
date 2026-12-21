@@ -404,6 +404,13 @@
       <Setter Property="Stroke" Value="{DynamicResource KadriAccentBrush}" />
     </Style>
 
+    <Style Selector="ContentControl.page">
+      <Setter Property="Margin" Value="44,48,44,44" />
+    </Style>
+    <Style Selector="ContentControl.page.below-banner">
+      <Setter Property="Margin" Value="44,16,44,44" />
+    </Style>
+
     <!-- The window: solid where Windows has no Mica or acrylic, translucent sidebar where it has. -->
     <Style Selector="Window#Main">
       <Setter Property="Background" Value="{DynamicResource SidebarBrush}" />

@@ -67,7 +67,7 @@
 
     <DockPanel Grid.Column="1" Background="{DynamicResource PageBrush}">
       <!-- A newer Kadri on GitHub: install it from here, or open the release page. -->
-      <Border DockPanel.Dock="Top" Classes="card" Margin="44,44,44,-20" MaxWidth="980" Padding="16"
+      <Border DockPanel.Dock="Top" Classes="card" Margin="44,44,44,12" MaxWidth="980" Padding="16"
               IsVisible="{Binding Updater.ShowBanner}">
         <Grid ColumnDefinitions="Auto,*">
           <Border Classes="tile brand" Margin="0,0,14,0">
@@ -86,7 +86,8 @@
         </Grid>
       </Border>
       <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-        <ContentControl Content="{Binding Current}" Margin="44,48,44,44" MaxWidth="980" />
+        <!-- The page starts below the banner (it never slides under it); with the banner it needs less space on top. -->
+        <ContentControl Content="{Binding Current}" Classes="page" Classes.below-banner="{Binding Updater.ShowBanner}" MaxWidth="980" />
       </ScrollViewer>
     </DockPanel>
 

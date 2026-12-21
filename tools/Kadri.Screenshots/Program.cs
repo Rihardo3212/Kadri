@@ -5,6 +5,7 @@ using Avalonia.Headless;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Kadri.App;
 using Kadri.App.Localization;
 using Kadri.App.Services;
@@ -177,6 +178,13 @@ internal static class Program
 
             vm.Show(Page.Settings);
             Save(window, output, $"settings-{language}{suffix}{(check ? "-small" : "")}.png");
+            if (check)
+            {
+                // Scrolled, so a page sliding under the update banner would show.
+                window.GetVisualDescendants().OfType<ScrollViewer>().First().Offset = new Vector(0, 300);
+                Save(window, output, $"settings-{language}{suffix}-small-scrolled.png");
+            }
+
             window.Close();
         }
         finally
