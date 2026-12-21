@@ -17,6 +17,18 @@ public static class Shell
         }
     }
 
+    /// <summary>Opens Explorer with the file selected.</summary>
+    public static void ShowInFolder(string path)
+    {
+        try
+        {
+            Process.Start("explorer.exe", $"/select,\"{path}\"")?.Dispose();
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or FileNotFoundException)
+        {
+        }
+    }
+
     public static void OpenFolder(string folder)
     {
         Directory.CreateDirectory(folder);

@@ -18,23 +18,11 @@
   <data name="AppTagline" xml:space="preserve">
     <value>All your family photos, in one place.</value>
   </data>
-  <data name="NavConnect" xml:space="preserve">
-    <value>Connect</value>
-  </data>
   <data name="NavImport" xml:space="preserve">
-    <value>Import &amp; sort</value>
-  </data>
-  <data name="NavUpload" xml:space="preserve">
-    <value>Upload</value>
+    <value>Import</value>
   </data>
   <data name="NavSettings" xml:space="preserve">
     <value>Settings</value>
-  </data>
-  <data name="ConnectTitle" xml:space="preserve">
-    <value>Connect your photos</value>
-  </data>
-  <data name="ConnectIntro" xml:space="preserve">
-    <value>Plug in a phone or USB drive, or add a folder. Tick what you want to import.</value>
   </data>
   <data name="LibraryFirstRunTitle" xml:space="preserve">
     <value>Where should Kadri keep your photos?</value>
@@ -47,9 +35,6 @@
   </data>
   <data name="ChooseAnotherFolder" xml:space="preserve">
     <value>Choose another folder…</value>
-  </data>
-  <data name="LibraryLabel" xml:space="preserve">
-    <value>Library</value>
   </data>
   <data name="Change" xml:space="preserve">
     <value>Change…</value>
@@ -135,17 +120,11 @@
   <data name="FolderInsideLibrary" xml:space="preserve">
     <value>This folder is inside your library, so it is already imported.</value>
   </data>
-  <data name="NextImport" xml:space="preserve">
-    <value>Next: Import →</value>
-  </data>
-  <data name="NextUpload" xml:space="preserve">
-    <value>Next: Upload →</value>
-  </data>
   <data name="ImportTitle" xml:space="preserve">
-    <value>Import &amp; sort</value>
+    <value>Import</value>
   </data>
   <data name="ImportIntro" xml:space="preserve">
-    <value>Copies new photos into your library, skips duplicates and sorts everything by date. Phones, USB drives and folders are never changed.</value>
+    <value>Tick what to import. Kadri copies what is new, skips duplicates and never changes the phone, drive or folder.</value>
   </data>
   <data name="ImportButton" xml:space="preserve">
     <value>Import</value>
@@ -154,13 +133,10 @@
     <value>Stop</value>
   </data>
   <data name="NothingSelected" xml:space="preserve">
-    <value>Tick at least one phone, drive or folder on the Connect page.</value>
+    <value>Tick at least one phone, drive or folder first.</value>
   </data>
   <data name="NoLibrary" xml:space="preserve">
-    <value>Choose a library folder on the Connect page first.</value>
-  </data>
-  <data name="SelectedSources" xml:space="preserve">
-    <value>To import</value>
+    <value>Choose a library folder first.</value>
   </data>
   <data name="StageWaiting" xml:space="preserve">
     <value>Waiting</value>
@@ -172,13 +148,13 @@
     <value>Checking your library: {0} of {1}</value>
   </data>
   <data name="StageScanning" xml:space="preserve">
-    <value>Looking for photos… {0} found</value>
+    <value>Looking for photos: {0}</value>
   </data>
   <data name="StageDownloading" xml:space="preserve">
-    <value>Copying from the phone: {0} of {1}</value>
+    <value>Copying from {0}</value>
   </data>
   <data name="StageImporting" xml:space="preserve">
-    <value>Sorting: {0} of {1}</value>
+    <value>Sorting photos from {0}</value>
   </data>
   <data name="StageCleaningUp" xml:space="preserve">
     <value>Tidying up…</value>
@@ -211,10 +187,7 @@
     <value>Added by year</value>
   </data>
   <data name="NoDateHint" xml:space="preserve">
-    <value>Photos without a date are in the “_No date” folder. You can sort them by hand.</value>
-  </data>
-  <data name="OpenNoDate" xml:space="preserve">
-    <value>Open “_No date”</value>
+    <value>Photos without a date are waiting under “Needs a date”.</value>
   </data>
   <data name="OpenLibrary" xml:space="preserve">
     <value>Open library</value>
@@ -235,40 +208,16 @@
     <value>{0} stopped responding. Photos copied before that were added. For the rest, plug it in again, unlock it and press Import.</value>
   </data>
   <data name="ProblemSpace" xml:space="preserve">
-    <value>{0}: not enough free space for the new photos. They need {1} GB, but only {2} GB is free where your library is.</value>
+    <value>{0}: not enough free space for the new photos. They need {1}, but only {2} is free where your library is.</value>
   </data>
   <data name="ProblemDiskFull" xml:space="preserve">
     <value>The drive with your library is full. Photos added so far are kept. Free some space and press Import again.</value>
   </data>
-  <data name="UploadTitle" xml:space="preserve">
-    <value>Upload</value>
-  </data>
-  <data name="UploadIntro" xml:space="preserve">
-    <value>Back up your library to Google. Only photos that are not uploaded yet are sent.</value>
-  </data>
-  <data name="PhotosCardTitle" xml:space="preserve">
-    <value>Google Photos</value>
-  </data>
-  <data name="PhotosCardText" xml:space="preserve">
-    <value>Your main backup, with an album for each year.</value>
-  </data>
-  <data name="PendingPhotos.One" xml:space="preserve">
-    <value>{0} photo not uploaded yet</value>
-  </data>
-  <data name="PendingPhotos.Other" xml:space="preserve">
-    <value>{0} photos not uploaded yet</value>
-  </data>
-  <data name="AllUploaded" xml:space="preserve">
-    <value>Everything is uploaded.</value>
-  </data>
   <data name="FoundNotIncluded.One" xml:space="preserve">
-    <value>{0} photo was already in the library folder and is not included. You can change this in Settings.</value>
+    <value>{0} photo was already in the library folder and is not backed up. You can change this in Settings.</value>
   </data>
   <data name="FoundNotIncluded.Other" xml:space="preserve">
-    <value>{0} photos were already in the library folder and are not included. You can change this in Settings.</value>
-  </data>
-  <data name="UploadNew" xml:space="preserve">
-    <value>Upload new photos</value>
+    <value>{0} photos were already in the library folder and are not backed up. You can change this in Settings.</value>
   </data>
   <data name="SignIn" xml:space="preserve">
     <value>Sign in with Google</value>
@@ -312,41 +261,17 @@
   <data name="UploadFailed" xml:space="preserve">
     <value>Upload failed: {0}</value>
   </data>
-  <data name="DriveCardTitle" xml:space="preserve">
-    <value>Google Drive (extra copy)</value>
-  </data>
-  <data name="DriveCardText" xml:space="preserve">
-    <value>Copies the library into {0}. Google Drive for desktop must be running to upload it.</value>
-  </data>
   <data name="DriveSpaceNote" xml:space="preserve">
     <value>This uses the same Google storage again, so the library takes about twice the space.</value>
   </data>
-  <data name="PendingDrive.One" xml:space="preserve">
-    <value>{0} file not copied yet</value>
-  </data>
-  <data name="PendingDrive.Other" xml:space="preserve">
-    <value>{0} files not copied yet</value>
-  </data>
-  <data name="AllCopied" xml:space="preserve">
-    <value>Everything is copied.</value>
-  </data>
-  <data name="CopyToDrive" xml:space="preserve">
-    <value>Copy to Google Drive</value>
-  </data>
   <data name="Copying" xml:space="preserve">
     <value>Copying {0} of {1}…</value>
-  </data>
-  <data name="DriveNoFolder" xml:space="preserve">
-    <value>Choose the Google Drive folder in Settings.</value>
   </data>
   <data name="DriveDone" xml:space="preserve">
     <value>Copied: {0}. Already there: {1}. Failed: {2}.</value>
   </data>
   <data name="DriveFailed" xml:space="preserve">
     <value>Copy failed: {0}</value>
-  </data>
-  <data name="ImportFirst" xml:space="preserve">
-    <value>Import some photos first.</value>
   </data>
   <data name="SettingsTitle" xml:space="preserve">
     <value>Settings</value>
@@ -503,5 +428,329 @@
   </data>
   <data name="CheckOnStart" xml:space="preserve">
     <value>Check for a new version when Kadri starts</value>
+  </data>
+  <data name="NavHome" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="NavLibrary" xml:space="preserve">
+    <value>Library</value>
+  </data>
+  <data name="NavDates" xml:space="preserve">
+    <value>Needs a date</value>
+  </data>
+  <data name="HomeWelcome" xml:space="preserve">
+    <value>Welcome to Kadri</value>
+  </data>
+  <data name="HomeEmptyTitle" xml:space="preserve">
+    <value>No photos yet</value>
+  </data>
+  <data name="HomeEmptyText" xml:space="preserve">
+    <value>Plug in a phone or USB drive, or add a folder. Kadri copies the photos and sorts them by date.</value>
+  </data>
+  <data name="HomeBackingUp" xml:space="preserve">
+    <value>Backing up your photos</value>
+  </data>
+  <data name="HomeBackingUpText" xml:space="preserve">
+    <value>You can keep using Kadri meanwhile. If you stop, it goes on from there next time.</value>
+  </data>
+  <data name="HomeOnlyHere.One" xml:space="preserve">
+    <value>{0} photo is only on this PC</value>
+  </data>
+  <data name="HomeOnlyHere.Other" xml:space="preserve">
+    <value>{0} photos are only on this PC</value>
+  </data>
+  <data name="HomeOnlyHereText.One" xml:space="preserve">
+    <value>Back it up and all {1} are safe in two places.</value>
+  </data>
+  <data name="HomeOnlyHereText.Other" xml:space="preserve">
+    <value>Back them up and all {1} are safe in two places.</value>
+  </data>
+  <data name="HomeSafe.One" xml:space="preserve">
+    <value>{0} photo is backed up</value>
+  </data>
+  <data name="HomeSafe.Other" xml:space="preserve">
+    <value>All {0} photos are backed up</value>
+  </data>
+  <data name="HomeSafeText" xml:space="preserve">
+    <value>They are on this PC and in Google Photos.</value>
+  </data>
+  <data name="HomeNotInPhotos.One" xml:space="preserve">
+    <value>{0} photo is in Google Drive but not in Google Photos yet.</value>
+  </data>
+  <data name="HomeNotInPhotos.Other" xml:space="preserve">
+    <value>{0} photos are in Google Drive but not in Google Photos yet.</value>
+  </data>
+  <data name="BackUpNow" xml:space="preserve">
+    <value>Back up now</value>
+  </data>
+  <data name="BackUpToPhotos" xml:space="preserve">
+    <value>To Google Photos, {0}</value>
+  </data>
+  <data name="BackUpToBoth" xml:space="preserve">
+    <value>To Google Photos and Google Drive, {0}</value>
+  </data>
+  <data name="BackUpToDrive" xml:space="preserve">
+    <value>To Google Drive</value>
+  </data>
+  <data name="NotBackedUpYet" xml:space="preserve">
+    <value>Not backed up yet</value>
+  </data>
+  <data name="ShowInFolder" xml:space="preserve">
+    <value>Show in folder</value>
+  </data>
+  <data name="WherePhotosAre" xml:space="preserve">
+    <value>Where your photos are</value>
+  </data>
+  <data name="ThisPc" xml:space="preserve">
+    <value>This PC</value>
+  </data>
+  <data name="PlaceFree" xml:space="preserve">
+    <value>{0}, {1} free</value>
+  </data>
+  <data name="PlaceNotSetUp" xml:space="preserve">
+    <value>Not set up yet</value>
+  </data>
+  <data name="PlaceSignedOut" xml:space="preserve">
+    <value>Not signed in</value>
+  </data>
+  <data name="PlaceExpired" xml:space="preserve">
+    <value>Sign-in has expired</value>
+  </data>
+  <data name="PlaceNoFolder" xml:space="preserve">
+    <value>No folder chosen yet</value>
+  </data>
+  <data name="LastUpload" xml:space="preserve">
+    <value>Last upload {0}</value>
+  </data>
+  <data name="NothingUploaded" xml:space="preserve">
+    <value>Nothing uploaded yet</value>
+  </data>
+  <data name="LastCopy" xml:space="preserve">
+    <value>Last copy {0}</value>
+  </data>
+  <data name="NothingCopied" xml:space="preserve">
+    <value>Nothing copied yet</value>
+  </data>
+  <data name="FormatDay" xml:space="preserve">
+    <value>d MMMM</value>
+  </data>
+  <data name="FormatDayYear" xml:space="preserve">
+    <value>d MMMM yyyy</value>
+  </data>
+  <data name="FormatMonthYear" xml:space="preserve">
+    <value>MMMM yyyy</value>
+  </data>
+  <data name="OnThisDay" xml:space="preserve">
+    <value>On this day, {0}</value>
+  </data>
+  <data name="ImportedToday" xml:space="preserve">
+    <value>Imported today</value>
+  </data>
+  <data name="LastImport" xml:space="preserve">
+    <value>Last import {0}, {1}</value>
+  </data>
+  <data name="DaysAgo.One" xml:space="preserve">
+    <value>{0} day ago</value>
+  </data>
+  <data name="DaysAgo.Other" xml:space="preserve">
+    <value>{0} days ago</value>
+  </data>
+  <data name="PhoneUpToDate" xml:space="preserve">
+    <value>Up to date</value>
+  </data>
+  <data name="FilterAll" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="FilterVideos" xml:space="preserve">
+    <value>Videos</value>
+  </data>
+  <data name="FilterNotBackedUp" xml:space="preserve">
+    <value>Not backed up</value>
+  </data>
+  <data name="FilterFound" xml:space="preserve">
+    <value>Already in the folder</value>
+  </data>
+  <data name="LibraryAllBackedUp" xml:space="preserve">
+    <value>Everything is in Google Photos.</value>
+  </data>
+  <data name="LibraryNoVideos" xml:space="preserve">
+    <value>No videos yet.</value>
+  </data>
+  <data name="LibraryEmptyFound.One" xml:space="preserve">
+    <value>Nothing imported yet. {0} photo was in this folder already: see “Already in the folder”.</value>
+  </data>
+  <data name="LibraryEmptyFound.Other" xml:space="preserve">
+    <value>Nothing imported yet. {0} photos were in this folder already: see “Already in the folder”.</value>
+  </data>
+  <data name="LibraryEmpty" xml:space="preserve">
+    <value>Nothing here yet. Import some photos first.</value>
+  </data>
+  <data name="PhotosAndVideos.One" xml:space="preserve">
+    <value>{0} photo or video</value>
+  </data>
+  <data name="PhotosAndVideos.Other" xml:space="preserve">
+    <value>{0} photos and videos</value>
+  </data>
+  <data name="LibrarySince" xml:space="preserve">
+    <value>{0} since {1}</value>
+  </data>
+  <data name="WithoutDate" xml:space="preserve">
+    <value>No date</value>
+  </data>
+  <data name="DatesTitle" xml:space="preserve">
+    <value>When was this taken?</value>
+  </data>
+  <data name="DatesText.One" xml:space="preserve">
+    <value>{0} photo came without a date.</value>
+  </data>
+  <data name="DatesText.Other" xml:space="preserve">
+    <value>{0} photos came without a date. Select the ones that belong together.</value>
+  </data>
+  <data name="DatesDone" xml:space="preserve">
+    <value>No photos are waiting for a date.</value>
+  </data>
+  <data name="FileName" xml:space="preserve">
+    <value>File name</value>
+  </data>
+  <data name="CameFrom" xml:space="preserve">
+    <value>Came from</value>
+  </data>
+  <data name="FileChanged" xml:space="preserve">
+    <value>File changed</value>
+  </data>
+  <data name="SourceAndFolder" xml:space="preserve">
+    <value>{0}, folder {1}</value>
+  </data>
+  <data name="Year" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="Month" xml:space="preserve">
+    <value>Month</value>
+  </data>
+  <data name="EarlierYears" xml:space="preserve">
+    <value>Earlier years</value>
+  </data>
+  <data name="LaterYears" xml:space="preserve">
+    <value>Later years</value>
+  </data>
+  <data name="SelectPhotoFirst" xml:space="preserve">
+    <value>Select a photo first</value>
+  </data>
+  <data name="ChooseYear" xml:space="preserve">
+    <value>Choose a year</value>
+  </data>
+  <data name="ChooseMonth" xml:space="preserve">
+    <value>Choose a month</value>
+  </data>
+  <data name="MoveTo.One" xml:space="preserve">
+    <value>Move {0} photo to {1}</value>
+  </data>
+  <data name="MoveTo.Other" xml:space="preserve">
+    <value>Move {0} photos to {1}</value>
+  </data>
+  <data name="DontKnow" xml:space="preserve">
+    <value>I don't know</value>
+  </data>
+  <data name="MovedTo.One" xml:space="preserve">
+    <value>{0} photo moved to {1}.</value>
+  </data>
+  <data name="MovedTo.Other" xml:space="preserve">
+    <value>{0} photos moved to {1}.</value>
+  </data>
+  <data name="NotMoved.One" xml:space="preserve">
+    <value>{0} photo could not be moved. It may be open in another program, or not there any more.</value>
+  </data>
+  <data name="NotMoved.Other" xml:space="preserve">
+    <value>{0} photos could not be moved. They may be open in another program, or not there any more.</value>
+  </data>
+  <data name="DateSkipped.One" xml:space="preserve">
+    <value>{0} photo stays in the “_No date” folder.</value>
+  </data>
+  <data name="DateSkipped.Other" xml:space="preserve">
+    <value>{0} photos stay in the “_No date” folder.</value>
+  </data>
+  <data name="SelectFolder.One" xml:space="preserve">
+    <value>Select {0} more from the same folder</value>
+  </data>
+  <data name="SelectFolder.Other" xml:space="preserve">
+    <value>Select {0} more from the same folder</value>
+  </data>
+  <data name="ImportingTitle" xml:space="preserve">
+    <value>Importing your photos</value>
+  </data>
+  <data name="ImportingPhoneText" xml:space="preserve">
+    <value>You can unplug the phone at any time. Everything finished so far is kept.</value>
+  </data>
+  <data name="ImportingText" xml:space="preserve">
+    <value>You can stop at any time. Everything finished so far is kept.</value>
+  </data>
+  <data name="SummaryText.One" xml:space="preserve">
+    <value>{0} photo was added to your library.</value>
+  </data>
+  <data name="SummaryText.Other" xml:space="preserve">
+    <value>{0} photos were added to your library.</value>
+  </data>
+  <data name="SummaryNothing" xml:space="preserve">
+    <value>Nothing new: your library has all of these photos already.</value>
+  </data>
+  <data name="FilesWaiting.One" xml:space="preserve">
+    <value>{0} waiting</value>
+  </data>
+  <data name="FilesWaiting.Other" xml:space="preserve">
+    <value>{0} waiting</value>
+  </data>
+  <data name="CountOf" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="StageLooking" xml:space="preserve">
+    <value>Looking…</value>
+  </data>
+  <data name="SpaceNeeded" xml:space="preserve">
+    <value>Needs up to {0}, {1} free</value>
+  </data>
+  <data name="SpaceNeededOnly" xml:space="preserve">
+    <value>Needs up to {0}</value>
+  </data>
+  <data name="AlreadyHad" xml:space="preserve">
+    <value>Already had</value>
+  </data>
+  <data name="JustAdded" xml:space="preserve">
+    <value>Just added</value>
+  </data>
+  <data name="SortedInto" xml:space="preserve">
+    <value>Sorted into {0}</value>
+  </data>
+  <data name="SortedNoDate" xml:space="preserve">
+    <value>No date found. Kadri will ask you about it later.</value>
+  </data>
+  <data name="PhotosAppearHere" xml:space="preserve">
+    <value>Photos appear here as they are added.</value>
+  </data>
+  <data name="ImportMore" xml:space="preserve">
+    <value>Import more</value>
+  </data>
+  <data name="ChooseDates" xml:space="preserve">
+    <value>Choose dates</value>
+  </data>
+  <data name="NextBackUp" xml:space="preserve">
+    <value>Next: back up</value>
+  </data>
+  <data name="PhoneConnected" xml:space="preserve">
+    <value>{0} is connected</value>
+  </data>
+  <data name="SinceLastImport" xml:space="preserve">
+    <value>Since your last import on {0}</value>
+  </data>
+  <data name="FirstImport" xml:space="preserve">
+    <value>Nothing was imported from this phone yet</value>
+  </data>
+  <data name="ImportAndBackUp" xml:space="preserve">
+    <value>Import and back up</value>
+  </data>
+  <data name="NotNow" xml:space="preserve">
+    <value>Not now</value>
+  </data>
+  <data name="AlwaysImport" xml:space="preserve">
+    <value>Always import from this phone</value>
   </data>
 </root>

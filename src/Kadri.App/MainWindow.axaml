@@ -15,9 +15,9 @@
         ExtendClientAreaToDecorationsHint="True"
         ExtendClientAreaChromeHints="PreferSystemChrome">
   <Window.DataTemplates>
-    <DataTemplate DataType="vm:ConnectViewModel"><v:ConnectView /></DataTemplate>
+    <DataTemplate DataType="vm:HomeViewModel"><v:HomeView /></DataTemplate>
     <DataTemplate DataType="vm:ImportViewModel"><v:ImportView /></DataTemplate>
-    <DataTemplate DataType="vm:UploadViewModel"><v:UploadView /></DataTemplate>
+    <DataTemplate DataType="vm:DatesViewModel"><v:DatesView /></DataTemplate>
     <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
   </Window.DataTemplates>
 
@@ -25,13 +25,10 @@
     <!-- Sidebar: translucent where Windows supports it (see App.axaml). The top 44 px are the title bar. -->
     <Border x:Name="Sidebar" BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,0,1,0">
       <DockPanel Margin="12,52,12,16">
-        <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="8,0,8,26">
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <Image Source="{StaticResource Logo}" Width="34" Height="34" />
-            <TextBlock Text="Kadri" FontFamily="{StaticResource DisplayFont}" FontSize="21" FontWeight="SemiBold"
-                       VerticalAlignment="Center" LetterSpacing="-0.3" />
-          </StackPanel>
-          <TextBlock Classes="caption" Text="{l:T AppTagline}" Margin="0,4,0,0" />
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="8,0,8,20">
+          <Image Source="{StaticResource Logo}" Width="34" Height="34" />
+          <TextBlock Text="Kadri" FontFamily="{StaticResource DisplayFont}" FontSize="21" FontWeight="SemiBold"
+                     VerticalAlignment="Center" LetterSpacing="-0.3" />
         </StackPanel>
 
         <Button DockPanel.Dock="Bottom" Classes="nav" Classes.active="{Binding IsSettings}" AutomationProperties.Name="{l:T NavSettings}"
@@ -43,23 +40,30 @@
         </Button>
 
         <StackPanel Spacing="2">
-          <Button Classes="nav" Classes.active="{Binding IsConnect}" AutomationProperties.Name="{l:T NavConnect}" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:Page.Connect}">
-            <StackPanel Orientation="Horizontal">
-              <Path Data="{StaticResource IconConnect}" />
-              <TextBlock Text="{l:T NavConnect}" VerticalAlignment="Center" />
-            </StackPanel>
+          <Button Classes="nav" Classes.active="{Binding IsHome}" AutomationProperties.Name="{l:T NavHome}" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:Page.Home}">
+            <DockPanel>
+              <Path Data="{StaticResource IconHome}" />
+              <TextBlock Text="{l:T NavHome}" VerticalAlignment="Center" />
+            </DockPanel>
+          </Button>
+          <Button Classes="nav" Classes.active="{Binding IsLibrary}" AutomationProperties.Name="{l:T NavLibrary}" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:Page.Library}">
+            <DockPanel>
+              <Path Data="{StaticResource IconLibrary}" />
+              <TextBlock Text="{l:T NavLibrary}" VerticalAlignment="Center" />
+            </DockPanel>
           </Button>
           <Button Classes="nav" Classes.active="{Binding IsImport}" AutomationProperties.Name="{l:T NavImport}" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:Page.Import}">
-            <StackPanel Orientation="Horizontal">
+            <DockPanel>
               <Path Data="{StaticResource IconImport}" />
               <TextBlock Text="{l:T NavImport}" VerticalAlignment="Center" />
-            </StackPanel>
+            </DockPanel>
           </Button>
-          <Button Classes="nav" Classes.active="{Binding IsUpload}" AutomationProperties.Name="{l:T NavUpload}" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:Page.Upload}">
-            <StackPanel Orientation="Horizontal">
-              <Path Data="{StaticResource IconCloud}" />
-              <TextBlock Text="{l:T NavUpload}" VerticalAlignment="Center" />
-            </StackPanel>
+          <Button Classes="nav" Classes.active="{Binding IsDates}" AutomationProperties.Name="{l:T NavDates}" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:Page.Dates}">
+            <DockPanel>
+              <Path Data="{StaticResource IconDate}" />
+              <TextBlock DockPanel.Dock="Right" Classes="caption" Text="{Binding Dates.Badge}" VerticalAlignment="Center" />
+              <TextBlock Text="{l:T NavDates}" VerticalAlignment="Center" />
+            </DockPanel>
           </Button>
         </StackPanel>
       </DockPanel>
@@ -67,7 +71,7 @@
 
     <DockPanel Grid.Column="1" Background="{DynamicResource PageBrush}">
       <!-- A newer Kadri on GitHub: install it from here, or open the release page. -->
-      <Border DockPanel.Dock="Top" Classes="card" Margin="44,44,44,12" MaxWidth="980" Padding="16"
+      <Border DockPanel.Dock="Top" Classes="card" Margin="40,44,40,12" MaxWidth="980" Padding="16"
               IsVisible="{Binding Updater.ShowBanner}">
         <Grid ColumnDefinitions="Auto,*">
           <Border Classes="tile brand" Margin="0,0,14,0">
@@ -85,10 +89,16 @@
           </StackPanel>
         </Grid>
       </Border>
-      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-        <!-- The page starts below the banner (it never slides under it); with the banner it needs less space on top. -->
-        <ContentControl Content="{Binding Current}" Classes="page" Classes.below-banner="{Binding Updater.ShowBanner}" MaxWidth="980" />
-      </ScrollViewer>
+      <Panel>
+        <ScrollViewer x:Name="PageScroller" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding !IsLibrary}">
+          <!-- The page starts below the banner (it never slides under it); with the banner it needs less space on top. -->
+          <ContentControl Content="{Binding ScrollingPage}" Classes="page" Classes.below-banner="{Binding Updater.ShowBanner}" MaxWidth="980" />
+        </ScrollViewer>
+        <!-- The Library draws only what is on screen, so it needs a scroll area of its own. -->
+        <ContentControl Classes="page library" Classes.below-banner="{Binding Updater.ShowBanner}" MaxWidth="1400" IsVisible="{Binding IsLibrary}">
+          <v:LibraryView DataContext="{Binding Library}" />
+        </ContentControl>
+      </Panel>
     </DockPanel>
 
     <!-- The title bar is drawn into the window: this strip lets it be dragged and double-clicked to maximise. -->

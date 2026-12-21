@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Kadri.App.Localization"
+             xmlns:vm="using:Kadri.App.ViewModels"
+             x:Class="Kadri.App.Views.LibraryChooser"
+             x:DataType="vm:ConnectViewModel">
+  <!-- First run: where the photos go. -->
+  <Border Classes="callout">
+    <Grid ColumnDefinitions="Auto,*">
+      <Border Classes="tile brand" Margin="0,0,14,0">
+        <Path Data="{StaticResource IconLibrary}" />
+      </Border>
+      <StackPanel Grid.Column="1" Spacing="8">
+        <TextBlock Classes="h2" Text="{l:T LibraryFirstRunTitle}" />
+        <TextBlock Text="{l:T LibraryFirstRunText}" />
+        <TextBlock Text="{Binding SuggestedLibrary}" FontWeight="SemiBold" />
+        <WrapPanel Margin="0,4,0,0">
+          <Button Classes="accent" Content="{l:T UseThisFolder}" Command="{Binding UseSuggestedLibraryCommand}" Margin="0,0,8,6" />
+          <Button Content="{l:T ChooseAnotherFolder}" Command="{Binding ChooseLibraryCommand}" Margin="0,0,8,6" />
+        </WrapPanel>
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

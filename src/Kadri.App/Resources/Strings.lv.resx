@@ -18,23 +18,11 @@
   <data name="AppTagline" xml:space="preserve">
     <value>Visas ģimenes fotogrāfijas vienuviet.</value>
   </data>
-  <data name="NavConnect" xml:space="preserve">
-    <value>Pievienot</value>
-  </data>
   <data name="NavImport" xml:space="preserve">
-    <value>Importēt un kārtot</value>
-  </data>
-  <data name="NavUpload" xml:space="preserve">
-    <value>Augšupielādēt</value>
+    <value>Importēt</value>
   </data>
   <data name="NavSettings" xml:space="preserve">
     <value>Iestatījumi</value>
-  </data>
-  <data name="ConnectTitle" xml:space="preserve">
-    <value>Pievienojiet fotogrāfijas</value>
-  </data>
-  <data name="ConnectIntro" xml:space="preserve">
-    <value>Pievienojiet telefonu vai USB disku, vai pievienojiet mapi. Atzīmējiet, ko vēlaties importēt.</value>
   </data>
   <data name="LibraryFirstRunTitle" xml:space="preserve">
     <value>Kur Kadri glabāt jūsu fotogrāfijas?</value>
@@ -47,9 +35,6 @@
   </data>
   <data name="ChooseAnotherFolder" xml:space="preserve">
     <value>Izvēlēties citu mapi…</value>
-  </data>
-  <data name="LibraryLabel" xml:space="preserve">
-    <value>Bibliotēka</value>
   </data>
   <data name="Change" xml:space="preserve">
     <value>Mainīt…</value>
@@ -135,17 +120,11 @@
   <data name="FolderInsideLibrary" xml:space="preserve">
     <value>Šī mape atrodas jūsu bibliotēkā, tāpēc tā jau ir importēta.</value>
   </data>
-  <data name="NextImport" xml:space="preserve">
-    <value>Tālāk: Importēt →</value>
-  </data>
-  <data name="NextUpload" xml:space="preserve">
-    <value>Tālāk: Augšupielādēt →</value>
-  </data>
   <data name="ImportTitle" xml:space="preserve">
-    <value>Importēt un kārtot</value>
+    <value>Importēt</value>
   </data>
   <data name="ImportIntro" xml:space="preserve">
-    <value>Kopē jaunās fotogrāfijas bibliotēkā, izlaiž dublikātus un sakārto visu pēc datuma. Telefoni, USB diski un mapes netiek mainīti.</value>
+    <value>Atzīmējiet, ko importēt. Kadri kopē jauno, izlaiž dublikātus un nekad nemaina telefonu, disku vai mapi.</value>
   </data>
   <data name="ImportButton" xml:space="preserve">
     <value>Importēt</value>
@@ -154,13 +133,10 @@
     <value>Apturēt</value>
   </data>
   <data name="NothingSelected" xml:space="preserve">
-    <value>Lapā “Pievienot” atzīmējiet vismaz vienu telefonu, disku vai mapi.</value>
+    <value>Vispirms atzīmējiet vismaz vienu telefonu, disku vai mapi.</value>
   </data>
   <data name="NoLibrary" xml:space="preserve">
-    <value>Vispirms lapā “Pievienot” izvēlieties bibliotēkas mapi.</value>
-  </data>
-  <data name="SelectedSources" xml:space="preserve">
-    <value>Importēs</value>
+    <value>Vispirms izvēlieties bibliotēkas mapi.</value>
   </data>
   <data name="StageWaiting" xml:space="preserve">
     <value>Gaida</value>
@@ -172,13 +148,13 @@
     <value>Pārbauda bibliotēku: {0} no {1}</value>
   </data>
   <data name="StageScanning" xml:space="preserve">
-    <value>Meklē fotogrāfijas… atrastas: {0}</value>
+    <value>Meklē fotogrāfijas: {0}</value>
   </data>
   <data name="StageDownloading" xml:space="preserve">
-    <value>Kopē no telefona: {0} no {1}</value>
+    <value>Kopē no: {0}</value>
   </data>
   <data name="StageImporting" xml:space="preserve">
-    <value>Kārto: {0} no {1}</value>
+    <value>Kārto fotogrāfijas no: {0}</value>
   </data>
   <data name="StageCleaningUp" xml:space="preserve">
     <value>Sakopj pagaidu failus…</value>
@@ -211,10 +187,7 @@
     <value>Pievienotās pa gadiem</value>
   </data>
   <data name="NoDateHint" xml:space="preserve">
-    <value>Fotogrāfijas bez datuma ir mapē “_No date”. Tās var sakārtot ar roku.</value>
-  </data>
-  <data name="OpenNoDate" xml:space="preserve">
-    <value>Atvērt “_No date”</value>
+    <value>Fotogrāfijas bez datuma gaida sadaļā “Vajag datumu”.</value>
   </data>
   <data name="OpenLibrary" xml:space="preserve">
     <value>Atvērt bibliotēku</value>
@@ -235,40 +208,16 @@
     <value>{0} pārstāja atbildēt. Līdz tam nokopētās fotogrāfijas ir pievienotas. Lai iegūtu pārējās, pievienojiet to vēlreiz, atbloķējiet un nospiediet Importēt.</value>
   </data>
   <data name="ProblemSpace" xml:space="preserve">
-    <value>{0}: jaunajām fotogrāfijām nepietiek vietas. Vajag {1} GB, bet diskā ar bibliotēku ir brīvi tikai {2} GB.</value>
+    <value>{0}: nepietiek vietas jaunajām fotogrāfijām. Vajag {1}, bet bibliotēkas diskā brīvi ir tikai {2}.</value>
   </data>
   <data name="ProblemDiskFull" xml:space="preserve">
     <value>Disks, kurā ir bibliotēka, ir pilns. Līdz šim pievienotās fotogrāfijas ir saglabātas. Atbrīvojiet vietu un vēlreiz nospiediet Importēt.</value>
   </data>
-  <data name="UploadTitle" xml:space="preserve">
-    <value>Augšupielādēt</value>
-  </data>
-  <data name="UploadIntro" xml:space="preserve">
-    <value>Dublējiet bibliotēku Google. Tiek sūtītas tikai vēl neaugšupielādētās fotogrāfijas.</value>
-  </data>
-  <data name="PhotosCardTitle" xml:space="preserve">
-    <value>Google Photos</value>
-  </data>
-  <data name="PhotosCardText" xml:space="preserve">
-    <value>Galvenā rezerves kopija, ar albumu katram gadam.</value>
-  </data>
-  <data name="PendingPhotos.One" xml:space="preserve">
-    <value>{0} fotogrāfija vēl nav augšupielādēta</value>
-  </data>
-  <data name="PendingPhotos.Other" xml:space="preserve">
-    <value>{0} fotogrāfijas vēl nav augšupielādētas</value>
-  </data>
-  <data name="AllUploaded" xml:space="preserve">
-    <value>Viss ir augšupielādēts.</value>
-  </data>
   <data name="FoundNotIncluded.One" xml:space="preserve">
-    <value>{0} fotogrāfija jau bija bibliotēkas mapē un netiek iekļauta. To var mainīt iestatījumos.</value>
+    <value>{0} fotogrāfija jau bija bibliotēkas mapē, un tai netiek veidota rezerves kopija. To var mainīt iestatījumos.</value>
   </data>
   <data name="FoundNotIncluded.Other" xml:space="preserve">
-    <value>{0} fotogrāfijas jau bija bibliotēkas mapē un netiek iekļautas. To var mainīt iestatījumos.</value>
-  </data>
-  <data name="UploadNew" xml:space="preserve">
-    <value>Augšupielādēt jaunās fotogrāfijas</value>
+    <value>{0} fotogrāfijas jau bija bibliotēkas mapē, un tām netiek veidota rezerves kopija. To var mainīt iestatījumos.</value>
   </data>
   <data name="SignIn" xml:space="preserve">
     <value>Pierakstīties ar Google</value>
@@ -312,41 +261,17 @@
   <data name="UploadFailed" xml:space="preserve">
     <value>Augšupielāde neizdevās: {0}</value>
   </data>
-  <data name="DriveCardTitle" xml:space="preserve">
-    <value>Google Drive (papildu kopija)</value>
-  </data>
-  <data name="DriveCardText" xml:space="preserve">
-    <value>Kopē bibliotēku mapē {0}. Lai to augšupielādētu, jādarbojas lietotnei Google Drive datoram.</value>
-  </data>
   <data name="DriveSpaceNote" xml:space="preserve">
     <value>Tiek izmantota tā pati Google krātuve vēlreiz, tāpēc bibliotēka aizņem apmēram divreiz vairāk vietas.</value>
   </data>
-  <data name="PendingDrive.One" xml:space="preserve">
-    <value>{0} fails vēl nav nokopēts</value>
-  </data>
-  <data name="PendingDrive.Other" xml:space="preserve">
-    <value>{0} faili vēl nav nokopēti</value>
-  </data>
-  <data name="AllCopied" xml:space="preserve">
-    <value>Viss ir nokopēts.</value>
-  </data>
-  <data name="CopyToDrive" xml:space="preserve">
-    <value>Kopēt uz Google Drive</value>
-  </data>
   <data name="Copying" xml:space="preserve">
     <value>Kopē {0} no {1}…</value>
-  </data>
-  <data name="DriveNoFolder" xml:space="preserve">
-    <value>Izvēlieties Google Drive mapi iestatījumos.</value>
   </data>
   <data name="DriveDone" xml:space="preserve">
     <value>Nokopēti: {0}. Jau bija: {1}. Neizdevās: {2}.</value>
   </data>
   <data name="DriveFailed" xml:space="preserve">
     <value>Kopēšana neizdevās: {0}</value>
-  </data>
-  <data name="ImportFirst" xml:space="preserve">
-    <value>Vispirms importējiet fotogrāfijas.</value>
   </data>
   <data name="SettingsTitle" xml:space="preserve">
     <value>Iestatījumi</value>
@@ -503,5 +428,329 @@
   </data>
   <data name="CheckOnStart" xml:space="preserve">
     <value>Pārbaudīt, vai ir jauna versija, kad Kadri tiek palaista</value>
+  </data>
+  <data name="NavHome" xml:space="preserve">
+    <value>Sākums</value>
+  </data>
+  <data name="NavLibrary" xml:space="preserve">
+    <value>Bibliotēka</value>
+  </data>
+  <data name="NavDates" xml:space="preserve">
+    <value>Vajag datumu</value>
+  </data>
+  <data name="HomeWelcome" xml:space="preserve">
+    <value>Laipni lūdzam Kadri</value>
+  </data>
+  <data name="HomeEmptyTitle" xml:space="preserve">
+    <value>Fotogrāfiju vēl nav</value>
+  </data>
+  <data name="HomeEmptyText" xml:space="preserve">
+    <value>Pievienojiet telefonu, USB disku vai mapi. Kadri nokopēs fotogrāfijas un sakārtos tās pēc datuma.</value>
+  </data>
+  <data name="HomeBackingUp" xml:space="preserve">
+    <value>Veido fotogrāfiju rezerves kopiju</value>
+  </data>
+  <data name="HomeBackingUpText" xml:space="preserve">
+    <value>Tikmēr varat turpināt lietot Kadri. Ja apturēsiet, nākamreiz tas turpinās no šīs vietas.</value>
+  </data>
+  <data name="HomeOnlyHere.One" xml:space="preserve">
+    <value>{0} fotogrāfija ir tikai šajā datorā</value>
+  </data>
+  <data name="HomeOnlyHere.Other" xml:space="preserve">
+    <value>{0} fotogrāfijas ir tikai šajā datorā</value>
+  </data>
+  <data name="HomeOnlyHereText.One" xml:space="preserve">
+    <value>Izveidojiet rezerves kopiju, un visas {1} būs drošībā divās vietās.</value>
+  </data>
+  <data name="HomeOnlyHereText.Other" xml:space="preserve">
+    <value>Izveidojiet rezerves kopiju, un visas {1} būs drošībā divās vietās.</value>
+  </data>
+  <data name="HomeSafe.One" xml:space="preserve">
+    <value>{0} fotogrāfijai ir rezerves kopija</value>
+  </data>
+  <data name="HomeSafe.Other" xml:space="preserve">
+    <value>Visām {0} fotogrāfijām ir rezerves kopija</value>
+  </data>
+  <data name="HomeSafeText" xml:space="preserve">
+    <value>Tās ir šajā datorā un pakalpojumā Google Photos.</value>
+  </data>
+  <data name="HomeNotInPhotos.One" xml:space="preserve">
+    <value>{0} fotogrāfija ir Google Drive, bet vēl nav Google Photos.</value>
+  </data>
+  <data name="HomeNotInPhotos.Other" xml:space="preserve">
+    <value>{0} fotogrāfijas ir Google Drive, bet vēl nav Google Photos.</value>
+  </data>
+  <data name="BackUpNow" xml:space="preserve">
+    <value>Izveidot rezerves kopiju</value>
+  </data>
+  <data name="BackUpToPhotos" xml:space="preserve">
+    <value>Uz Google Photos, {0}</value>
+  </data>
+  <data name="BackUpToBoth" xml:space="preserve">
+    <value>Uz Google Photos un Google Drive, {0}</value>
+  </data>
+  <data name="BackUpToDrive" xml:space="preserve">
+    <value>Uz Google Drive</value>
+  </data>
+  <data name="NotBackedUpYet" xml:space="preserve">
+    <value>Rezerves kopijas vēl nav</value>
+  </data>
+  <data name="ShowInFolder" xml:space="preserve">
+    <value>Rādīt mapē</value>
+  </data>
+  <data name="WherePhotosAre" xml:space="preserve">
+    <value>Kur ir jūsu fotogrāfijas</value>
+  </data>
+  <data name="ThisPc" xml:space="preserve">
+    <value>Šis dators</value>
+  </data>
+  <data name="PlaceFree" xml:space="preserve">
+    <value>{0}, brīvi {1}</value>
+  </data>
+  <data name="PlaceNotSetUp" xml:space="preserve">
+    <value>Vēl nav iestatīts</value>
+  </data>
+  <data name="PlaceSignedOut" xml:space="preserve">
+    <value>Nav pierakstīšanās</value>
+  </data>
+  <data name="PlaceExpired" xml:space="preserve">
+    <value>Pierakstīšanās termiņš beidzies</value>
+  </data>
+  <data name="PlaceNoFolder" xml:space="preserve">
+    <value>Mape vēl nav izvēlēta</value>
+  </data>
+  <data name="LastUpload" xml:space="preserve">
+    <value>Pēdējā augšupielāde: {0}</value>
+  </data>
+  <data name="NothingUploaded" xml:space="preserve">
+    <value>Vēl nekas nav augšupielādēts</value>
+  </data>
+  <data name="LastCopy" xml:space="preserve">
+    <value>Pēdējā kopēšana: {0}</value>
+  </data>
+  <data name="NothingCopied" xml:space="preserve">
+    <value>Vēl nekas nav nokopēts</value>
+  </data>
+  <data name="FormatDay" xml:space="preserve">
+    <value>d. MMMM</value>
+  </data>
+  <data name="FormatDayYear" xml:space="preserve">
+    <value>yyyy. 'gada' d. MMMM</value>
+  </data>
+  <data name="FormatMonthYear" xml:space="preserve">
+    <value>yyyy. 'gada' MMMM</value>
+  </data>
+  <data name="OnThisDay" xml:space="preserve">
+    <value>Šajā dienā, {0}</value>
+  </data>
+  <data name="ImportedToday" xml:space="preserve">
+    <value>Importēts šodien</value>
+  </data>
+  <data name="LastImport" xml:space="preserve">
+    <value>Pēdējais imports: {0}, {1}</value>
+  </data>
+  <data name="DaysAgo.One" xml:space="preserve">
+    <value>pirms {0} dienas</value>
+  </data>
+  <data name="DaysAgo.Other" xml:space="preserve">
+    <value>pirms {0} dienām</value>
+  </data>
+  <data name="PhoneUpToDate" xml:space="preserve">
+    <value>Viss importēts</value>
+  </data>
+  <data name="FilterAll" xml:space="preserve">
+    <value>Visas</value>
+  </data>
+  <data name="FilterVideos" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="FilterNotBackedUp" xml:space="preserve">
+    <value>Bez rezerves kopijas</value>
+  </data>
+  <data name="FilterFound" xml:space="preserve">
+    <value>Jau bija mapē</value>
+  </data>
+  <data name="LibraryAllBackedUp" xml:space="preserve">
+    <value>Viss ir pakalpojumā Google Photos.</value>
+  </data>
+  <data name="LibraryNoVideos" xml:space="preserve">
+    <value>Video vēl nav.</value>
+  </data>
+  <data name="LibraryEmptyFound.One" xml:space="preserve">
+    <value>Vēl nekas nav importēts. {0} fotogrāfija jau bija šajā mapē: skatiet “Jau bija mapē”.</value>
+  </data>
+  <data name="LibraryEmptyFound.Other" xml:space="preserve">
+    <value>Vēl nekas nav importēts. {0} fotogrāfijas jau bija šajā mapē: skatiet “Jau bija mapē”.</value>
+  </data>
+  <data name="LibraryEmpty" xml:space="preserve">
+    <value>Šeit vēl nekā nav. Vispirms importējiet fotogrāfijas.</value>
+  </data>
+  <data name="PhotosAndVideos.One" xml:space="preserve">
+    <value>{0} fotogrāfija vai video</value>
+  </data>
+  <data name="PhotosAndVideos.Other" xml:space="preserve">
+    <value>{0} fotogrāfijas un video</value>
+  </data>
+  <data name="LibrarySince" xml:space="preserve">
+    <value>{0} kopš {1}. gada</value>
+  </data>
+  <data name="WithoutDate" xml:space="preserve">
+    <value>Bez datuma</value>
+  </data>
+  <data name="DatesTitle" xml:space="preserve">
+    <value>Kad tas uzņemts?</value>
+  </data>
+  <data name="DatesText.One" xml:space="preserve">
+    <value>{0} fotogrāfijai nav datuma.</value>
+  </data>
+  <data name="DatesText.Other" xml:space="preserve">
+    <value>{0} fotogrāfijām nav datuma. Atlasiet tās, kas ir no viena laika.</value>
+  </data>
+  <data name="DatesDone" xml:space="preserve">
+    <value>Neviena fotogrāfija negaida datumu.</value>
+  </data>
+  <data name="FileName" xml:space="preserve">
+    <value>Faila nosaukums</value>
+  </data>
+  <data name="CameFrom" xml:space="preserve">
+    <value>No kurienes</value>
+  </data>
+  <data name="FileChanged" xml:space="preserve">
+    <value>Fails mainīts</value>
+  </data>
+  <data name="SourceAndFolder" xml:space="preserve">
+    <value>{0}, mape {1}</value>
+  </data>
+  <data name="Year" xml:space="preserve">
+    <value>Gads</value>
+  </data>
+  <data name="Month" xml:space="preserve">
+    <value>Mēnesis</value>
+  </data>
+  <data name="EarlierYears" xml:space="preserve">
+    <value>Agrāki gadi</value>
+  </data>
+  <data name="LaterYears" xml:space="preserve">
+    <value>Vēlāki gadi</value>
+  </data>
+  <data name="SelectPhotoFirst" xml:space="preserve">
+    <value>Vispirms atlasiet fotogrāfiju</value>
+  </data>
+  <data name="ChooseYear" xml:space="preserve">
+    <value>Izvēlieties gadu</value>
+  </data>
+  <data name="ChooseMonth" xml:space="preserve">
+    <value>Izvēlieties mēnesi</value>
+  </data>
+  <data name="MoveTo.One" xml:space="preserve">
+    <value>Pārvietot {0} fotogrāfiju uz {1}</value>
+  </data>
+  <data name="MoveTo.Other" xml:space="preserve">
+    <value>Pārvietot {0} fotogrāfijas uz {1}</value>
+  </data>
+  <data name="DontKnow" xml:space="preserve">
+    <value>Nezinu</value>
+  </data>
+  <data name="MovedTo.One" xml:space="preserve">
+    <value>{0} fotogrāfija pārvietota uz {1}.</value>
+  </data>
+  <data name="MovedTo.Other" xml:space="preserve">
+    <value>{0} fotogrāfijas pārvietotas uz {1}.</value>
+  </data>
+  <data name="NotMoved.One" xml:space="preserve">
+    <value>{0} fotogrāfiju neizdevās pārvietot. Iespējams, tā ir atvērta citā programmā vai tās vairs nav.</value>
+  </data>
+  <data name="NotMoved.Other" xml:space="preserve">
+    <value>{0} fotogrāfijas neizdevās pārvietot. Iespējams, tās ir atvērtas citā programmā vai to vairs nav.</value>
+  </data>
+  <data name="DateSkipped.One" xml:space="preserve">
+    <value>{0} fotogrāfija paliek mapē “_No date”.</value>
+  </data>
+  <data name="DateSkipped.Other" xml:space="preserve">
+    <value>{0} fotogrāfijas paliek mapē “_No date”.</value>
+  </data>
+  <data name="SelectFolder.One" xml:space="preserve">
+    <value>Atlasīt vēl {0} no tās pašas mapes</value>
+  </data>
+  <data name="SelectFolder.Other" xml:space="preserve">
+    <value>Atlasīt vēl {0} no tās pašas mapes</value>
+  </data>
+  <data name="ImportingTitle" xml:space="preserve">
+    <value>Importē fotogrāfijas</value>
+  </data>
+  <data name="ImportingPhoneText" xml:space="preserve">
+    <value>Telefonu var atvienot jebkurā brīdī. Viss jau pabeigtais ir saglabāts.</value>
+  </data>
+  <data name="ImportingText" xml:space="preserve">
+    <value>Var apturēt jebkurā brīdī. Viss jau pabeigtais ir saglabāts.</value>
+  </data>
+  <data name="SummaryText.One" xml:space="preserve">
+    <value>Bibliotēkai pievienota {0} fotogrāfija.</value>
+  </data>
+  <data name="SummaryText.Other" xml:space="preserve">
+    <value>Bibliotēkai pievienotas {0} fotogrāfijas.</value>
+  </data>
+  <data name="SummaryNothing" xml:space="preserve">
+    <value>Nekā jauna: visas šīs fotogrāfijas jau ir bibliotēkā.</value>
+  </data>
+  <data name="FilesWaiting.One" xml:space="preserve">
+    <value>gaida {0}</value>
+  </data>
+  <data name="FilesWaiting.Other" xml:space="preserve">
+    <value>gaida {0}</value>
+  </data>
+  <data name="CountOf" xml:space="preserve">
+    <value>{0} no {1}</value>
+  </data>
+  <data name="StageLooking" xml:space="preserve">
+    <value>Meklē…</value>
+  </data>
+  <data name="SpaceNeeded" xml:space="preserve">
+    <value>Vajag līdz {0}, brīvi {1}</value>
+  </data>
+  <data name="SpaceNeededOnly" xml:space="preserve">
+    <value>Vajag līdz {0}</value>
+  </data>
+  <data name="AlreadyHad" xml:space="preserve">
+    <value>Jau bija</value>
+  </data>
+  <data name="JustAdded" xml:space="preserve">
+    <value>Tikko pievienotas</value>
+  </data>
+  <data name="SortedInto" xml:space="preserve">
+    <value>Ielikta mapē {0}</value>
+  </data>
+  <data name="SortedNoDate" xml:space="preserve">
+    <value>Datums nav atrasts. Kadri par to pajautās vēlāk.</value>
+  </data>
+  <data name="PhotosAppearHere" xml:space="preserve">
+    <value>Šeit parādīsies pievienotās fotogrāfijas.</value>
+  </data>
+  <data name="ImportMore" xml:space="preserve">
+    <value>Importēt vēl</value>
+  </data>
+  <data name="ChooseDates" xml:space="preserve">
+    <value>Izvēlēties datumus</value>
+  </data>
+  <data name="NextBackUp" xml:space="preserve">
+    <value>Tālāk: rezerves kopija</value>
+  </data>
+  <data name="PhoneConnected" xml:space="preserve">
+    <value>{0} ir pievienots</value>
+  </data>
+  <data name="SinceLastImport" xml:space="preserve">
+    <value>Pēdējais imports: {0}</value>
+  </data>
+  <data name="FirstImport" xml:space="preserve">
+    <value>No šī telefona vēl nekas nav importēts</value>
+  </data>
+  <data name="ImportAndBackUp" xml:space="preserve">
+    <value>Importēt un izveidot rezerves kopiju</value>
+  </data>
+  <data name="NotNow" xml:space="preserve">
+    <value>Ne tagad</value>
+  </data>
+  <data name="AlwaysImport" xml:space="preserve">
+    <value>Vienmēr importēt no šī telefona</value>
   </data>
 </root>

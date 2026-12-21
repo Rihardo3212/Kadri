@@ -2,47 +2,99 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="using:Kadri.App.Localization"
              xmlns:vm="using:Kadri.App.ViewModels"
+             xmlns:v="using:Kadri.App.Views"
+             xmlns:c="using:Kadri.App.Controls"
              x:Class="Kadri.App.Views.ImportView"
              x:DataType="vm:ImportViewModel">
-  <StackPanel Spacing="8">
-    <StackPanel Spacing="4" Margin="0,0,0,14">
-      <TextBlock Classes="title" Text="{l:T ImportTitle}" />
-      <TextBlock Classes="subtitle" Text="{l:T ImportIntro}" />
-    </StackPanel>
-
-    <TextBlock Classes="group" Margin="4,0,0,6" Text="{l:T SelectedSources}" />
-    <Border Classes="card" Padding="18,8">
-      <StackPanel>
-        <ItemsControl ItemsSource="{Binding Rows}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:SourceProgressViewModel">
-              <Grid ColumnDefinitions="Auto,220,*" Margin="0,10">
-                <Border Classes="tile small" Classes.phone="{Binding IsPhone}" Classes.drive="{Binding IsDrive}" Classes.folder="{Binding IsFolder}"
-                        Margin="0,0,12,0">
-                  <Path />
-                </Border>
-                <TextBlock Grid.Column="1" Classes="h3" Text="{Binding Name}" VerticalAlignment="Center"
-                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,0,16,0" />
-                <StackPanel Grid.Column="2" Spacing="5" VerticalAlignment="Center">
-                  <ProgressBar Value="{Binding Percent}" IsIndeterminate="{Binding IsIndeterminate}" />
-                  <TextBlock Classes="caption" Text="{Binding StatusText}" />
-                </StackPanel>
-              </Grid>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        <TextBlock Classes="muted" Text="{l:T NothingSelected}" IsVisible="{Binding !HasRows}" Margin="0,12" />
+  <StackPanel Spacing="20">
+    <Grid ColumnDefinitions="*,Auto">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="title" Text="{Binding Title}" />
+        <TextBlock Classes="subtitle" Text="{Binding Subtitle}" />
       </StackPanel>
+      <Button Grid.Column="1" Classes="accent" Content="{l:T ImportButton}" Command="{Binding ImportCommand}" IsVisible="{Binding IsChoosing}"
+              VerticalAlignment="Bottom" Margin="24,0,0,0" />
+    </Grid>
+    <Border Classes="callout" Padding="16,12" IsVisible="{Binding HasMessage}">
+      <TextBlock FontWeight="SemiBold" Text="{Binding Message}" />
     </Border>
 
-    <WrapPanel Margin="0,10,0,0">
-      <Button Classes="accent big" Content="{l:T ImportButton}" Command="{Binding ImportCommand}" Margin="0,0,10,0" />
-      <Button Classes="big" Content="{l:T Stop}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}" />
-    </WrapPanel>
-    <TextBlock FontWeight="SemiBold" Text="{Binding Message}" IsVisible="{Binding HasMessage}" />
+    <!-- 1. What to import -->
+    <Panel IsVisible="{Binding IsChoosing}">
+      <v:SourcesView DataContext="{Binding Connect}" />
+    </Panel>
 
+    <!-- 2. While it runs -->
+    <c:ColumnsPanel IsVisible="{Binding IsRunning}">
+      <Border Classes="card">
+        <StackPanel>
+          <Panel Width="180" Height="180" Margin="0,8,0,0" HorizontalAlignment="Center">
+            <c:ProgressRing Percent="{Binding Percent}" Track="{DynamicResource InsetBrush}" Fill="{DynamicResource MarkBrush}" />
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{Binding PercentText}" FontFamily="{StaticResource DisplayFont}" FontSize="38" FontWeight="SemiBold" HorizontalAlignment="Center" />
+              <TextBlock Classes="muted" FontSize="14" Text="{Binding CountText}" HorizontalAlignment="Center" />
+            </StackPanel>
+          </Panel>
+          <TextBlock Classes="muted" Text="{Binding StageText}" HorizontalAlignment="Center" TextAlignment="Center" MinHeight="22" Margin="0,16,0,0" />
+          <UniformGrid Columns="2" Margin="0,18,0,14">
+            <StackPanel>
+              <TextBlock Classes="stat" Text="{Binding AddedSoFar}" />
+              <TextBlock Classes="muted" FontSize="14" Text="{l:T SummaryAdded}" />
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Classes="stat" Text="{Binding DuplicatesSoFar}" />
+              <TextBlock Classes="muted" FontSize="14" Text="{l:T AlreadyHad}" />
+            </StackPanel>
+          </UniformGrid>
+          <ItemsControl ItemsSource="{Binding Rows}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SourceProgressViewModel">
+                <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" Margin="0,7">
+                  <Panel Margin="0,0,8,0">
+                    <Path Classes="icon" Data="{StaticResource IconPhone}" IsVisible="{Binding IsPhone}" />
+                    <Path Classes="icon" Data="{StaticResource IconDrive}" IsVisible="{Binding IsDrive}" />
+                    <Path Classes="icon" Data="{StaticResource IconFolder}" IsVisible="{Binding IsFolder}" />
+                  </Panel>
+                  <TextBlock Grid.Column="1" Classes="h3" Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                             ToolTip.Tip="{Binding Name}" Margin="0,0,10,0" />
+                  <ProgressBar Grid.Row="1" Grid.ColumnSpan="3" Value="{Binding Percent}" Margin="0,6,0,0" AutomationProperties.Name="{Binding Name}" />
+                  <TextBlock Grid.Column="2" Classes="muted" FontSize="14" Text="{Binding StatusText}" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Grid ColumnDefinitions="Auto,*" Margin="0,16,0,0">
+            <Button Content="{l:T Stop}" Command="{Binding StopCommand}" />
+            <TextBlock Grid.Column="1" Classes="muted" FontSize="14" Text="{Binding SpaceText}" VerticalAlignment="Center" Margin="12,0,0,0" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <Panel>
+          <TextBlock Classes="muted" Text="{l:T PhotosAppearHere}" IsVisible="{Binding !HasLatest}" HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" />
+          <StackPanel IsVisible="{Binding HasLatest}">
+            <c:PhotoView Path="{Binding CurrentPath}" Ratio="1.6" Corner="10" />
+            <TextBlock Classes="h3" Text="{Binding CurrentName}" Margin="0,12,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="muted" Text="{Binding CurrentFolder}" />
+            <TextBlock Classes="h2" Text="{l:T JustAdded}" Margin="0,20,0,10" />
+            <ItemsControl ItemsSource="{Binding Latest}" Margin="-3">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Columns="5" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <c:PhotoView Path="{Binding}" Ratio="1" Margin="3" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Panel>
+      </Border>
+    </c:ColumnsPanel>
+
+    <!-- 3. Afterwards -->
     <StackPanel Spacing="8" IsVisible="{Binding HasSummary}">
-      <TextBlock Classes="group" Text="{l:T SummaryTitle}" />
       <UniformGrid Columns="4">
         <Border Classes="card" Padding="16,14" Margin="0,0,10,0">
           <StackPanel Spacing="2">
@@ -105,15 +157,13 @@
         </StackPanel>
       </Border>
 
-      <TextBlock Classes="muted" FontSize="13" Text="{l:T NoDateHint}" IsVisible="{Binding HasNoDateFiles}" Margin="4,6,0,0" />
+      <TextBlock Classes="muted" Text="{l:T NoDateHint}" IsVisible="{Binding HasNoDateFiles}" Margin="4,6,0,0" />
       <WrapPanel Margin="0,6,0,0">
-        <!-- Text in a TextBlock: a plain string would treat "_" in "_No date" as an access key. -->
-        <Button Command="{Binding OpenNoDateCommand}" IsVisible="{Binding HasNoDateFiles}" Margin="0,0,8,8">
-          <TextBlock Text="{l:T OpenNoDate}" />
-        </Button>
+        <Button Classes="accent" Content="{l:T NextBackUp}" Command="{Binding NextCommand}" Margin="0,0,8,8" />
+        <Button Content="{l:T ChooseDates}" Command="{Binding ChooseDatesCommand}" IsVisible="{Binding HasNoDateFiles}" Margin="0,0,8,8" />
+        <Button Content="{l:T ImportMore}" Command="{Binding ImportMoreCommand}" Margin="0,0,8,8" />
         <Button Content="{l:T OpenLibrary}" Command="{Binding OpenLibraryCommand}" Margin="0,0,8,8" />
         <Button Content="{l:T OpenLog}" Command="{Binding OpenLogCommand}" Margin="0,0,8,8" />
-        <Button Classes="accent" Content="{l:T NextUpload}" Command="{Binding NextCommand}" Margin="0,0,8,8" />
       </WrapPanel>
     </StackPanel>
   </StackPanel>

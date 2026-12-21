@@ -2,6 +2,7 @@ using System.Reflection;
 using Kadri.App.Localization;
 using Kadri.Core.Import;
 using Kadri.Core.Library;
+using Kadri.Core.Phones;
 using Kadri.Core.Settings;
 using Kadri.Google;
 
@@ -17,12 +18,21 @@ public sealed class AppServices : IDisposable
         Store = store;
         Settings = store.Load();
         WatchDevices = watchDevices;
+        Photos = new LibraryStore(this);
         Loc.Instance.SetLanguage(Settings.Language);
     }
 
     public SettingsStore Store { get; }
 
     public AppSettings Settings { get; }
+
+    /// <summary>The photos in the library, as last read.</summary>
+    public LibraryStore Photos { get; }
+
+    public DateTime Today => DemoToday ?? DateTime.Today;
+
+    /// <summary>The screenshot tool sets a fixed day.</summary>
+    internal DateTime? DemoToday { get; set; }
 
     /// <summary>False for screenshots and tests: no polling for phones and drives.</summary>
     public bool WatchDevices { get; }
@@ -52,9 +62,6 @@ public sealed class AppServices : IDisposable
 
     public LibraryPaths? Library => string.IsNullOrWhiteSpace(Settings.LibraryPath) ? null : new LibraryPaths(Settings.LibraryPath);
 
-    /// <summary>True once the library has an index, so counts can be read without creating anything.</summary>
-    public bool LibraryHasIndex => Library is { } lib && File.Exists(lib.IndexFile);
-
     public string GoogleTokenFolder => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(Store.Path))!, "google");
 
     public event EventHandler? SettingsChanged;
@@ -63,6 +70,38 @@ public sealed class AppServices : IDisposable
     {
         Store.Save(Settings);
         SettingsChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>"9 December", with the year when it is not this one.</summary>
+    public string Day(DateTime utc)
+    {
+        var local = utc.ToLocalTime();
+        return local.ToString(Loc.Instance[local.Year == Today.Year ? "FormatDay" : "FormatDayYear"], Loc.Instance.Culture);
+    }
+
+    public bool AlwaysImports(IPhone phone) => Settings.Phones.Exists(p => p.Id == phone.Id && p.AutoImport);
+
+    /// <summary>"Always import from this phone".</summary>
+    public void SetAlwaysImport(IPhone phone, bool always)
+    {
+        if (AlwaysImports(phone) != always)
+        {
+            Remember(phone).AutoImport = always;
+            Save();
+        }
+    }
+
+    /// <summary>Keeps a phone's name, so that Home can show it when the phone is not there. Does not save.</summary>
+    public KnownPhone Remember(IPhone phone)
+    {
+        var known = Settings.Phones.Find(p => p.Id == phone.Id);
+        if (known is null)
+        {
+            Settings.Phones.Add(known = new KnownPhone { Id = phone.Id });
+        }
+
+        known.Name = phone.Name;
+        return known;
     }
 
     public Importer CreateImporter()

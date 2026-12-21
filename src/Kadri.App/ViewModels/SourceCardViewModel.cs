@@ -79,6 +79,22 @@ public sealed partial class SourceCardViewModel : ViewModelBase, IDisposable
 
     public bool CanRemove => Kind == SourceKind.Folder;
 
+    /// <summary>New files on a phone, or all files in a folder.</summary>
+    public int NewCount => _count;
+
+    public long NewBytes { get; private set; }
+
+    /// <summary>For a phone: what the next import would copy.</summary>
+    public IReadOnlyList<PhoneFile> NewFiles { get; private set; } = [];
+
+    public bool IsUpToDate => IsPhone && State == CountState.Counted && _total > 0 && _count == 0;
+
+    /// <summary>The phone was there when Kadri started, so nobody just plugged it in.</summary>
+    internal bool WasThereAtStart { get; init; }
+
+    /// <summary>Its new photos were announced already.</summary>
+    internal bool IsAnnounced { get; set; }
+
     public bool IsCounting => State == CountState.Counting;
 
     public string Status => State switch
@@ -92,8 +108,8 @@ public sealed partial class SourceCardViewModel : ViewModelBase, IDisposable
         _ => Loc.Plural("NewPhotos", _count),
     };
 
-    public static SourceCardViewModel ForPhone(IPhone phone, string deviceId, Func<string?> libraryRoot) =>
-        new(SourceKind.Phone, deviceId, null, null, phone, libraryRoot, null);
+    public static SourceCardViewModel ForPhone(IPhone phone, string deviceId, Func<string?> libraryRoot, bool wasThereAtStart = false) =>
+        new(SourceKind.Phone, deviceId, null, null, phone, libraryRoot, null) { WasThereAtStart = wasThereAtStart };
 
     public static SourceCardViewModel ForDrive(string root, string label, Func<string?> libraryRoot) =>
         new(SourceKind.Drive, root, root, label, null, libraryRoot, null);
@@ -142,12 +158,20 @@ public sealed partial class SourceCardViewModel : ViewModelBase, IDisposable
                     token);
                 _total = scan.AllFiles.Count;
                 _count = scan.NewFiles.Count;
+                NewFiles = scan.NewFiles;
+                NewBytes = scan.NewFiles.Sum(f => f.Size);
                 // The hint is about iCloud ("Optimise iPhone Storage"), so not for Android phones.
                 ShowCloudHint = scan.LooksLikeCloudPreviews && Phone is not Kadri.Devices.WpdPhone { IsApple: false };
             }
             else
             {
-                _count = await Task.Run(() => FolderScanner.Scan(Path!, library is null ? null : [library], null, token).Count, token);
+                (_count, NewBytes) = await Task.Run(
+                    () =>
+                    {
+                        var files = FolderScanner.Scan(Path!, library is null ? null : [library], null, token);
+                        return (files.Count, files.Sum(f => f.Size));
+                    },
+                    token);
             }
 
             State = CountState.Counted;

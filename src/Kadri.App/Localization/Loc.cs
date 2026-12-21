@@ -31,10 +31,11 @@ public sealed class Loc : INotifyPropertyChanged
     public string Format(string key, params object?[] args) => string.Format(Culture, this[key], args);
 
     /// <summary>"{0} photo" / "{0} photos", with Latvian rules (1, 21, 31… take the singular, 11 does not).</summary>
-    public string Plural(string key, long count)
+    /// <param name="more">Fills {1}, {2}…</param>
+    public string Plural(string key, long count, params object?[] more)
     {
         var one = IsLatvian ? count % 10 == 1 && count % 100 != 11 : count == 1;
-        return string.Format(Culture, this[key + (one ? ".One" : ".Other")], count.ToString("N0", Culture));
+        return string.Format(Culture, this[key + (one ? ".One" : ".Other")], [count.ToString("N0", Culture), .. more]);
     }
 
     /// <param name="code">"lv", "en", or empty to follow Windows.</param>

@@ -1,0 +1,44 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:Kadri.App.Localization"
+        xmlns:vm="using:Kadri.App.ViewModels"
+        xmlns:c="using:Kadri.App.Controls"
+        x:Class="Kadri.App.PhoneWindow"
+        x:DataType="vm:PhoneArrivalViewModel"
+        Title="{Binding Title}"
+        Icon="/Assets/Kadri.ico"
+        Width="420" SizeToContent="Height"
+        CanResize="False" CanMinimize="False" CanMaximize="False" Topmost="True" ShowActivated="False" ShowInTaskbar="False"
+        WindowStartupLocation="Manual"
+        Background="{DynamicResource CardBrush}"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="PreferSystemChrome">
+  <Panel>
+    <StackPanel Margin="24,24,24,16" Spacing="18">
+      <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,0,40,0">
+        <Image Source="{StaticResource Logo}" Width="34" Height="34" />
+        <TextBlock Classes="h2" Text="{Binding Title}" VerticalAlignment="Center" MaxWidth="270" />
+      </StackPanel>
+      <StackPanel Spacing="4">
+        <TextBlock Classes="title" FontSize="28" Text="{Binding NewText}" />
+        <TextBlock Classes="muted" Text="{Binding SinceText}" />
+      </StackPanel>
+      <ItemsControl ItemsSource="{Binding Previews}" Margin="-3" IsVisible="{Binding HasPreviews}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <c:PhotoView Image="{Binding}" Ratio="1" Margin="3" x:DataType="IImage" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <CheckBox Content="{l:T AlwaysImport}" IsChecked="{Binding AlwaysImport}" />
+      <WrapPanel>
+        <Button Classes="accent" Content="{Binding ImportText}" Command="{Binding ImportCommand}" Margin="0,0,10,8" />
+        <Button Content="{l:T NotNow}" Command="{Binding NotNowCommand}" Margin="0,0,0,8" />
+      </WrapPanel>
+    </StackPanel>
+    <Border Height="32" VerticalAlignment="Top" Background="Transparent" PointerPressed="OnTitleBarPressed" />
+  </Panel>
+</Window>

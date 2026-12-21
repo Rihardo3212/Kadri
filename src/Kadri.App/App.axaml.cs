@@ -11,17 +11,31 @@ namespace Kadri.App;
 
 public partial class App : Application
 {
+    /// <summary>The screenshot tool opens the app with a demo library in place of the user's own settings.</summary>
+    internal static Func<AppServices> CreateServices { get; set; } = () => new AppServices(SettingsStore.Default);
+
+    internal static event EventHandler<MainViewModel>? Started;
+
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var services = new AppServices(SettingsStore.Default);
+            var services = CreateServices();
             var viewModel = new MainViewModel(services);
             var window = new MainWindow { DataContext = viewModel };
             services.Dialogs = window;
             desktop.MainWindow = window;
+            desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnMainWindowClose; // Also while the phone window is open.
+            viewModel.PhoneArrived += (_, arrival) =>
+            {
+                if (window.IsVisible)
+                {
+                    new PhoneWindow { DataContext = arrival }.ShowBy(window);
+                }
+            };
+            viewModel.ImportStarted += (_, _) => window.ComeForward();
             desktop.Exit += (_, _) => viewModel.Dispose();
             viewModel.Updater.StartHelperAndExit = helper =>
             {
@@ -33,6 +47,7 @@ public partial class App : Application
             };
             viewModel.Updater.StartCleanUp();
             _ = viewModel.InitializeAsync();
+            Started?.Invoke(this, viewModel);
         }
 
         base.OnFrameworkInitializationCompleted();

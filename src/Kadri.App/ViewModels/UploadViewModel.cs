@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using Kadri.App.Services;
 using Kadri.Core.Backup;
 using Kadri.Core.Import;
-using Kadri.Core.Library;
 using Kadri.Google;
 
 namespace Kadri.App.ViewModels;
@@ -16,7 +15,7 @@ public enum PhotosState
     Expired,
 }
 
-/// <summary>Screen 3 (PLAN.md section 2): Google Photos (main) and the optional Google Drive copy.</summary>
+/// <summary>Backing up, as shown on Home: Google Photos (main) and the optional Google Drive copy.</summary>
 public sealed partial class UploadViewModel : ViewModelBase
 {
     private readonly AppServices _app;
@@ -24,6 +23,7 @@ public sealed partial class UploadViewModel : ViewModelBase
     private int _pendingPhotos;
     private int _pendingDrive;
     private int _found;
+    private bool _stopped;
     private (string Key, object?[] Args)? _photosMessage;
     private (string Key, object?[] Args)? _driveMessage;
 
@@ -31,15 +31,17 @@ public sealed partial class UploadViewModel : ViewModelBase
     {
         _app = app;
         app.SettingsChanged += (_, _) => Refresh();
+        app.Photos.Changed += (_, _) => UpdateCounts();
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsNotSetUp), nameof(NeedsSignIn), nameof(CanUploadPhotos), nameof(SignInButtonText), nameof(StatusText), nameof(IsSignedIn))]
+    [NotifyPropertyChangedFor(nameof(IsNotSetUp), nameof(NeedsSignIn), nameof(SignInButtonText), nameof(StatusText), nameof(WillUpload), nameof(CanBackUp))]
+    [NotifyCanExecuteChangedFor(nameof(BackUpCommand))]
     public partial PhotosState State { get; private set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsIdle), nameof(CanUploadPhotos), nameof(CanCopyToDrive))]
-    [NotifyCanExecuteChangedFor(nameof(StopCommand))]
+    [NotifyPropertyChangedFor(nameof(CanBackUp))]
+    [NotifyCanExecuteChangedFor(nameof(StopCommand), nameof(BackUpCommand))]
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]
@@ -51,15 +53,20 @@ public sealed partial class UploadViewModel : ViewModelBase
     [ObservableProperty]
     public partial bool IsSigningIn { get; private set; }
 
-    public bool IsIdle => !IsBusy;
-
     public bool IsNotSetUp => State == PhotosState.NotSetUp;
-
-    public bool IsSignedIn => State == PhotosState.SignedIn;
 
     public bool NeedsSignIn => State is PhotosState.SignedOut or PhotosState.Expired;
 
-    public bool CanUploadPhotos => State == PhotosState.SignedIn && IsIdle && _pendingPhotos > 0;
+    public int PendingPhotos => _pendingPhotos;
+
+    public bool WillUpload => State == PhotosState.SignedIn && _pendingPhotos > 0;
+
+    public bool WillCopy => _app.Settings.DriveMirrorEnabled && DriveHasFolder && _pendingDrive > 0;
+
+    /// <summary>There is somewhere to back up to.</summary>
+    public bool IsReady => State == PhotosState.SignedIn || (_app.Settings.DriveMirrorEnabled && DriveHasFolder);
+
+    public bool CanBackUp => !IsBusy && (WillUpload || WillCopy);
 
     public string SignInButtonText => State == PhotosState.Expired ? Loc["SignInAgain"] : Loc["SignIn"];
 
@@ -71,24 +78,12 @@ public sealed partial class UploadViewModel : ViewModelBase
         _ => Loc["PhotosNotSetUp"],
     };
 
-    public string PendingPhotosText =>
-        !_app.LibraryHasIndex ? Loc["ImportFirst"] : _pendingPhotos == 0 ? Loc["AllUploaded"] : Loc.Plural("PendingPhotos", _pendingPhotos);
-
     /// <summary>Photos that were in the library folder already are left out unless Settings says otherwise.</summary>
     public string? FoundText => _found > 0 ? Loc.Plural("FoundNotIncluded", _found) : null;
 
     public string? PhotosMessage => _photosMessage is { } m ? Loc.Format(m.Key, m.Args) : null;
 
-    public bool DriveEnabled => _app.Settings.DriveMirrorEnabled;
-
     public bool DriveHasFolder => !string.IsNullOrWhiteSpace(_app.Settings.DriveFolder);
-
-    public string DriveCardText => Loc.Format("DriveCardText", AppServices.DisplayPath(_app.Settings.DriveFolder ?? ""));
-
-    public string PendingDriveText =>
-        !_app.LibraryHasIndex ? Loc["ImportFirst"] : _pendingDrive == 0 ? Loc["AllCopied"] : Loc.Plural("PendingDrive", _pendingDrive);
-
-    public bool CanCopyToDrive => DriveHasFolder && IsIdle && _pendingDrive > 0;
 
     public string? DriveMessage => _driveMessage is { } m ? Loc.Format(m.Key, m.Args) : null;
 
@@ -124,27 +119,37 @@ public sealed partial class UploadViewModel : ViewModelBase
             };
         }
 
-        _pendingPhotos = 0;
-        _pendingDrive = 0;
-        _found = 0;
-        if (_app.LibraryHasIndex && _app.Library is { } library)
+        OnPropertyChanged(string.Empty);
+        _ = _app.Photos.RefreshAsync();
+    }
+
+    private void UpdateCounts()
+    {
+        var library = _app.Photos.Current;
+        _pendingPhotos = library.NotInPhotos.Count();
+        _pendingDrive = library.NotInDrive.Count();
+        _found = library.Found.Count;
+        BackUpCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(string.Empty);
+    }
+
+    /// <summary>Sends what is new to Google Photos and, if turned on, copies it to Google Drive.</summary>
+    [RelayCommand(CanExecute = nameof(CanBackUp))]
+    private async Task BackUpAsync()
+    {
+        var copy = WillCopy;
+        _photosMessage = null;
+        _driveMessage = null;
+        _stopped = false;
+        if (WillUpload)
         {
-            try
-            {
-                using var index = LibraryIndex.Open(library);
-                _pendingPhotos = index.CountNotUploaded(UploadTargets.GooglePhotos, _app.Settings.BackUpFoundPhotos);
-                _pendingDrive = index.CountNotUploaded(UploadTargets.GoogleDrive, _app.Settings.BackUpFoundPhotos);
-                if (!_app.Settings.BackUpFoundPhotos)
-                {
-                    _found = index.CountNotUploaded(UploadTargets.GooglePhotos, includeFound: true) - _pendingPhotos;
-                }
-            }
-            catch (Exception ex) when (ex is Microsoft.Data.Sqlite.SqliteException or IOException or InvalidOperationException)
-            {
-            }
+            await UploadPhotosAsync();
         }
 
-        OnPropertyChanged(string.Empty);
+        if (copy && !_stopped)
+        {
+            await CopyToDriveAsync();
+        }
     }
 
     [RelayCommand]
@@ -174,7 +179,6 @@ public sealed partial class UploadViewModel : ViewModelBase
         }
     }
 
-    [RelayCommand]
     private async Task UploadPhotosAsync()
     {
         if (_app.Google is not { } google || _app.Library is not { } library)
@@ -210,7 +214,6 @@ public sealed partial class UploadViewModel : ViewModelBase
         }, "Uploading");
     }
 
-    [RelayCommand]
     private async Task CopyToDriveAsync()
     {
         if (_app.Library is not { } library || _app.Settings.DriveFolder is not { } folder)
@@ -245,7 +248,11 @@ public sealed partial class UploadViewModel : ViewModelBase
     }
 
     [RelayCommand(CanExecute = nameof(IsBusy))]
-    private void Stop() => _cts?.Cancel();
+    private void Stop()
+    {
+        _stopped = true;
+        _cts?.Cancel();
+    }
 
     [RelayCommand]
     private void OpenSettings() => GoToSettings?.Invoke();

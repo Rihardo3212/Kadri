@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using Kadri.App.Services;
+using Kadri.App.ViewModels;
 
 namespace Kadri.App;
 
@@ -26,12 +27,33 @@ public partial class MainWindow : Window, IDialogs
         return folders.FirstOrDefault()?.TryGetLocalPath();
     }
 
+    /// <summary>In front, also when it was minimised.</summary>
+    public void ComeForward()
+    {
+        if (WindowState == WindowState.Minimized)
+        {
+            WindowState = WindowState.Normal;
+        }
+
+        Activate();
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == ActualTransparencyLevelProperty)
         {
             UpdateTranslucency();
+        }
+        else if (change.Property == DataContextProperty && change.NewValue is MainViewModel viewModel)
+        {
+            viewModel.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(MainViewModel.Current))
+                {
+                    PageScroller.Offset = default; // Every page starts at its top.
+                }
+            };
         }
     }
 

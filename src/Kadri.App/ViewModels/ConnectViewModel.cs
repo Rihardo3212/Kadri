@@ -7,12 +7,13 @@ using Kadri.Devices;
 
 namespace Kadri.App.ViewModels;
 
-/// <summary>Screen 1 (PLAN.md section 2): phones, USB drives, folders, and the library location on first run.</summary>
+/// <summary>What can be imported from: phones, USB drives and folders. Also the library location on first run.</summary>
 public sealed partial class ConnectViewModel : ViewModelBase, IDisposable
 {
     private readonly AppServices _app;
     private readonly DispatcherTimer? _timer;
     private bool _polling;
+    private bool _polledOnce;
 
     public ConnectViewModel(AppServices app)
     {
@@ -22,7 +23,11 @@ public sealed partial class ConnectViewModel : ViewModelBase, IDisposable
             AddFolderCard(folder);
         }
 
-        Phones.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasNoPhones));
+        Phones.CollectionChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(HasNoPhones));
+            PhonesChanged?.Invoke(this, EventArgs.Empty);
+        };
         Drives.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasNoDrives));
         Folders.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasNoFolders));
 
@@ -60,8 +65,11 @@ public sealed partial class ConnectViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial string? Message { get; private set; }
 
-    /// <summary>Set by the main view model to move to the Import screen.</summary>
-    public Action? GoToImport { get; set; }
+    /// <summary>A phone came, went or was counted.</summary>
+    public event EventHandler? PhonesChanged;
+
+    /// <summary>A phone was counted and has new photos. Raised again after each count until <see cref="SourceCardViewModel.IsAnnounced"/> is set.</summary>
+    public event EventHandler<SourceCardViewModel>? PhoneHasNewPhotos;
 
     [RelayCommand]
     private void UseSuggestedLibrary() => SetLibrary(SuggestedLibrary);
@@ -123,9 +131,6 @@ public sealed partial class ConnectViewModel : ViewModelBase, IDisposable
         AddFolderCard(folder);
     }
 
-    [RelayCommand]
-    private void Next() => GoToImport?.Invoke();
-
     /// <summary>Counts again, for example after an import or when the library changed.</summary>
     public void RecountAll()
     {
@@ -179,16 +184,15 @@ public sealed partial class ConnectViewModel : ViewModelBase, IDisposable
 
             foreach (var (id, phone) in opened)
             {
-                var card = SourceCardViewModel.ForPhone(phone!, id, () => _app.Settings.LibraryPath);
-                Phones.Add(card);
-                _ = card.CountAsync();
+                AddPhone(SourceCardViewModel.ForPhone(phone!, id, () => _app.Settings.LibraryPath, wasThereAtStart: !_polledOnce));
             }
+
+            _polledOnce = true;
 
             foreach (var card in Phones.Where(c => c.ShouldRecount))
             {
                 _ = card.CountAsync(quiet: true);
             }
-
         }
         finally
         {
@@ -213,10 +217,35 @@ public sealed partial class ConnectViewModel : ViewModelBase, IDisposable
         }
     }
 
+    private void AddPhone(SourceCardViewModel card)
+    {
+        card.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != nameof(SourceCardViewModel.Status) || !Phones.Contains(card))
+            {
+                return;
+            }
+
+            PhonesChanged?.Invoke(this, EventArgs.Empty);
+            if (card.State == CountState.Counted && card.NewCount > 0 && !card.IsAnnounced && !NeedsLibrary)
+            {
+                PhoneHasNewPhotos?.Invoke(this, card);
+            }
+        };
+        Phones.Add(card);
+        _ = card.CountAsync();
+    }
+
     /// <summary>For screenshots: show a card without real hardware.</summary>
     internal void AddDemoCard(SourceCardViewModel card, bool phone)
     {
-        (phone ? Phones : Drives).Add(card);
+        if (phone)
+        {
+            AddPhone(card);
+            return;
+        }
+
+        Drives.Add(card);
         _ = card.CountAsync();
     }
 

@@ -1,8 +1,9 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:l="using:Kadri.App.Localization"
+             xmlns:v="using:Kadri.App.Views"
              xmlns:vm="using:Kadri.App.ViewModels"
-             x:Class="Kadri.App.Views.ConnectView"
+             x:Class="Kadri.App.Views.SourcesView"
              x:DataType="vm:ConnectViewModel">
   <UserControl.Resources>
     <DataTemplate x:Key="CardTemplate" x:DataType="vm:SourceCardViewModel">
@@ -33,40 +34,9 @@
   </UserControl.Resources>
 
   <StackPanel Spacing="8">
-    <StackPanel Spacing="4" Margin="0,0,0,14">
-      <TextBlock Classes="title" Text="{l:T ConnectTitle}" />
-      <TextBlock Classes="subtitle" Text="{l:T ConnectIntro}" />
-    </StackPanel>
+    <v:LibraryChooser IsVisible="{Binding NeedsLibrary}" />
 
-    <Border Classes="callout" IsVisible="{Binding NeedsLibrary}" Margin="0,0,0,8">
-      <Grid ColumnDefinitions="Auto,*">
-        <Border Classes="tile brand" Margin="0,0,14,0">
-          <Path Data="{StaticResource IconLibrary}" />
-        </Border>
-        <StackPanel Grid.Column="1" Spacing="8">
-          <TextBlock Classes="h2" Text="{l:T LibraryFirstRunTitle}" />
-          <TextBlock Text="{l:T LibraryFirstRunText}" />
-          <TextBlock Text="{Binding SuggestedLibrary}" FontWeight="SemiBold" />
-          <WrapPanel Margin="0,4,0,0">
-            <Button Classes="accent" Content="{l:T UseThisFolder}" Command="{Binding UseSuggestedLibraryCommand}" Margin="0,0,8,6" />
-            <Button Content="{l:T ChooseAnotherFolder}" Command="{Binding ChooseLibraryCommand}" Margin="0,0,8,6" />
-          </WrapPanel>
-        </StackPanel>
-      </Grid>
-    </Border>
-
-    <Border Classes="card" Padding="14,12" IsVisible="{Binding !NeedsLibrary}">
-      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
-        <Border Classes="tile small brand" Margin="0,0,12,0">
-          <Path Data="{StaticResource IconLibrary}" />
-        </Border>
-        <TextBlock Grid.Column="1" Classes="muted" Text="{l:T LibraryLabel}" VerticalAlignment="Center" Margin="0,0,10,0" />
-        <TextBlock Grid.Column="2" Text="{Binding LibraryPath}" FontWeight="SemiBold" VerticalAlignment="Center" />
-        <Button Grid.Column="3" Content="{l:T Change}" Command="{Binding ChooseLibraryCommand}" Margin="12,0,0,0" VerticalAlignment="Center" />
-      </Grid>
-    </Border>
-
-    <TextBlock Classes="group" Text="{l:T PhonesHeader}" />
+    <TextBlock Classes="group" Margin="4,0,0,6" Text="{l:T PhonesHeader}" />
     <ItemsControl ItemsSource="{Binding Phones}" ItemTemplate="{StaticResource CardTemplate}">
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -110,7 +80,5 @@
       <TextBlock Classes="muted" Text="{l:T NoFolders}" />
     </Border>
     <TextBlock Classes="error" Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
-
-    <Button Classes="accent big" HorizontalAlignment="Right" Content="{l:T NextImport}" Command="{Binding NextCommand}" Margin="0,18,0,0" />
   </StackPanel>
 </UserControl>

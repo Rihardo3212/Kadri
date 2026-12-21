@@ -1,0 +1,158 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Kadri.App.Localization"
+             xmlns:vm="using:Kadri.App.ViewModels"
+             xmlns:v="using:Kadri.App.Views"
+             xmlns:c="using:Kadri.App.Controls"
+             x:Class="Kadri.App.Views.HomeView"
+             x:Name="Root"
+             x:DataType="vm:HomeViewModel">
+  <StackPanel Spacing="20">
+    <StackPanel Spacing="8">
+      <TextBlock Classes="title" Text="{Binding Title}" />
+      <TextBlock Classes="subtitle" Text="{Binding Subtitle}" />
+    </StackPanel>
+
+    <v:LibraryChooser DataContext="{Binding Connect}" IsVisible="{Binding NeedsLibrary}" />
+
+    <Border Classes="card" IsVisible="{Binding IsEmpty}">
+      <StackPanel Spacing="14">
+        <Button Classes="accent" Content="{l:T NavImport}" Command="{Binding ImportCommand}" HorizontalAlignment="Left" />
+        <TextBlock Classes="muted" Text="{Binding Upload.FoundText}" IsVisible="{Binding Upload.FoundText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+    </Border>
+
+    <!-- What waits for a backup, and the button that does it. -->
+    <Border Classes="card" IsVisible="{Binding HasPhotos}">
+      <StackPanel Spacing="16">
+        <ItemsControl ItemsSource="{Binding Strip}" Margin="-4">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><UniformGrid Columns="8" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:StripItem">
+              <Panel Margin="4">
+                <c:PhotoView Path="{Binding Path}" Ratio="1" />
+                <Border Background="{DynamicResource CalloutBrush}" CornerRadius="8" IsVisible="{Binding More, Converter={x:Static ObjectConverters.IsNotNull}}">
+                  <TextBlock Text="{Binding More}" FontSize="18" FontWeight="SemiBold" TextWrapping="NoWrap" Foreground="{DynamicResource KadriAccentBrush}"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+              </Panel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding Upload.IsBusy}">
+          <StackPanel Spacing="8" VerticalAlignment="Center">
+            <ProgressBar Value="{Binding Upload.Percent}" />
+            <TextBlock Classes="muted" Text="{Binding Upload.ProgressText}" />
+          </StackPanel>
+          <Button Grid.Column="1" Content="{l:T Stop}" Command="{Binding Upload.StopCommand}" Margin="16,0,0,0" />
+        </Grid>
+
+        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding Upload.CanBackUp}">
+          <Button Classes="accent" Content="{l:T BackUpNow}" Command="{Binding Upload.BackUpCommand}" />
+          <TextBlock Grid.Column="1" Classes="muted" Text="{Binding BackUpDetail}" VerticalAlignment="Center" Margin="12,0,0,0" />
+        </Grid>
+
+        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding Upload.NeedsSignIn}">
+          <Button Classes="accent" Content="{Binding Upload.SignInButtonText}" Command="{Binding Upload.SignInCommand}" IsEnabled="{Binding !Upload.IsSigningIn}" />
+          <Panel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+            <TextBlock Classes="muted" Text="{l:T SigningIn}" IsVisible="{Binding Upload.IsSigningIn}" />
+            <TextBlock Classes="muted" Text="{Binding Upload.StatusText}" IsVisible="{Binding !Upload.IsSigningIn}" />
+          </Panel>
+        </Grid>
+
+        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding Upload.IsNotSetUp}">
+          <Button Content="{l:T OpenSettings}" Command="{Binding Upload.OpenSettingsCommand}" />
+          <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Upload.StatusText}" VerticalAlignment="Center" Margin="12,0,0,0" />
+        </Grid>
+
+        <TextBlock Text="{Binding Upload.PhotosMessage}" IsVisible="{Binding Upload.PhotosMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Text="{Binding Upload.DriveMessage, StringFormat='Google Drive: {0}'}" IsVisible="{Binding Upload.DriveMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Classes="caption" Text="{Binding Upload.FoundText}" IsVisible="{Binding Upload.FoundText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+    </Border>
+
+    <c:ColumnsPanel IsVisible="{Binding IsReady}">
+      <Border Classes="card">
+        <StackPanel>
+          <TextBlock Classes="h2" Text="{l:T WherePhotosAre}" />
+          <ItemsControl ItemsSource="{Binding Places}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PlaceRow">
+                <StackPanel>
+                  <StackPanel Spacing="8" Margin="0,12">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <Panel Margin="0,0,10,0">
+                        <Path Classes="icon" Data="{StaticResource IconPc}" IsVisible="{Binding IsPc}" />
+                        <Path Classes="icon" Data="{StaticResource IconCloud}" IsVisible="{Binding IsCloud}" />
+                        <Path Classes="icon" Data="{StaticResource IconFolder}" IsVisible="{Binding IsFolder}" />
+                      </Panel>
+                      <TextBlock Grid.Column="1" Classes="h3" Text="{Binding Name}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Text="{Binding Count}" VerticalAlignment="Center" />
+                    </Grid>
+                    <ProgressBar Value="{Binding Percent}" />
+                    <TextBlock Classes="caption" Text="{Binding Detail}" />
+                  </StackPanel>
+                  <Border Classes="separator" Margin="0" IsVisible="{Binding HasLine}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <DockPanel>
+        <Border Classes="card" DockPanel.Dock="Top">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h2" Text="{l:T PhonesHeader}" Margin="0,0,0,2" />
+            <ItemsControl ItemsSource="{Binding Phones}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:PhoneRow">
+                  <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,6">
+                    <Border Classes="tile phone" Width="36" Height="36" CornerRadius="9" VerticalAlignment="Center"><Path /></Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,8,0">
+                      <TextBlock Classes="h3" Text="{Binding Name}" />
+                      <TextBlock Classes="caption" Text="{Binding Detail}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" IsVisible="{Binding IsUpToDate}">
+                      <Path Classes="icon" Data="{StaticResource IconCheck}" Stroke="{DynamicResource SuccessBrush}" />
+                      <TextBlock Text="{l:T PhoneUpToDate}" FontSize="14" Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="{l:T ImportButton}" IsVisible="{Binding HasNew}" VerticalAlignment="Center"
+                            Command="{Binding #Root.((vm:HomeViewModel)DataContext).ImportFromPhoneCommand}" CommandParameter="{Binding}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel IsVisible="{Binding HasNoPhones}">
+              <TextBlock Classes="muted" Text="{l:T NoPhones}" />
+              <Button Classes="link" Content="{l:T PhoneHelpTitle}" Command="{Binding ImportCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Border Classes="card" Margin="0,16,0,0" IsVisible="{Binding HasMemories}">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="h2" Text="{Binding MemoriesTitle}" />
+            <ItemsControl ItemsSource="{Binding Memories}" Margin="-5,0">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:MemoryItem">
+                  <StackPanel Spacing="6" Margin="5,0">
+                    <Button Classes="photo" AutomationProperties.Name="{Binding Year}" Command="{Binding #Root.((vm:HomeViewModel)DataContext).OpenPhotoCommand}" CommandParameter="{Binding Path}">
+                      <c:PhotoView Path="{Binding Path}" Ratio="1.333" />
+                    </Button>
+                    <TextBlock Classes="caption" Text="{Binding Year}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </DockPanel>
+    </c:ColumnsPanel>
+  </StackPanel>
+</UserControl>

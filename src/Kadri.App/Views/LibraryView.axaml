@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Kadri.App.Localization"
+             xmlns:vm="using:Kadri.App.ViewModels"
+             xmlns:c="using:Kadri.App.Controls"
+             x:Class="Kadri.App.Views.LibraryView"
+             x:Name="Root"
+             x:DataType="vm:LibraryViewModel">
+  <Grid RowDefinitions="Auto,*">
+    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,20">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="title" Text="{l:T NavLibrary}" />
+        <TextBlock Classes="subtitle" Text="{Binding Subtitle}" />
+      </StackPanel>
+      <WrapPanel Grid.Column="1" MaxWidth="420" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+        <Button Classes="chip" Classes.active="{Binding IsAll}" Content="{l:T FilterAll}" Command="{Binding ShowOnlyCommand}" CommandParameter="{x:Static vm:LibraryFilter.All}" />
+        <Button Classes="chip" Classes.active="{Binding IsVideos}" Content="{l:T FilterVideos}" Command="{Binding ShowOnlyCommand}" CommandParameter="{x:Static vm:LibraryFilter.Videos}" />
+        <Button Classes="chip" Classes.active="{Binding IsNotBackedUp}" Content="{l:T FilterNotBackedUp}" Command="{Binding ShowOnlyCommand}" CommandParameter="{x:Static vm:LibraryFilter.NotBackedUp}" />
+        <Button Classes="chip" Classes.active="{Binding IsFound}" Content="{l:T FilterFound}" Command="{Binding ShowOnlyCommand}" CommandParameter="{x:Static vm:LibraryFilter.Found}"
+                IsVisible="{Binding HasFound}" />
+      </WrapPanel>
+    </Grid>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+      <!-- Only the rows on screen exist, so the size of the library does not matter. -->
+      <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnScrolled">
+        <ItemsControl x:Name="Photos" ItemsSource="{Binding Rows}" Margin="0,0,16,24">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.DataTemplates>
+            <DataTemplate DataType="vm:MonthRow">
+              <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,14,0,10">
+                <TextBlock Classes="month" Text="{Binding Title}" />
+                <TextBlock Classes="muted" FontSize="14" Text="{Binding CountText}" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+              </StackPanel>
+            </DataTemplate>
+            <DataTemplate DataType="vm:PhotoBand">
+              <c:PhotoBandPanel Band="{Binding}" Margin="0,0,0,6" />
+            </DataTemplate>
+          </ItemsControl.DataTemplates>
+        </ItemsControl>
+      </ScrollViewer>
+
+      <TextBlock Classes="muted" Text="{Binding NothingText}" IsVisible="{Binding IsNothingHere}" />
+
+      <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl x:Name="Ruler" ItemsSource="{Binding Years}" Width="84">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:YearViewModel">
+              <Button Classes="year" Classes.active="{Binding IsCurrent}" AutomationProperties.Name="{Binding Year}"
+                      Command="{Binding #Root.((vm:LibraryViewModel)DataContext).GoToYearCommand}" CommandParameter="{Binding}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Border Classes="bar" Width="{Binding Width}" />
+                  <TextBlock Text="{Binding Year}" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+</UserControl>

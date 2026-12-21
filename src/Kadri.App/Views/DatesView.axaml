@@ -1,0 +1,97 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Kadri.App.Localization"
+             xmlns:vm="using:Kadri.App.ViewModels"
+             xmlns:c="using:Kadri.App.Controls"
+             x:Class="Kadri.App.Views.DatesView"
+             x:Name="Root"
+             x:DataType="vm:DatesViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="YearCell" x:DataType="vm:DateChoice">
+      <Button Classes="cell" Classes.active="{Binding IsSelected}" Content="{Binding Label}"
+              Command="{Binding #Root.((vm:DatesViewModel)DataContext).ChooseYearCommand}" CommandParameter="{Binding}" />
+    </DataTemplate>
+    <DataTemplate x:Key="MonthCell" x:DataType="vm:DateChoice">
+      <Button Classes="cell" Classes.active="{Binding IsSelected}" Content="{Binding Label}"
+              Command="{Binding #Root.((vm:DatesViewModel)DataContext).ChooseMonthCommand}" CommandParameter="{Binding}" />
+    </DataTemplate>
+    <ItemsPanelTemplate x:Key="Cells"><UniformGrid Columns="4" /></ItemsPanelTemplate>
+  </UserControl.Resources>
+
+  <StackPanel Spacing="20">
+    <StackPanel Spacing="8">
+      <TextBlock Classes="title" Text="{l:T NavDates}" IsVisible="{Binding !HasPhotos}" />
+      <TextBlock Classes="title" Text="{l:T DatesTitle}" IsVisible="{Binding HasPhotos}" />
+      <TextBlock Classes="subtitle" Text="{Binding Subtitle}" />
+    </StackPanel>
+    <Border Classes="callout" Padding="16,12" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <!-- A TextBlock, so "_" in "_No date" is no access key. -->
+      <TextBlock FontWeight="SemiBold" Text="{Binding Message}" />
+    </Border>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding HasPhotos}">
+      <ItemsControl ItemsSource="{Binding Photos}" Margin="0,0,0,14">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><VirtualizingStackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:UndatedPhoto">
+            <ToggleButton Classes="pick" Width="126" Height="88" Margin="0,0,8,0" IsChecked="{Binding IsSelected, Mode=OneWay}"
+                          AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Name}"
+                          Command="{Binding #Root.((vm:DatesViewModel)DataContext).ToggleCommand}" CommandParameter="{Binding}">
+              <c:PhotoView Path="{Binding FullPath}" />
+            </ToggleButton>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+    <c:ColumnsPanel IsVisible="{Binding HasPhotos}">
+      <Border Classes="card">
+        <StackPanel>
+          <c:PhotoView Path="{Binding PreviewPath}" Ratio="1.6" Corner="10" Margin="0,0,0,14" />
+          <Border Classes="separator" Margin="0" />
+          <Grid ColumnDefinitions="122,*" Margin="0,9">
+            <TextBlock Classes="muted" Text="{l:T FileName}" />
+            <TextBlock Grid.Column="1" Text="{Binding PreviewName}" />
+          </Grid>
+          <Border Classes="separator" Margin="0" />
+          <Grid ColumnDefinitions="122,*" Margin="0,9">
+            <TextBlock Classes="muted" Text="{l:T CameFrom}" />
+            <TextBlock Grid.Column="1" Text="{Binding PreviewSource}" />
+          </Grid>
+          <Border Classes="separator" Margin="0" />
+          <Grid ColumnDefinitions="122,*" Margin="0,9,0,0">
+            <TextBlock Classes="muted" Text="{l:T FileChanged}" />
+            <TextBlock Grid.Column="1" Text="{Binding PreviewChanged}" />
+          </Grid>
+          <Button Command="{Binding SelectFolderCommand}" HorizontalAlignment="Left" Margin="0,16,0,0"
+                  IsVisible="{Binding SelectFolderText, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <TextBlock Text="{Binding SelectFolderText}" />
+          </Button>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel>
+          <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,-8,0,4">
+            <TextBlock Classes="h2" Text="{l:T Year}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="icon" Command="{Binding EarlierYearsCommand}" AutomationProperties.Name="{l:T EarlierYears}" ToolTip.Tip="{l:T EarlierYears}">
+              <Path Classes="icon" Data="{StaticResource IconLeft}" />
+            </Button>
+            <Button Grid.Column="2" Classes="icon" Command="{Binding LaterYearsCommand}" AutomationProperties.Name="{l:T LaterYears}" ToolTip.Tip="{l:T LaterYears}">
+              <Path Classes="icon" Data="{StaticResource IconRight}" />
+            </Button>
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Years}" ItemTemplate="{StaticResource YearCell}" ItemsPanel="{StaticResource Cells}" Margin="-3,0" />
+          <TextBlock Classes="h2" Text="{l:T Month}" Margin="0,18,0,9" />
+          <ItemsControl ItemsSource="{Binding Months}" ItemTemplate="{StaticResource MonthCell}" ItemsPanel="{StaticResource Cells}" Margin="-3,0" />
+          <WrapPanel Margin="0,20,0,0">
+            <Button Classes="accent" Command="{Binding MoveCommand}" Margin="0,0,6,8"><TextBlock Text="{Binding MoveText}" /></Button>
+            <Button Content="{l:T DontKnow}" Command="{Binding SkipCommand}" Margin="0,0,0,8" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+    </c:ColumnsPanel>
+  </StackPanel>
+</UserControl>
