@@ -34,7 +34,25 @@ internal static class Program
         // --check <folder>: every screen at the smallest window size, light and dark, with an empty phone and the
         // update banner, to see that all text fits. --compare <folder>: English, normal size, light and dark.
         // Otherwise: the README screenshots.
+        // --palettes <folder>: the alternative colour schemes in Palettes.cs, one sub-folder each.
         var mode = args.Length > 1 ? args[0] : "";
+        if (mode == "--palettes")
+        {
+            foreach (var palette in Palettes.All)
+            {
+                var folder = Path.Combine(Path.GetFullPath(args[1]), palette.Name);
+                Directory.CreateDirectory(folder);
+                Palettes.Apply(palette);
+                foreach (var theme in new[] { Avalonia.Styling.ThemeVariant.Light, Avalonia.Styling.ThemeVariant.Dark })
+                {
+                    Application.Current!.RequestedThemeVariant = theme;
+                    Capture("en", theme == Avalonia.Styling.ThemeVariant.Dark ? "-dark" : "", folder, check: false);
+                }
+            }
+
+            return 0;
+        }
+
         var output = mode is "--check" or "--compare" ? Path.GetFullPath(args[1]) : Path.Combine(repo, "docs", "screenshots");
         Directory.CreateDirectory(output);
         var check = mode == "--check";
