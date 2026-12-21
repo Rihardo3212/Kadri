@@ -65,6 +65,53 @@ public sealed class WpdPhone : IPhone, IDisposable
         return phones;
     }
 
+    /// <summary>Windows ids of the portable devices plugged in now. Cheap: nothing is opened.</summary>
+    public static IReadOnlyList<string> ConnectedDeviceIds()
+    {
+        try
+        {
+            var devices = MediaDeviceManager.Instance.GetDevices()?.ToList() ?? [];
+            var ids = devices.Select(d => d.DeviceId).ToList();
+            foreach (var device in devices)
+            {
+                device.Dispose();
+            }
+
+            return ids;
+        }
+        catch (COMException)
+        {
+            return [];
+        }
+    }
+
+    /// <summary>Opens one device from <see cref="ConnectedDeviceIds"/>; null if it is gone or not a phone or camera.</summary>
+    public static WpdPhone? Open(string deviceId)
+    {
+        try
+        {
+            var devices = MediaDeviceManager.Instance.GetDevices()?.ToList() ?? [];
+            WpdPhone? phone = null;
+            foreach (var device in devices)
+            {
+                if (phone is null && device.DeviceId == deviceId && TryOpen(device) is { } opened)
+                {
+                    phone = opened;
+                }
+                else
+                {
+                    device.Dispose();
+                }
+            }
+
+            return phone;
+        }
+        catch (COMException)
+        {
+            return null;
+        }
+    }
+
     public IReadOnlyList<PhoneFile> ListMedia(CancellationToken cancellationToken)
     {
         lock (_lock)

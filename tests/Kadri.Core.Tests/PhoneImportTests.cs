@@ -185,7 +185,7 @@ public sealed class PhoneImportTests : IDisposable
         var summary = NewJob().Run([new ImportSource(folder, "USB")], [phone]);
 
         Assert.Equal(1, summary.Added);
-        Assert.Contains(summary.Problems, p => p.StartsWith("Phone:", StringComparison.Ordinal));
+        Assert.Contains(summary.Problems, p => p is { SourceName: "Phone", Kind: ImportProblemKind.PhoneNotResponding });
     }
 
     [Fact]

@@ -225,7 +225,7 @@ public sealed class ImporterTests : IDisposable
         var summary = NewImporter().Import([new ImportSource(_temp.Combine("unplugged"), "USB"), new ImportSource(camera, "Camera")]);
 
         Assert.Single(summary.Problems);
-        Assert.StartsWith("USB:", summary.Problems[0], StringComparison.Ordinal);
+        Assert.Equal(new ImportProblem("USB", ImportProblemKind.SourceNotFound, summary.Problems[0].Detail), summary.Problems[0]);
         Assert.Equal(4, summary.Added);
     }
 

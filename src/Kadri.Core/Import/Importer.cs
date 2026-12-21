@@ -108,7 +108,10 @@ public sealed class Importer
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            summary.AddProblem($"{source.Name}: {ex.Message}");
+            summary.AddProblem(new ImportProblem(
+                source.Name,
+                ex is DirectoryNotFoundException ? ImportProblemKind.SourceNotFound : ImportProblemKind.SourceUnreadable,
+                ex.Message));
             log.Write(new ImportLogEntry(NowLocal(), source.Name, source.Path, null, null, "", "SourceFailed", ex.Message));
             return;
         }

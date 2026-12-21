@@ -49,7 +49,7 @@ public enum ImportResult
 public sealed class ImportSummary
 {
     private readonly Dictionary<int, int> _addedPerYear = [];
-    private readonly List<string> _problems = [];
+    private readonly List<ImportProblem> _problems = [];
 
     public int Added { get; internal set; }
 
@@ -64,7 +64,7 @@ public sealed class ImportSummary
     public IReadOnlyDictionary<int, int> AddedPerYear => _addedPerYear;
 
     /// <summary>Sources that could not be read at all, with the reason.</summary>
-    public IReadOnlyList<string> Problems => _problems;
+    public IReadOnlyList<ImportProblem> Problems => _problems;
 
     public string LogPath { get; internal set; } = "";
 
@@ -81,8 +81,41 @@ public sealed class ImportSummary
         }
     }
 
-    internal void AddProblem(string problem) => _problems.Add(problem);
+    internal void AddProblem(ImportProblem problem) => _problems.Add(problem);
 }
 
 /// <param name="SourcePath">The file in the source (for a phone: its copy in staging).</param>
 public sealed record FileImportedEventArgs(ImportSource Source, string SourcePath, ImportResult Result);
+
+public enum ImportProblemKind
+{
+    /// <summary>The folder or drive is not there (unplugged?).</summary>
+    SourceNotFound,
+
+    /// <summary>The source could not be read; see the detail.</summary>
+    SourceUnreadable,
+
+    /// <summary>The phone stopped answering while files were copied.</summary>
+    PhoneNotResponding,
+}
+
+/// <summary>A source that could not be imported. The app turns <see cref="Kind"/> into words.</summary>
+public sealed record ImportProblem(string SourceName, ImportProblemKind Kind, string Detail);
+
+/// <summary>A phone stopped answering (unplugged, locked, or asleep).</summary>
+public sealed class PhoneNotRespondingException : IOException
+{
+    public PhoneNotRespondingException()
+    {
+    }
+
+    public PhoneNotRespondingException(string message)
+        : base(message)
+    {
+    }
+
+    public PhoneNotRespondingException(string message, Exception inner)
+        : base(message, inner)
+    {
+    }
+}

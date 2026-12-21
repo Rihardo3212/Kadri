@@ -105,7 +105,7 @@ public sealed class PhoneImporter
                 failed++;
                 if (++failedInARow >= GiveUpAfterFailuresInARow)
                 {
-                    throw new IOException($"{phone.Name} stopped responding. Unplug it, plug it in again and unlock it.");
+                    throw new PhoneNotRespondingException($"{phone.Name} stopped responding.");
                 }
             }
         }

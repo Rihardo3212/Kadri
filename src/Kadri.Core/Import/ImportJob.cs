@@ -31,7 +31,7 @@ public sealed class ImportJob
         CancellationToken cancellationToken = default)
     {
         var staged = new List<StagedPhone>();
-        var problems = new List<string>();
+        var problems = new List<ImportProblem>();
         foreach (var phone in phones)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -43,7 +43,10 @@ public sealed class ImportJob
             }
             catch (IOException ex)
             {
-                problems.Add($"{phone.Name}: {ex.Message}");
+                problems.Add(new ImportProblem(
+                    phone.Name,
+                    ex is PhoneNotRespondingException ? ImportProblemKind.PhoneNotResponding : ImportProblemKind.SourceUnreadable,
+                    ex.Message));
             }
         }
 
