@@ -82,14 +82,7 @@
                 <DataTemplate x:DataType="vm:YearBar">
                   <StackPanel VerticalAlignment="Bottom" Spacing="6" Width="40">
                     <TextBlock Classes="caption" Text="{Binding Count}" HorizontalAlignment="Center" />
-                    <Border Height="{Binding Height}" CornerRadius="7,7,3,3">
-                      <Border.Background>
-                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                          <GradientStop Offset="0" Color="#F5A524" />
-                          <GradientStop Offset="1" Color="#E5484D" />
-                        </LinearGradientBrush>
-                      </Border.Background>
-                    </Border>
+                    <Border Height="{Binding Height}" CornerRadius="7,7,3,3" Background="{DynamicResource ChartBrush}" />
                     <TextBlock Classes="caption" Text="{Binding Year}" HorizontalAlignment="Center" />
                   </StackPanel>
                 </DataTemplate>

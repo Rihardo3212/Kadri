@@ -3,85 +3,85 @@
              x:Class="Kadri.App.App"
              RequestedThemeVariant="Default">
   <!--
-    The look: calm greys with one accent colour (the logo's red), white cards with soft shadows on a light grey
-    page, a translucent sidebar (Mica on Windows 11), line icons in coloured tiles, and Segoe UI Variable.
+    The look ("Warm"): warm greys with one accent colour (an orange from the logo), white cards with soft shadows on a
+    light page, a translucent sidebar (Mica on Windows 11), line icons in coloured tiles, and Segoe UI Variable.
   -->
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
-          <SolidColorBrush x:Key="PageBrush" Color="#F5F5F7" />
-          <SolidColorBrush x:Key="SidebarBrush" Color="#ECECEF" />
-          <SolidColorBrush x:Key="SidebarTranslucentBrush" Color="#99F3F3F6" />
+          <SolidColorBrush x:Key="PageBrush" Color="#F7F5F2" />
+          <SolidColorBrush x:Key="SidebarBrush" Color="#EEEAE4" />
+          <SolidColorBrush x:Key="SidebarTranslucentBrush" Color="#99EEEAE4" />
           <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
           <SolidColorBrush x:Key="CardBorderBrush" Color="#0D000000" />
           <SolidColorBrush x:Key="SeparatorBrush" Color="#14000000" />
           <SolidColorBrush x:Key="PrimaryTextBrush" Color="#1D1D1F" />
           <SolidColorBrush x:Key="MutedTextBrush" Color="#6E6E73" />
-          <SolidColorBrush x:Key="FillBrush" Color="#E8E8ED" />
-          <SolidColorBrush x:Key="FillHoverBrush" Color="#DEDEE4" />
-          <SolidColorBrush x:Key="FillPressedBrush" Color="#D2D2D9" />
-          <SolidColorBrush x:Key="InsetBrush" Color="#EFEFF3" />
-          <SolidColorBrush x:Key="CalloutBrush" Color="#FDECEC" />
+          <SolidColorBrush x:Key="FillBrush" Color="#ECE8E2" />
+          <SolidColorBrush x:Key="FillHoverBrush" Color="#E3DED7" />
+          <SolidColorBrush x:Key="FillPressedBrush" Color="#D9D3CB" />
+          <SolidColorBrush x:Key="InsetBrush" Color="#F0ECE6" />
+          <SolidColorBrush x:Key="CalloutBrush" Color="#FDEEE6" />
           <SolidColorBrush x:Key="NavHoverBrush" Color="#0D000000" />
           <SolidColorBrush x:Key="NavActiveBrush" Color="#17000000" />
-          <SolidColorBrush x:Key="KadriAccentBrush" Color="#E5484D" />
-          <SolidColorBrush x:Key="AccentHoverBrush" Color="#D93E44" />
-          <SolidColorBrush x:Key="AccentPressedBrush" Color="#C2363C" />
-          <SolidColorBrush x:Key="AccentDisabledBrush" Color="#F2B3B5" />
+          <SolidColorBrush x:Key="KadriAccentBrush" Color="#F26B3A" />
+          <SolidColorBrush x:Key="AccentHoverBrush" Color="#E25A2A" />
+          <SolidColorBrush x:Key="AccentPressedBrush" Color="#C94C20" />
+          <SolidColorBrush x:Key="AccentDisabledBrush" Color="#F9C3AE" />
           <SolidColorBrush x:Key="WarningTextBrush" Color="#B25000" />
           <SolidColorBrush x:Key="ErrorTextBrush" Color="#D70015" />
           <SolidColorBrush x:Key="SuccessBrush" Color="#28A745" />
           <BoxShadows x:Key="CardShadow">0 1 2 0 #0F000000, 0 4 14 0 #0A000000</BoxShadows>
-          <SolidColorBrush x:Key="ButtonBackground" Color="#E8E8ED" />
-          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#DEDEE4" />
-          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#D2D2D9" />
-          <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#EFEFF3" />
+          <SolidColorBrush x:Key="ButtonBackground" Color="#ECE8E2" />
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#E3DED7" />
+          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#D9D3CB" />
+          <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#F0ECE6" />
           <SolidColorBrush x:Key="ButtonForeground" Color="#1D1D1F" />
           <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#1D1D1F" />
           <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#1D1D1F" />
           <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#A1A1A6" />
-          <SolidColorBrush x:Key="AccentButtonBackground" Color="#E5484D" />
-          <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#D93E44" />
-          <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#C2363C" />
-          <SolidColorBrush x:Key="AccentButtonBackgroundDisabled" Color="#F2B3B5" />
+          <SolidColorBrush x:Key="AccentButtonBackground" Color="#F26B3A" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#E25A2A" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#C94C20" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundDisabled" Color="#F9C3AE" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-          <SolidColorBrush x:Key="PageBrush" Color="#1C1C1E" />
-          <SolidColorBrush x:Key="SidebarBrush" Color="#242427" />
-          <SolidColorBrush x:Key="SidebarTranslucentBrush" Color="#7A1E1E21" />
-          <SolidColorBrush x:Key="CardBrush" Color="#2A2A2D" />
+          <SolidColorBrush x:Key="PageBrush" Color="#1D1B19" />
+          <SolidColorBrush x:Key="SidebarBrush" Color="#262320" />
+          <SolidColorBrush x:Key="SidebarTranslucentBrush" Color="#7A262320" />
+          <SolidColorBrush x:Key="CardBrush" Color="#2D2A27" />
           <SolidColorBrush x:Key="CardBorderBrush" Color="#14FFFFFF" />
           <SolidColorBrush x:Key="SeparatorBrush" Color="#1FFFFFFF" />
           <SolidColorBrush x:Key="PrimaryTextBrush" Color="#F5F5F7" />
           <SolidColorBrush x:Key="MutedTextBrush" Color="#98989F" />
-          <SolidColorBrush x:Key="FillBrush" Color="#3A3A3D" />
-          <SolidColorBrush x:Key="FillHoverBrush" Color="#444448" />
-          <SolidColorBrush x:Key="FillPressedBrush" Color="#4E4E52" />
-          <SolidColorBrush x:Key="InsetBrush" Color="#252528" />
-          <SolidColorBrush x:Key="CalloutBrush" Color="#3A2426" />
+          <SolidColorBrush x:Key="FillBrush" Color="#3D3935" />
+          <SolidColorBrush x:Key="FillHoverBrush" Color="#47423D" />
+          <SolidColorBrush x:Key="FillPressedBrush" Color="#514B45" />
+          <SolidColorBrush x:Key="InsetBrush" Color="#262320" />
+          <SolidColorBrush x:Key="CalloutBrush" Color="#3A2A22" />
           <SolidColorBrush x:Key="NavHoverBrush" Color="#12FFFFFF" />
           <SolidColorBrush x:Key="NavActiveBrush" Color="#1FFFFFFF" />
-          <SolidColorBrush x:Key="KadriAccentBrush" Color="#FF5A5F" />
-          <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF6E73" />
-          <SolidColorBrush x:Key="AccentPressedBrush" Color="#E5484D" />
-          <SolidColorBrush x:Key="AccentDisabledBrush" Color="#6B3537" />
+          <SolidColorBrush x:Key="KadriAccentBrush" Color="#FF7A45" />
+          <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF8E61" />
+          <SolidColorBrush x:Key="AccentPressedBrush" Color="#E5683A" />
+          <SolidColorBrush x:Key="AccentDisabledBrush" Color="#5A3426" />
           <SolidColorBrush x:Key="WarningTextBrush" Color="#FFB340" />
           <SolidColorBrush x:Key="ErrorTextBrush" Color="#FF6961" />
           <SolidColorBrush x:Key="SuccessBrush" Color="#32D74B" />
           <BoxShadows x:Key="CardShadow">0 1 2 0 #40000000, 0 4 14 0 #26000000</BoxShadows>
-          <SolidColorBrush x:Key="ButtonBackground" Color="#3A3A3D" />
-          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#444448" />
-          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#4E4E52" />
-          <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#2C2C2F" />
+          <SolidColorBrush x:Key="ButtonBackground" Color="#3D3935" />
+          <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#47423D" />
+          <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#514B45" />
+          <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#2F2B28" />
           <SolidColorBrush x:Key="ButtonForeground" Color="#F5F5F7" />
           <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#F5F5F7" />
           <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#F5F5F7" />
           <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#6E6E73" />
-          <SolidColorBrush x:Key="AccentButtonBackground" Color="#FF5A5F" />
-          <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#FF6E73" />
-          <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#E5484D" />
-          <SolidColorBrush x:Key="AccentButtonBackgroundDisabled" Color="#6B3537" />
+          <SolidColorBrush x:Key="AccentButtonBackground" Color="#FF7A45" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#FF8E61" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#E5683A" />
+          <SolidColorBrush x:Key="AccentButtonBackgroundDisabled" Color="#5A3426" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
 
@@ -98,6 +98,36 @@
       <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="Transparent" />
       <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="Transparent" />
       <SolidColorBrush x:Key="AccentButtonBorderBrushDisabled" Color="Transparent" />
+
+      <!-- Icon tiles and the year chart. -->
+      <LinearGradientBrush x:Key="TilePhoneBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#FFA86B" />
+        <GradientStop Offset="1" Color="#F26B3A" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="TileDriveBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#FFC75C" />
+        <GradientStop Offset="1" Color="#F5A524" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="TileFolderBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#FF8F87" />
+        <GradientStop Offset="1" Color="#E5484D" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="TileBrandBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="#F5A524" />
+        <GradientStop Offset="1" Color="#E5484D" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="TileGreenBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#4CD964" />
+        <GradientStop Offset="1" Color="#28A745" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="TileGreyBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#A1A1A8" />
+        <GradientStop Offset="1" Color="#7C7C83" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="ChartBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#FFC75C" />
+        <GradientStop Offset="1" Color="#F26B3A" />
+      </LinearGradientBrush>
 
       <FontFamily x:Key="TextFont">Segoe UI Variable Text, Segoe UI, Inter, sans-serif</FontFamily>
       <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Segoe UI, Inter, sans-serif</FontFamily>
@@ -149,8 +179,8 @@
   <Application.Styles>
     <FluentTheme>
       <FluentTheme.Palettes>
-        <ColorPaletteResources x:Key="Light" Accent="#E5484D" RegionColor="#F5F5F7" />
-        <ColorPaletteResources x:Key="Dark" Accent="#FF5A5F" RegionColor="#1C1C1E" />
+        <ColorPaletteResources x:Key="Light" Accent="#F26B3A" RegionColor="#F7F5F2" />
+        <ColorPaletteResources x:Key="Dark" Accent="#FF7A45" RegionColor="#1D1B19" />
       </FluentTheme.Palettes>
     </FluentTheme>
 
@@ -268,61 +298,31 @@
       <Setter Property="StrokeThickness" Value="2" />
     </Style>
     <Style Selector="Border.tile.phone">
-      <Setter Property="Background">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-          <GradientStop Offset="0" Color="#4AA3FF" />
-          <GradientStop Offset="1" Color="#0A6CFF" />
-        </LinearGradientBrush>
-      </Setter>
+      <Setter Property="Background" Value="{DynamicResource TilePhoneBrush}" />
     </Style>
     <Style Selector="Border.tile.phone > Path">
       <Setter Property="Data" Value="{StaticResource IconPhone}" />
     </Style>
     <Style Selector="Border.tile.drive">
-      <Setter Property="Background">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-          <GradientStop Offset="0" Color="#9A97FF" />
-          <GradientStop Offset="1" Color="#5E5CE6" />
-        </LinearGradientBrush>
-      </Setter>
+      <Setter Property="Background" Value="{DynamicResource TileDriveBrush}" />
     </Style>
     <Style Selector="Border.tile.drive > Path">
       <Setter Property="Data" Value="{StaticResource IconDrive}" />
     </Style>
     <Style Selector="Border.tile.folder">
-      <Setter Property="Background">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-          <GradientStop Offset="0" Color="#6DD3FB" />
-          <GradientStop Offset="1" Color="#1E9BE0" />
-        </LinearGradientBrush>
-      </Setter>
+      <Setter Property="Background" Value="{DynamicResource TileFolderBrush}" />
     </Style>
     <Style Selector="Border.tile.folder > Path">
       <Setter Property="Data" Value="{StaticResource IconFolder}" />
     </Style>
     <Style Selector="Border.tile.brand">
-      <Setter Property="Background">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
-          <GradientStop Offset="0" Color="#F5A524" />
-          <GradientStop Offset="1" Color="#E5484D" />
-        </LinearGradientBrush>
-      </Setter>
+      <Setter Property="Background" Value="{DynamicResource TileBrandBrush}" />
     </Style>
     <Style Selector="Border.tile.green">
-      <Setter Property="Background">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-          <GradientStop Offset="0" Color="#4CD964" />
-          <GradientStop Offset="1" Color="#28A745" />
-        </LinearGradientBrush>
-      </Setter>
+      <Setter Property="Background" Value="{DynamicResource TileGreenBrush}" />
     </Style>
     <Style Selector="Border.tile.grey">
-      <Setter Property="Background">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-          <GradientStop Offset="0" Color="#A1A1A8" />
-          <GradientStop Offset="1" Color="#7C7C83" />
-        </LinearGradientBrush>
-      </Setter>
+      <Setter Property="Background" Value="{DynamicResource TileGreyBrush}" />
     </Style>
 
     <!-- Controls -->

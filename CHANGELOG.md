@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+- Warmer colours: an orange from the logo replaces the red (which looked like an error), on warm greys, with orange
+  and amber icon tiles. Light and dark.
+
 ### Fixed
 - Icons now sit in the middle of their tiles and in the sidebar. Tall icons such as the phone were pushed to the left.
 
