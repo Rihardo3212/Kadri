@@ -33,6 +33,9 @@ public sealed class AppSettings
     /// <summary>Album title; <c>{year}</c> is replaced with the year.</summary>
     public string AlbumNameFormat { get; set; } = DefaultAlbumNameFormat;
 
+    /// <summary>Look for a newer Kadri on GitHub Releases at start-up (PLAN.md 5.10).</summary>
+    public bool CheckForUpdatesOnStart { get; set; } = true;
+
     public const string DefaultAlbumNameFormat = "Kadri {year}";
 
     public string AlbumName(int year) =>

@@ -41,8 +41,24 @@
       </DockPanel>
     </Border>
 
-    <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
-      <ContentControl Content="{Binding Current}" Margin="40,32,40,40" MaxWidth="1000" HorizontalAlignment="Left" />
-    </ScrollViewer>
+    <DockPanel Grid.Column="1">
+      <!-- A newer Kadri on GitHub: install it from here, or open the release page. -->
+      <Border DockPanel.Dock="Top" Classes="hint" Margin="40,24,40,0" MaxWidth="1000" HorizontalAlignment="Stretch"
+              IsVisible="{Binding Updater.ShowBanner}">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h3" Text="{Binding Updater.BannerText}" />
+          <TextBlock Classes="muted" Text="{Binding Updater.BannerDetail}" />
+          <ProgressBar Value="{Binding Updater.Percent}" IsVisible="{Binding Updater.IsWorking}" />
+          <WrapPanel IsVisible="{Binding !Updater.IsWorking}">
+            <Button Classes="accent" Content="{Binding Updater.InstallButtonText}" Command="{Binding Updater.InstallCommand}" Margin="0,4,10,0" />
+            <Button Content="{l:T WhatsNew}" Command="{Binding Updater.OpenReleasePageCommand}" Margin="0,4,10,0" />
+            <Button Content="{l:T Later}" Command="{Binding Updater.DismissCommand}" Margin="0,4,10,0" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+        <ContentControl Content="{Binding Current}" Margin="40,32,40,40" MaxWidth="1000" HorizontalAlignment="Left" />
+      </ScrollViewer>
+    </DockPanel>
   </Grid>
 </Window>

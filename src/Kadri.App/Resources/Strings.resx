@@ -441,4 +441,40 @@
   <data name="SafetyNote" xml:space="preserve">
     <value>Kadri only reads from phones, USB drives and folders. It never deletes or changes anything there.</value>
   </data>
+  <data name="UpdateBannerText" xml:space="preserve">
+    <value>A new version of Kadri is available: {0}</value>
+  </data>
+  <data name="UpdateKeepsData" xml:space="preserve">
+    <value>Your photos, library and settings stay as they are.</value>
+  </data>
+  <data name="UpdateNow" xml:space="preserve">
+    <value>Update now</value>
+  </data>
+  <data name="WhatsNew" xml:space="preserve">
+    <value>What's new</value>
+  </data>
+  <data name="Later" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>Downloading the update… {0}%</value>
+  </data>
+  <data name="UpdateRestarting" xml:space="preserve">
+    <value>Installing the update and restarting Kadri…</value>
+  </data>
+  <data name="UpdateInstallFailed" xml:space="preserve">
+    <value>The update could not be installed: {0}</value>
+  </data>
+  <data name="UpdateChecksumFailed" xml:space="preserve">
+    <value>The download was damaged, so it was not installed. Try again later.</value>
+  </data>
+  <data name="UpdateManualOnly" xml:space="preserve">
+    <value>This copy of Kadri can't update itself. Download the new version from GitHub.</value>
+  </data>
+  <data name="UpdateBusy" xml:space="preserve">
+    <value>Finish or stop the import or upload first, then update.</value>
+  </data>
+  <data name="CheckOnStart" xml:space="preserve">
+    <value>Check for a new version when Kadri starts</value>
+  </data>
 </root>

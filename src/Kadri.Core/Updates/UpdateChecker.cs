@@ -3,9 +3,17 @@ using System.Text.Json;
 
 namespace Kadri.Core.Updates;
 
-public sealed record UpdateInfo(Version Version, string Tag, string Url);
+/// <summary>A newer release.</summary>
+/// <param name="Url">The release page.</param>
+/// <param name="DownloadUrl">Its <c>Kadri.exe</c>, or null when the release has none (then only the page can be opened).</param>
+/// <param name="ChecksumUrl">Its <c>Kadri.exe.sha256</c>, or null.</param>
+public sealed record UpdateInfo(Version Version, string Tag, string Url, string? DownloadUrl = null, string? ChecksumUrl = null)
+{
+    /// <summary>True when the app can download and install it itself.</summary>
+    public bool CanInstall => DownloadUrl is not null && ChecksumUrl is not null;
+}
 
-/// <summary>Looks for a newer Kadri on GitHub Releases (PLAN.md 5.10). Only runs when the user asks.</summary>
+/// <summary>Looks for a newer Kadri on GitHub Releases (PLAN.md 5.10), at start-up (can be turned off) or when asked.</summary>
 public static class UpdateChecker
 {
     public const string ReleasesPage = "https://github.com/Rihardo3212/Kadri/releases";
@@ -37,11 +45,36 @@ public static class UpdateChecker
             var tag = release.GetProperty("tag_name").GetString() ?? "";
             if (ParseTag(tag) is { } version && version > current && (best is null || version > best.Version))
             {
-                best = new UpdateInfo(version, tag, release.GetProperty("html_url").GetString() ?? ReleasesPage);
+                best = new UpdateInfo(
+                    version,
+                    tag,
+                    release.GetProperty("html_url").GetString() ?? ReleasesPage,
+                    AssetUrl(release, UpdateInstaller.ExeName),
+                    AssetUrl(release, UpdateInstaller.ExeName + ".sha256"));
             }
         }
 
         return best;
+    }
+
+    /// <summary>The download link of the asset called <paramref name="name"/>, if it points at this project's releases.</summary>
+    private static string? AssetUrl(JsonElement release, string name)
+    {
+        if (!release.TryGetProperty("assets", out var assets) || assets.ValueKind != JsonValueKind.Array)
+        {
+            return null;
+        }
+
+        foreach (var asset in assets.EnumerateArray())
+        {
+            if (asset.TryGetProperty("name", out var assetName) && assetName.GetString() == name
+                && asset.TryGetProperty("browser_download_url", out var url) && UpdateInstaller.IsTrustedUrl(url.GetString()))
+            {
+                return url.GetString();
+            }
+        }
+
+        return null;
     }
 
     /// <summary>"v0.2.0" → 0.2.0. Anything after a dash ("-beta") is ignored.</summary>

@@ -191,7 +191,16 @@ Dates before 1980 or in the future are ignored.
 - Everything that is copied is logged.
 
 ### 5.10 Updates
-- About page checks GitHub Releases for a newer version and links to it (same idea as NGplus/duallink).
+- Checks GitHub Releases for a newer version at start-up (can be turned off) and from Settings → About.
+- **Update now:** downloads `Kadri.exe` from the release (only `https://github.com/Rihardo3212/Kadri/releases/download/…`
+  links are accepted), checks it against `Kadri.exe.sha256`, saves it as `Kadri.exe.new` and starts it with
+  `--finish-update <pid>`, then closes. The helper waits for that process, keeps the old exe as `Kadri.exe.old`,
+  copies itself to `Kadri.exe` (putting the old one back if that fails), starts it and closes. The new Kadri deletes
+  `.old` and `.new`.
+- A running single-file exe is never renamed: .NET reads parts of itself from its own file while it runs.
+- **Every future version must keep supporting `--finish-update`**, because the helper is always the new version.
+  v0.1.0 has no updater, so updating from it is a manual download.
+- Builds from source (with `Kadri.dll` next to the exe) and read-only folders open the release page instead.
 
 ---
 

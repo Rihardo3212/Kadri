@@ -24,10 +24,10 @@
       <StackPanel Spacing="12">
         <TextBlock Classes="h2" Text="{l:T LibraryHeader}" />
         <TextBlock Classes="h3" Text="{l:T LibraryFolder}" />
-        <StackPanel Orientation="Horizontal" Spacing="10">
+        <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
           <TextBlock Text="{Binding LibraryPath}" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <Button Content="{l:T Change}" Command="{Binding ChangeLibraryCommand}" Padding="10,4" />
-        </StackPanel>
+          <Button Grid.Column="1" Content="{l:T Change}" Command="{Binding ChangeLibraryCommand}" Padding="10,4" Margin="10,0,0,0" VerticalAlignment="Center" />
+        </Grid>
         <TextBlock Classes="muted" FontSize="12" Text="{l:T LibraryChangeNote}" />
 
         <TextBlock Classes="h3" Text="{l:T FolderStyleHeader}" Margin="0,8,0,0" />
@@ -55,11 +55,11 @@
         <TextBox Text="{Binding ClientSecret}" PasswordChar="●" />
         <TextBlock Classes="h3" Text="{l:T AlbumName}" />
         <TextBox Text="{Binding AlbumNameFormat}" MaxWidth="320" HorizontalAlignment="Left" MinWidth="240" />
-        <StackPanel Orientation="Horizontal" Spacing="10">
-          <Button Classes="accent" Content="{l:T Save}" Command="{Binding SaveGoogleCommand}" />
-          <Button Content="{l:T SignOut}" Command="{Binding SignOutCommand}" IsVisible="{Binding IsSignedIn}" />
-          <TextBlock Text="{Binding GoogleMessage}" VerticalAlignment="Center" />
-        </StackPanel>
+        <WrapPanel>
+          <Button Classes="accent" Content="{l:T Save}" Command="{Binding SaveGoogleCommand}" Margin="0,0,10,6" />
+          <Button Content="{l:T SignOut}" Command="{Binding SignOutCommand}" IsVisible="{Binding IsSignedIn}" Margin="0,0,10,6" />
+        </WrapPanel>
+        <TextBlock Text="{Binding GoogleMessage}" IsVisible="{Binding GoogleMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
       </StackPanel>
     </Border>
 
@@ -71,10 +71,10 @@
         <StackPanel Spacing="10" IsVisible="{Binding DriveEnabled}">
           <TextBlock Classes="h3" Text="{l:T DriveFolder}" />
           <TextBlock Text="{Binding DriveFolder}" FontWeight="SemiBold" />
-          <StackPanel Orientation="Horizontal" Spacing="10">
-            <Button Content="{l:T FindAutomatically}" Command="{Binding FindDriveCommand}" />
-            <Button Content="{l:T Change}" Command="{Binding ChooseDriveCommand}" />
-          </StackPanel>
+          <WrapPanel>
+            <Button Content="{l:T FindAutomatically}" Command="{Binding FindDriveCommand}" Margin="0,0,10,6" />
+            <Button Content="{l:T Change}" Command="{Binding ChooseDriveCommand}" Margin="0,0,10,6" />
+          </WrapPanel>
           <TextBlock Classes="warning" Text="{Binding DriveMessage}" IsVisible="{Binding DriveMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
       </StackPanel>
@@ -83,21 +83,25 @@
     <Border Classes="card">
       <StackPanel Spacing="10">
         <TextBlock Classes="h2" Text="{l:T AboutHeader}" />
-        <StackPanel Orientation="Horizontal" Spacing="12">
-          <Image Source="{StaticResource Logo}" Width="48" Height="48" />
-          <StackPanel VerticalAlignment="Center">
+        <Grid ColumnDefinitions="Auto,*">
+          <Image Source="{StaticResource Logo}" Width="48" Height="48" Margin="0,0,12,0" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
             <TextBlock Text="Kadri" FontSize="18" FontWeight="Bold" />
             <TextBlock Classes="muted" Text="{Binding VersionText}" />
           </StackPanel>
-        </StackPanel>
+        </Grid>
         <TextBlock Text="{l:T SafetyNote}" />
-        <StackPanel Orientation="Horizontal" Spacing="10">
-          <Button Content="{l:T OpenGitHub}" Command="{Binding OpenGitHubCommand}" />
-          <Button Content="{l:T CheckUpdates}" Command="{Binding CheckUpdatesCommand}" IsEnabled="{Binding !IsCheckingUpdates}" />
-          <Button Classes="accent" Content="{l:T Download}" Command="{Binding DownloadUpdateCommand}"
-                  IsVisible="{Binding UpdateUrl, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        </StackPanel>
-        <TextBlock Text="{Binding UpdateMessage}" />
+        <WrapPanel>
+          <Button Content="{l:T OpenGitHub}" Command="{Binding OpenGitHubCommand}" Margin="0,0,10,6" />
+          <Button Content="{l:T CheckUpdates}" Command="{Binding Updater.CheckNowCommand}" Margin="0,0,10,6" />
+          <Button Classes="accent" Content="{Binding Updater.InstallButtonText}" Command="{Binding Updater.InstallCommand}"
+                  IsVisible="{Binding Updater.HasUpdate}" Margin="0,0,10,6" />
+        </WrapPanel>
+        <ProgressBar Value="{Binding Updater.Percent}" IsVisible="{Binding Updater.IsWorking}" MaxWidth="360" HorizontalAlignment="Left" />
+        <TextBlock Text="{Binding Updater.StatusText}" IsVisible="{Binding Updater.StatusText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <CheckBox IsChecked="{Binding CheckOnStart}">
+          <TextBlock Text="{l:T CheckOnStart}" />
+        </CheckBox>
       </StackPanel>
     </Border>
   </StackPanel>

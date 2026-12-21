@@ -22,7 +22,7 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        var repo = args.Length > 0 ? Path.GetFullPath(args[0]) : FindRepoRoot();
+        var repo = FindRepoRoot();
         AppBuilder.Configure<App.App>()
             .UseSkia()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
@@ -31,11 +31,14 @@ internal static class Program
         WriteIcon(Path.Combine(repo, "src", "Kadri.App", "Assets", "Kadri.ico"));
         WritePng(Path.Combine(repo, "assets", "logo-256.png"), 256);
 
-        var output = Path.Combine(repo, "docs", "screenshots");
+        // --check <folder>: every screen at the smallest window size, with an empty phone and the update banner,
+        // to see that all text fits. Otherwise: the README screenshots.
+        var check = args.Length > 1 && args[0] == "--check";
+        var output = check ? Path.GetFullPath(args[1]) : Path.Combine(repo, "docs", "screenshots");
         Directory.CreateDirectory(output);
         foreach (var language in new[] { "en", "lv" })
         {
-            Capture(language, output);
+            Capture(language, output, check);
         }
 
         return 0;
@@ -101,7 +104,7 @@ internal static class Program
         }
     }
 
-    private static void Capture(string language, string output)
+    private static void Capture(string language, string output, bool check)
     {
         var temp = Path.Combine(Path.GetTempPath(), "kadri-screenshots-" + Guid.NewGuid().ToString("N")[..8]);
         var library = Path.Combine(temp, "Photos");
@@ -124,22 +127,29 @@ internal static class Program
 
             using var vm = new MainViewModel(new AppServices(store, watchDevices: false));
             vm.Connect.AddDemoCard(SourceCardViewModel.ForPhone(new DemoPhone(), "demo", () => library), phone: true);
-            var window = new MainWindow { DataContext = vm, Width = 1120, Height = 860 };
+            if (check)
+            {
+                vm.Connect.AddDemoCard(SourceCardViewModel.ForPhone(new DemoPhone("Apple iPhone", 0), "locked", () => library), phone: true);
+                vm.Updater.CanReplaceOverride = true;
+                vm.Updater.ShowDemo(new Kadri.Core.Updates.UpdateInfo(new Version(0, 2, 0), "v0.2.0", "https://github.com/Rihardo3212/Kadri/releases/tag/v0.2.0", "https://github.com/x", "https://github.com/y"));
+            }
+
+            var window = check ? new MainWindow { DataContext = vm, Width = 900, Height = 600 } : new MainWindow { DataContext = vm, Width = 1120, Height = 860 };
             window.Show();
             Pump(() => vm.Connect.AllCards.All(c => !c.IsCounting));
-            Save(window, output, $"connect-{language}.png");
+            Save(window, output, $"connect-{language}{(check ? "-small" : "")}.png");
 
             vm.Show(Page.Import);
             var import = vm.Import.ImportCommand.ExecuteAsync(null);
             Pump(() => import.IsCompleted);
-            Save(window, output, $"import-{language}.png");
+            Save(window, output, $"import-{language}{(check ? "-small" : "")}.png");
 
             vm.Show(Page.Upload);
             vm.Upload.ShowDemoState(PhotosState.SignedIn);
-            Save(window, output, $"upload-{language}.png");
+            Save(window, output, $"upload-{language}{(check ? "-small" : "")}.png");
 
             vm.Show(Page.Settings);
-            Save(window, output, $"settings-{language}.png");
+            Save(window, output, $"settings-{language}{(check ? "-small" : "")}.png");
             window.Close();
         }
         finally
@@ -205,9 +215,10 @@ internal static class Program
     {
         private readonly Dictionary<string, byte[]> _files = [];
 
-        public DemoPhone()
+        public DemoPhone(string name = "Pixel 8", int count = 48)
         {
-            for (var i = 0; i < 48; i++)
+            Name = name;
+            for (var i = 0; i < count; i++)
             {
                 var taken = new DateTime(2025, 1 + (i % 12), 1 + (i % 27), 9 + (i % 10), i, 0);
                 _files[$@"\Internal shared storage\DCIM\Camera\PXL_{taken:yyyyMMdd_HHmmss}000.jpg"] =
@@ -215,9 +226,9 @@ internal static class Program
             }
         }
 
-        public string Id => "demo-pixel";
+        public string Id => "demo-" + Name;
 
-        public string Name => "Pixel 8";
+        public string Name { get; }
 
         public IReadOnlyList<PhoneFile> ListMedia(CancellationToken cancellationToken) =>
             [.. _files.Select(f => new PhoneFile(f.Key, f.Value.Length))];

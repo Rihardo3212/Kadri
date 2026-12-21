@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Added
+- Kadri updates itself: it looks for a new version on GitHub when it starts (can be turned off in Settings) and
+  shows a banner. **Update now** downloads the new `Kadri.exe`, checks it against the release's SHA-256 checksum,
+  and restarts into it. Photos, the library and settings are not touched. Copies that cannot replace themselves
+  (a build from source, or a folder Kadri cannot write to) open the release page instead. Problems are written to
+  `%APPDATA%\Kadri\update.log`.
+
+### Fixed
+- Long texts on phone, drive and folder cards, and next to buttons, now wrap instead of running past the edge.
+- A phone that showed "No photos found" while it was locked now updates by itself once it is unlocked and trusted,
+  without unplugging it.
+
 ## [0.1.0] - 2026-12-21
 
 First version.

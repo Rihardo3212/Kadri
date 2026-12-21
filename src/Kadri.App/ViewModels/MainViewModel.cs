@@ -21,7 +21,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         Connect = new ConnectViewModel(app);
         Import = new ImportViewModel(app, Connect);
         Upload = new UploadViewModel(app);
-        Settings = new SettingsViewModel(app, Connect, Upload);
+        Updater = new UpdaterViewModel(app, () => Import.IsRunning || Upload.IsBusy);
+        Settings = new SettingsViewModel(app, Connect, Upload, Updater);
 
         Connect.GoToImport = () => Show(Page.Import);
         Import.GoToUpload = () => Show(Page.Upload);
@@ -45,6 +46,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     public SettingsViewModel Settings { get; }
 
+    public UpdaterViewModel Updater { get; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsConnect), nameof(IsImport), nameof(IsUpload), nameof(IsSettings))]
     public partial ViewModelBase Current { get; private set; }
@@ -57,7 +60,15 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     public bool IsSettings => Current == Settings;
 
-    public Task InitializeAsync() => Upload.InitializeAsync();
+    public async Task InitializeAsync()
+    {
+        if (App.Settings.CheckForUpdatesOnStart)
+        {
+            _ = Updater.CheckAsync(quiet: true);
+        }
+
+        await Upload.InitializeAsync();
+    }
 
     [RelayCommand]
     public void Show(Page page)

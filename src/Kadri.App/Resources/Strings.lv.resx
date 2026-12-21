@@ -441,4 +441,40 @@
   <data name="SafetyNote" xml:space="preserve">
     <value>Kadri tikai lasa no telefoniem, USB diskiem un mapēm. Tā tur neko neizdzēš un nemaina.</value>
   </data>
+  <data name="UpdateBannerText" xml:space="preserve">
+    <value>Pieejama jauna Kadri versija: {0}</value>
+  </data>
+  <data name="UpdateKeepsData" xml:space="preserve">
+    <value>Jūsu fotogrāfijas, bibliotēka un iestatījumi paliek, kā ir.</value>
+  </data>
+  <data name="UpdateNow" xml:space="preserve">
+    <value>Atjaunināt tagad</value>
+  </data>
+  <data name="WhatsNew" xml:space="preserve">
+    <value>Kas jauns</value>
+  </data>
+  <data name="Later" xml:space="preserve">
+    <value>Vēlāk</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>Lejupielādē atjauninājumu… {0}%</value>
+  </data>
+  <data name="UpdateRestarting" xml:space="preserve">
+    <value>Instalē atjauninājumu un restartē Kadri…</value>
+  </data>
+  <data name="UpdateInstallFailed" xml:space="preserve">
+    <value>Atjauninājumu neizdevās instalēt: {0}</value>
+  </data>
+  <data name="UpdateChecksumFailed" xml:space="preserve">
+    <value>Lejupielāde bija bojāta, tāpēc tā netika instalēta. Mēģiniet vēlreiz vēlāk.</value>
+  </data>
+  <data name="UpdateManualOnly" xml:space="preserve">
+    <value>Šī Kadri kopija nevar atjaunināties pati. Lejupielādējiet jauno versiju no GitHub.</value>
+  </data>
+  <data name="UpdateBusy" xml:space="preserve">
+    <value>Vispirms pabeidziet vai apturiet importēšanu vai augšupielādi, tad atjauniniet.</value>
+  </data>
+  <data name="CheckOnStart" xml:space="preserve">
+    <value>Pārbaudīt, vai ir jauna versija, kad Kadri tiek palaista</value>
+  </data>
 </root>

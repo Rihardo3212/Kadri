@@ -57,7 +57,7 @@ Kadri puts them all in one tidy library in three steps:
 - **Nothing is overwritten.** Different files with the same name get `(1)`, identical files are skipped.
 - **Simple enough for the whole family.** Big buttons, plain words, help when a phone doesn't show up.
 - **Portable.** A single `.exe`, no install needed.
-- **No telemetry.** The only network calls are Google uploads you start yourself and the update check.
+- **No telemetry.** The only network calls are Google uploads you start yourself and the check for a new version.
 
 ## Download
 
@@ -65,6 +65,12 @@ Kadri puts them all in one tidy library in three steps:
    (Windows 10 or 11, 64-bit). `Kadri.exe.sha256` next to it is its checksum.
 2. Put it anywhere, for example in `Documents`, and double-click it. Nothing is installed.
 3. Windows may say it *protected your PC*, because the app is not signed. Click **More info → Run anyway**.
+
+### Updates
+
+When a new version is out, Kadri shows a banner at the top. **Update now** downloads it, checks it against the
+published checksum and restarts Kadri; your photos, library and settings stay as they are. You can turn off the
+check at start-up in **Settings → About**, and check by hand there too.
 
 On first start Kadri suggests `Pictures\Kadri` as the library folder; you can pick another one, for example on a bigger drive.
 

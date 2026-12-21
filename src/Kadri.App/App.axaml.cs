@@ -1,9 +1,11 @@
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Kadri.App.Services;
 using Kadri.App.ViewModels;
 using Kadri.Core.Settings;
+using Kadri.Core.Updates;
 
 namespace Kadri.App;
 
@@ -21,6 +23,15 @@ public partial class App : Application
             services.Dialogs = window;
             desktop.MainWindow = window;
             desktop.Exit += (_, _) => viewModel.Dispose();
+            viewModel.Updater.StartHelperAndExit = helper =>
+            {
+                var start = new ProcessStartInfo(helper) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(helper)! };
+                start.ArgumentList.Add(UpdateInstaller.FinishArgument);
+                start.ArgumentList.Add(Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                Process.Start(start)?.Dispose();
+                desktop.Shutdown();
+            };
+            viewModel.Updater.StartCleanUp();
             _ = viewModel.InitializeAsync();
         }
 

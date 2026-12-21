@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using Kadri.App.Services;
 using Kadri.Core.Backup;
 using Kadri.Core.Sorting;
-using Kadri.Core.Updates;
 using Kadri.Google;
 
 namespace Kadri.App.ViewModels;
@@ -21,10 +20,10 @@ public sealed partial class SettingsViewModel : ViewModelBase
     private readonly UploadViewModel _upload;
     private (string Key, object?[] Args)? _googleMessage;
     private (string Key, object?[] Args)? _driveMessage;
-    private (string Key, object?[] Args)? _updateMessage;
 
-    public SettingsViewModel(AppServices app, ConnectViewModel connect, UploadViewModel upload)
+    public SettingsViewModel(AppServices app, ConnectViewModel connect, UploadViewModel upload, UpdaterViewModel updater)
     {
+        Updater = updater;
         _app = app;
         _connect = connect;
         _upload = upload;
@@ -124,13 +123,18 @@ public sealed partial class SettingsViewModel : ViewModelBase
 
     public string VersionText => Loc.Format("Version", AppServices.VersionText);
 
-    public string? UpdateMessage => _updateMessage is { } m ? Loc.Format(m.Key, m.Args) : null;
+    public UpdaterViewModel Updater { get; }
 
-    [ObservableProperty]
-    public partial string? UpdateUrl { get; private set; }
-
-    [ObservableProperty]
-    public partial bool IsCheckingUpdates { get; private set; }
+    public bool CheckOnStart
+    {
+        get => _app.Settings.CheckForUpdatesOnStart;
+        set
+        {
+            _app.Settings.CheckForUpdatesOnStart = value;
+            _app.Save();
+            OnPropertyChanged();
+        }
+    }
 
     partial void OnSelectedLanguageChanged(LanguageOption value)
     {
@@ -216,46 +220,6 @@ public sealed partial class SettingsViewModel : ViewModelBase
 
     [RelayCommand]
     private static void OpenGitHub() => Shell.Open("https://github.com/Rihardo3212/Kadri");
-
-    [RelayCommand]
-    private async Task CheckUpdatesAsync()
-    {
-        IsCheckingUpdates = true;
-        UpdateUrl = null;
-        _updateMessage = ("Checking", []);
-        OnPropertyChanged(nameof(UpdateMessage));
-        try
-        {
-            var update = await UpdateChecker.CheckAsync(_app.Http, AppServices.Version);
-            if (update is null)
-            {
-                _updateMessage = ("UpToDate", []);
-            }
-            else
-            {
-                _updateMessage = ("UpdateAvailable", [update.Tag]);
-                UpdateUrl = update.Url;
-            }
-        }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
-        {
-            _updateMessage = ("UpdateFailed", [ex.Message]);
-        }
-        finally
-        {
-            IsCheckingUpdates = false;
-            OnPropertyChanged(nameof(UpdateMessage));
-        }
-    }
-
-    [RelayCommand]
-    private void DownloadUpdate()
-    {
-        if (UpdateUrl is { } url)
-        {
-            Shell.Open(url);
-        }
-    }
 
     /// <summary>Called when the page is shown.</summary>
     public void Refresh() => OnPropertyChanged(string.Empty);
