@@ -18,13 +18,24 @@ public sealed class GooglePhotosClient
     public const string ApiBase = "https://photoslibrary.googleapis.com/v1/";
     public const int MaxBatchSize = 50;
     private const int MaxAttempts = 6;
+    private static readonly TimeSpan DefaultStallTimeout = TimeSpan.FromMinutes(3);
 
     private readonly HttpClient _http;
     private readonly IAccessTokenSource _tokens;
     private readonly Func<TimeSpan, CancellationToken, Task> _delay;
+    private readonly TimeSpan _stallTimeout;
 
-    public GooglePhotosClient(HttpClient http, IAccessTokenSource tokens, Func<TimeSpan, CancellationToken, Task>? delay = null)
+    /// <param name="http">
+    /// Its own timeout must be off: a long video can take hours. A request ends when nothing was sent or received for
+    /// <paramref name="stallTimeout"/> instead.
+    /// </param>
+    public GooglePhotosClient(
+        HttpClient http,
+        IAccessTokenSource tokens,
+        Func<TimeSpan, CancellationToken, Task>? delay = null,
+        TimeSpan? stallTimeout = null)
     {
+        _stallTimeout = stallTimeout ?? DefaultStallTimeout;
         _http = http;
         _tokens = tokens;
         _delay = delay ?? Task.Delay;
@@ -35,9 +46,9 @@ public sealed class GooglePhotosClient
     {
         var mime = MimeTypes.For(path);
         using var response = await SendAsync(
-            () =>
+            bytesSent =>
             {
-                var content = new StreamContent(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1024 * 1024, useAsync: true));
+                var content = new FileUploadContent(path, bytesSent);
                 content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
                 var request = new HttpRequestMessage(HttpMethod.Post, ApiBase + "uploads") { Content = content };
                 request.Headers.Add("X-Goog-Upload-Content-Type", mime);
@@ -53,7 +64,7 @@ public sealed class GooglePhotosClient
     public async Task<string> CreateAlbumAsync(string title, CancellationToken cancellationToken)
     {
         var body = new JsonObject { ["album"] = new JsonObject { ["title"] = title } };
-        using var response = await SendAsync(() => JsonRequest("albums", body), cancellationToken).ConfigureAwait(false);
+        using var response = await SendAsync(_ => JsonRequest("albums", body), cancellationToken).ConfigureAwait(false);
         var json = JsonNode.Parse(await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false));
         return json?["id"]?.GetValue<string>() ?? throw new GooglePhotosException("Google Photos returned no album id.");
     }
@@ -81,7 +92,7 @@ public sealed class GooglePhotosClient
             body["albumId"] = albumId;
         }
 
-        using var response = await SendAsync(() => JsonRequest("mediaItems:batchCreate", body), cancellationToken).ConfigureAwait(false);
+        using var response = await SendAsync(_ => JsonRequest("mediaItems:batchCreate", body), cancellationToken).ConfigureAwait(false);
         var json = JsonNode.Parse(await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false));
         var results = new List<BatchItemResult>();
         foreach (var item in json?["newMediaItemResults"]?.AsArray() ?? [])
@@ -101,19 +112,33 @@ public sealed class GooglePhotosClient
     private static HttpRequestMessage JsonRequest(string path, JsonNode body) =>
         new(HttpMethod.Post, ApiBase + path) { Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json") };
 
-    private async Task<HttpResponseMessage> SendAsync(Func<HttpRequestMessage> makeRequest, CancellationToken cancellationToken)
+    /// <param name="makeRequest">Gets an action to call whenever bytes were sent.</param>
+    private async Task<HttpResponseMessage> SendAsync(Func<Action, HttpRequestMessage> makeRequest, CancellationToken cancellationToken)
     {
         var refreshed = false;
         for (var attempt = 1; ; attempt++)
         {
             var token = await _tokens.GetAccessTokenAsync(refreshed, cancellationToken).ConfigureAwait(false);
-            using var request = makeRequest();
+            using var stall = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            stall.CancelAfter(_stallTimeout);
+            using var request = makeRequest(() => stall.CancelAfter(_stallTimeout));
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
             HttpResponseMessage response;
             try
             {
-                response = await _http.SendAsync(request, cancellationToken).ConfigureAwait(false);
+                response = await _http.SendAsync(request, stall.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+            {
+                // Nothing moved for too long; the user did not press Stop.
+                if (attempt >= MaxAttempts)
+                {
+                    throw new GooglePhotosException("Google Photos did not answer in time.", ex) { AffectsEverything = true };
+                }
+
+                await _delay(Backoff(attempt, null), cancellationToken).ConfigureAwait(false);
+                continue;
             }
             catch (HttpRequestException) when (attempt < MaxAttempts)
             {
@@ -147,7 +172,10 @@ public sealed class GooglePhotosClient
                 }
 
                 var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-                throw new GooglePhotosException($"Google Photos answered {(int)status} {status}: {Shorten(body)}");
+                throw new GooglePhotosException($"Google Photos answered {(int)status} {status}: {Shorten(body)}")
+                {
+                    AffectsEverything = IsTemporary(status) || status == HttpStatusCode.Forbidden,
+                };
             }
         }
     }

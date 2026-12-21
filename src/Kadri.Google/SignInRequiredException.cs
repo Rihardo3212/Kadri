@@ -35,6 +35,9 @@ public sealed class GooglePhotosException : Exception
         : base(message, inner)
     {
     }
+
+    /// <summary>True when the next file would most likely fail too: Google or the network is down, or access is refused.</summary>
+    public bool AffectsEverything { get; init; }
 }
 
 /// <summary>Gives a valid access token for Google APIs.</summary>

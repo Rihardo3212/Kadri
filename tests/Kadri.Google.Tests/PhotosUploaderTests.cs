@@ -82,7 +82,7 @@ public sealed class PhotosUploaderTests : IDisposable
         _api.RejectedFileNames.Clear();
         var second = await NewUploader().UploadAsync();
 
-        Assert.Equal(new PhotosUploadSummary(1, 1, 0), first);
+        Assert.Equal(new PhotosUploadSummary(1, 1, 0, "Failed"), first);
         Assert.Equal(new PhotosUploadSummary(1, 0, 0), second);
     }
 
@@ -108,6 +108,105 @@ public sealed class PhotosUploaderTests : IDisposable
         await Assert.ThrowsAsync<SignInRequiredException>(() => NewUploader().UploadAsync());
 
         Assert.Equal(1, NewUploader().CountPending());
+    }
+
+    [Fact]
+    public async Task Photos_sorted_by_hand_are_uploaded()
+    {
+        Import(("holiday.jpg", TestFiles.Jpeg(seed: 1)));
+        var target = _temp.Folder("Photos", "2005", "2005-06");
+        File.Move(Path.Combine(Library.NoDateFolder, "holiday.jpg"), Path.Combine(target, "holiday.jpg"));
+
+        Assert.Equal(new PhotosUploadSummary(1, 0, 0), await NewUploader().UploadAsync());
+    }
+
+    [Fact]
+    public async Task A_stuck_file_is_skipped_and_the_rest_is_uploaded()
+    {
+        Import(
+            ("IMG_20190101_100000.jpg", TestFiles.Jpeg(seed: 1)),
+            ("VID_20190102_100000.mp4", TestFiles.Random(200_000, 1)),
+            ("IMG_20190103_100000.jpg", TestFiles.Jpeg(seed: 3)));
+        using var slow = new SlowNetwork(_api) { StuckAbove = 50_000 };
+
+        var summary = await UploadOver(slow, TimeSpan.FromMilliseconds(100));
+
+        Assert.Equal((2, 1), (summary.Uploaded, summary.Failed));
+        Assert.NotNull(summary.Problem);
+    }
+
+    [Fact]
+    public async Task A_slow_upload_may_take_longer_than_the_limit_for_standing_still()
+    {
+        Import(("VID_20190102_100000.mp4", TestFiles.Random(2_000_000, 1)));
+        using var slow = new SlowNetwork(_api) { DelayPerWrite = TimeSpan.FromMilliseconds(150) };
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+
+        var summary = await UploadOver(slow, TimeSpan.FromSeconds(1));
+
+        Assert.Equal(new PhotosUploadSummary(1, 0, 0), summary);
+        Assert.True(clock.Elapsed > TimeSpan.FromSeconds(1.5), "The upload was too quick to prove anything.");
+        Assert.Single(_api.Requests, r => r == "uploads");
+    }
+
+    [Fact]
+    public async Task A_refused_batch_does_not_stop_the_other_years()
+    {
+        Import(("IMG_20190101_100000.jpg", TestFiles.Jpeg(seed: 1)), ("IMG_20200101_100000.jpg", TestFiles.Jpeg(seed: 2)));
+        _api.FailNext("mediaItems:batchCreate", System.Net.HttpStatusCode.BadRequest);
+
+        var summary = await NewUploader().UploadAsync();
+
+        Assert.Equal((1, 1), (summary.Uploaded, summary.Failed));
+        Assert.Contains("try later", summary.Problem, StringComparison.Ordinal);
+        Assert.Equal(1, NewUploader().CountPending());
+    }
+
+    [Fact]
+    public async Task Gives_up_when_google_refuses_everything()
+    {
+        Import([.. Enumerable.Range(0, 20).Select(i => ($"IMG_20190101_1000{i:00}.jpg", TestFiles.Jpeg(seed: i)))]);
+        _api.FailNext("uploads", [.. Enumerable.Repeat(System.Net.HttpStatusCode.Forbidden, 100)]);
+
+        await Assert.ThrowsAsync<GooglePhotosException>(() => NewUploader().UploadAsync());
+
+        Assert.Equal(5, _api.Requests.Count(r => r == "uploads"));
+    }
+
+    private async Task<PhotosUploadSummary> UploadOver(HttpMessageHandler network, TimeSpan stallTimeout)
+    {
+        using var http = new HttpClient(network, disposeHandler: false) { Timeout = Timeout.InfiniteTimeSpan };
+        var client = new GooglePhotosClient(http, _tokens, (_, _) => Task.CompletedTask, stallTimeout);
+        return await new PhotosUploader(Library, client, year => $"Kadri {year}", _clock).UploadAsync();
+    }
+
+    /// <summary>Takes request bodies slowly, or not at all.</summary>
+    private sealed class SlowNetwork(HttpMessageHandler inner) : DelegatingHandler(inner)
+    {
+        public long StuckAbove { get; init; } = long.MaxValue;
+
+        public TimeSpan DelayPerWrite { get; init; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            if (request.Content?.Headers.ContentLength > StuckAbove)
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+            }
+
+            if (DelayPerWrite > TimeSpan.Zero && request.Content is FileUploadContent file)
+            {
+                await file.CopyToAsync(new SlowStream(DelayPerWrite), cancellationToken);
+            }
+
+            return await base.SendAsync(request, cancellationToken);
+        }
+    }
+
+    private sealed class SlowStream(TimeSpan delay) : MemoryStream
+    {
+        public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default) =>
+            await Task.Delay(delay, cancellationToken);
     }
 
     [Fact]
