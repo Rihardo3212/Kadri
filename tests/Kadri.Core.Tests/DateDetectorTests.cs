@@ -1,5 +1,6 @@
 using Kadri.Core.Dates;
 using Kadri.Core.Tests.Helpers;
+using MetadataExtractor.Util;
 
 namespace Kadri.Core.Tests;
 
@@ -9,6 +10,67 @@ public sealed class DateDetectorTests : IDisposable
     private readonly DateDetector _detector = new(clock: new TestClock(), zone: TestClock.PlusTwo);
 
     public void Dispose() => _temp.Dispose();
+
+    [Theory]
+    [InlineData("IMG_20190712_143005.jpg", "2024:03:01 10:00:00", "2019-07-12 14:30:05", DateSource.FileName)]
+    [InlineData("IMG-20190712-WA0001.jpg", "2019:07:12 09:08:07", "2019-07-12 09:08:07", DateSource.Exif)]
+    public void The_exif_change_date_only_adds_the_time_to_a_file_name_date(string name, string changed, string expected, DateSource source)
+    {
+        var path = TestFiles.Write(_temp.Path, name, TestFiles.Jpeg(dateTime: changed));
+
+        var found = _detector.Detect(path);
+
+        Assert.Equal(expected, found.Value?.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture));
+        Assert.Equal(source, found.Source);
+    }
+
+    [Theory]
+    [InlineData("matroska", FileType.Mkv)]
+    [InlineData("webm", FileType.WebM)]
+    public void A_film_is_not_read_to_the_end_to_look_for_a_date(string docType, FileType type)
+    {
+        // An MKV of 1,000 blocks of 10 KB: header, one segment, one cluster.
+        byte[] block = [0xA3, 0x67, 0x10, .. new byte[0x2710]];
+        byte[] blocks = [.. Enumerable.Repeat(block, 1000).SelectMany(b => b)];
+        byte[] cluster = [0x1F, 0x43, 0xB6, 0x75, .. EbmlSize(blocks.Length), .. blocks];
+        byte[] header = [0x42, 0x82, (byte)(0x80 | docType.Length), .. System.Text.Encoding.ASCII.GetBytes(docType)];
+        byte[] film =
+        [
+            0x1A, 0x45, 0xDF, 0xA3, (byte)(0x80 | header.Length), .. header,
+            0x18, 0x53, 0x80, 0x67, .. EbmlSize(cluster.Length), .. cluster,
+        ];
+        Assert.Equal(type, FileTypeDetector.DetectFileType(new MemoryStream(film)));
+        using var stream = new WatchedStream(film);
+
+        DateDetector.ReadMetadata(stream);
+
+        Assert.InRange(stream.ReadUpTo, 1, 100_000);
+    }
+
+    private static byte[] EbmlSize(int size) => [0x08, (byte)(size >> 24), (byte)(size >> 16), (byte)(size >> 8), (byte)size];
+
+    private sealed class WatchedStream(byte[] data) : MemoryStream(data)
+    {
+        /// <summary>The furthest place that was read.</summary>
+        public long ReadUpTo { get; private set; }
+
+        public override int Read(byte[] buffer, int offset, int count) => Note(base.Read(buffer, offset, count));
+
+        public override int Read(Span<byte> buffer) => Note(base.Read(buffer));
+
+        public override int ReadByte()
+        {
+            var value = base.ReadByte();
+            Note(1);
+            return value;
+        }
+
+        private int Note(int read)
+        {
+            ReadUpTo = Math.Max(ReadUpTo, Position);
+            return read;
+        }
+    }
 
     [Fact]
     public void Uses_exif_date_time_original()

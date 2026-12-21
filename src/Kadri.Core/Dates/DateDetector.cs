@@ -1,12 +1,13 @@
 using MetadataExtractor;
 using MetadataExtractor.Formats.Exif;
 using MetadataExtractor.Formats.QuickTime;
+using MetadataExtractor.Util;
 
 namespace Kadri.Core.Dates;
 
 /// <summary>
-/// Finds when a photo or video was taken (PLAN.md 5.3): EXIF, then the video creation time,
-/// then the file name, then (only if turned on) the file's modified date.
+/// Finds when a photo or video was taken (PLAN.md 5.3): the EXIF date taken, then the video creation time,
+/// then the file name, then the EXIF change date, then (only if turned on) the file's modified date.
 /// </summary>
 public sealed class DateDetector
 {
@@ -26,7 +27,7 @@ public sealed class DateDetector
         var now = NowLocal();
         var directories = ReadMetadata(path);
 
-        if (FromExif(directories, now) is { } exif)
+        if (FromExif(directories, TakenTags, now) is { } exif)
         {
             return new DateTaken(exif, DateSource.Exif);
         }
@@ -36,9 +37,16 @@ public sealed class DateDetector
             return new DateTaken(video, DateSource.Video);
         }
 
-        if (FileNameDateParser.Parse(Path.GetFileName(path), now) is { } fromName)
+        // Photo editors overwrite the EXIF change date, so the file name knows better. On the same day it adds the time.
+        var changed = FromExif(directories, ChangedTag, now);
+        if (FileNameDateParser.Parse(Path.GetFileName(path), now) is { } fromName && changed?.Date != fromName.Date)
         {
             return new DateTaken(fromName, DateSource.FileName);
+        }
+
+        if (changed is { } exifChanged)
+        {
+            return new DateTaken(exifChanged, DateSource.Exif);
         }
 
         if (_useModifiedDate && FromModified(path, now) is { } modified)
@@ -56,7 +64,8 @@ public sealed class DateDetector
     {
         try
         {
-            return ImageMetadataReader.ReadMetadata(path);
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            return ReadMetadata(stream);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -65,15 +74,34 @@ public sealed class DateDetector
         }
     }
 
-    private static DateTime? FromExif(IReadOnlyList<MetadataExtractor.Directory> directories, DateTime now)
+    /// <summary>
+    /// MKV, WebM and AVI are left out: they have no date that Kadri uses, and MetadataExtractor visits every part of a film
+    /// to find that out, which takes 10 seconds for 2 GB on a hard disk.
+    /// </summary>
+    internal static IReadOnlyList<MetadataExtractor.Directory> ReadMetadata(Stream stream)
     {
-        (Type Directory, int Tag)[] order =
-        [
-            (typeof(ExifSubIfdDirectory), ExifDirectoryBase.TagDateTimeOriginal),
-            (typeof(ExifSubIfdDirectory), ExifDirectoryBase.TagDateTimeDigitized),
-            (typeof(ExifIfd0Directory), ExifDirectoryBase.TagDateTime),
-        ];
+        if (FileTypeDetector.DetectFileType(stream) is FileType.Ebml or FileType.Mkv or FileType.WebM or FileType.Avi)
+        {
+            return [];
+        }
 
+        stream.Position = 0;
+        return ImageMetadataReader.ReadMetadata(stream);
+    }
+
+    private static readonly (Type Directory, int Tag)[] TakenTags =
+    [
+        (typeof(ExifSubIfdDirectory), ExifDirectoryBase.TagDateTimeOriginal),
+        (typeof(ExifSubIfdDirectory), ExifDirectoryBase.TagDateTimeDigitized),
+    ];
+
+    private static readonly (Type Directory, int Tag)[] ChangedTag = [(typeof(ExifIfd0Directory), ExifDirectoryBase.TagDateTime)];
+
+    private static DateTime? FromExif(
+        IReadOnlyList<MetadataExtractor.Directory> directories,
+        (Type Directory, int Tag)[] order,
+        DateTime now)
+    {
         foreach (var (type, tag) in order)
         {
             foreach (var dir in directories.Where(d => d.GetType() == type))
