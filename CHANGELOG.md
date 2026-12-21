@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.2.1] - 2026-12-21
+
 ### Changed
 - Warmer colours: an orange from the logo replaces the red (which looked like an error), on warm greys, with orange
   and amber icon tiles. Light and dark.
