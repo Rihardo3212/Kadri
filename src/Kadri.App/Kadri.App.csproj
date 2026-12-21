@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <OutputType>WinExe</OutputType>
     <AssemblyName>Kadri</AssemblyName>
     <RootNamespace>Kadri.App</RootNamespace>
@@ -9,12 +10,17 @@
     <!-- Single-file release: unpack Skia/SQLite native libraries next to the exe at startup. -->
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <SatelliteResourceLanguages>en;lv</SatelliteResourceLanguages>
+    <ApplicationIcon>Assets\Kadri.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+    <InternalsVisibleTo Include="Kadri.Screenshots" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Kadri.Core\Kadri.Core.csproj" />

@@ -18,4 +18,427 @@
   <data name="AppTagline" xml:space="preserve">
     <value>Visas ģimenes fotogrāfijas vienuviet.</value>
   </data>
+  <data name="NavConnect" xml:space="preserve">
+    <value>1. Pievienot</value>
+  </data>
+  <data name="NavImport" xml:space="preserve">
+    <value>2. Importēt un kārtot</value>
+  </data>
+  <data name="NavUpload" xml:space="preserve">
+    <value>3. Augšupielādēt</value>
+  </data>
+  <data name="NavSettings" xml:space="preserve">
+    <value>Iestatījumi</value>
+  </data>
+  <data name="ConnectTitle" xml:space="preserve">
+    <value>Pievienojiet fotogrāfijas</value>
+  </data>
+  <data name="ConnectIntro" xml:space="preserve">
+    <value>Pievienojiet telefonu vai USB disku, vai pievienojiet mapi. Atzīmējiet, ko vēlaties importēt.</value>
+  </data>
+  <data name="LibraryFirstRunTitle" xml:space="preserve">
+    <value>Kur Kadri glabāt jūsu fotogrāfijas?</value>
+  </data>
+  <data name="LibraryFirstRunText" xml:space="preserve">
+    <value>Viss, ko importējat, nonāks šajā mapē, sakārtots pa gadiem un mēnešiem.</value>
+  </data>
+  <data name="UseThisFolder" xml:space="preserve">
+    <value>Izmantot šo mapi</value>
+  </data>
+  <data name="ChooseAnotherFolder" xml:space="preserve">
+    <value>Izvēlēties citu mapi…</value>
+  </data>
+  <data name="LibraryLabel" xml:space="preserve">
+    <value>Bibliotēka</value>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>Mainīt…</value>
+  </data>
+  <data name="PhonesHeader" xml:space="preserve">
+    <value>Telefoni</value>
+  </data>
+  <data name="DrivesHeader" xml:space="preserve">
+    <value>USB diski</value>
+  </data>
+  <data name="FoldersHeader" xml:space="preserve">
+    <value>Mapes</value>
+  </data>
+  <data name="AddFolder" xml:space="preserve">
+    <value>Pievienot mapi…</value>
+  </data>
+  <data name="RemoveFromList" xml:space="preserve">
+    <value>Noņemt no saraksta</value>
+  </data>
+  <data name="NoDrives" xml:space="preserve">
+    <value>Nav pievienots neviens USB disks.</value>
+  </data>
+  <data name="NoFolders" xml:space="preserve">
+    <value>Vēl nav pievienota neviena mape.</value>
+  </data>
+  <data name="NoPhones" xml:space="preserve">
+    <value>Nav pievienots neviens telefons.</value>
+  </data>
+  <data name="PhoneHelpTitle" xml:space="preserve">
+    <value>Telefons neparādās?</value>
+  </data>
+  <data name="PhoneHelpIphone" xml:space="preserve">
+    <value>iPhone: atbloķējiet to un pieskarieties “Uzticēties”.</value>
+  </data>
+  <data name="PhoneHelpAndroid" xml:space="preserve">
+    <value>Android: pavelciet no augšas uz leju un izvēlieties “Failu pārsūtīšana”.</value>
+  </data>
+  <data name="PhoneHelpCable" xml:space="preserve">
+    <value>Daži kabeļi tikai uzlādē. Izmēģiniet citu kabeli vai USB portu.</value>
+  </data>
+  <data name="Counting" xml:space="preserve">
+    <value>Skaita…</value>
+  </data>
+  <data name="Photos.One" xml:space="preserve">
+    <value>{0} fotogrāfija</value>
+  </data>
+  <data name="Photos.Other" xml:space="preserve">
+    <value>{0} fotogrāfijas</value>
+  </data>
+  <data name="NewPhotos.One" xml:space="preserve">
+    <value>{0} jauna fotogrāfija</value>
+  </data>
+  <data name="NewPhotos.Other" xml:space="preserve">
+    <value>{0} jaunas fotogrāfijas</value>
+  </data>
+  <data name="NothingNew" xml:space="preserve">
+    <value>Nekā jauna</value>
+  </data>
+  <data name="PhoneEmpty" xml:space="preserve">
+    <value>Fotogrāfijas nav atrastas. Atbloķējiet telefonu un atļaujiet piekļuvi.</value>
+  </data>
+  <data name="CloudHint" xml:space="preserve">
+    <value>Daudzas fotogrāfijas ir tikai mazi priekšskatījumi. Izslēdziet “Optimizēt iPhone krātuvi” vai vispirms lejupielādējiet oriģinālus no iCloud.</value>
+  </data>
+  <data name="CouldNotRead" xml:space="preserve">
+    <value>Neizdevās nolasīt</value>
+  </data>
+  <data name="FolderMissing" xml:space="preserve">
+    <value>Mape nav atrasta</value>
+  </data>
+  <data name="UsbDrive" xml:space="preserve">
+    <value>USB disks</value>
+  </data>
+  <data name="FolderPickerTitle" xml:space="preserve">
+    <value>Izvēlieties mapi ar fotogrāfijām</value>
+  </data>
+  <data name="LibraryPickerTitle" xml:space="preserve">
+    <value>Izvēlieties, kur glabāt fotogrāfijas</value>
+  </data>
+  <data name="DrivePickerTitle" xml:space="preserve">
+    <value>Izvēlieties mapi Google Drive</value>
+  </data>
+  <data name="FolderInsideLibrary" xml:space="preserve">
+    <value>Šī mape atrodas jūsu bibliotēkā, tāpēc tā jau ir importēta.</value>
+  </data>
+  <data name="NextImport" xml:space="preserve">
+    <value>Tālāk: Importēt →</value>
+  </data>
+  <data name="NextUpload" xml:space="preserve">
+    <value>Tālāk: Augšupielādēt →</value>
+  </data>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>Importēt un kārtot</value>
+  </data>
+  <data name="ImportIntro" xml:space="preserve">
+    <value>Kopē jaunās fotogrāfijas bibliotēkā, izlaiž dublikātus un sakārto visu pēc datuma. Telefoni, USB diski un mapes netiek mainīti.</value>
+  </data>
+  <data name="ImportButton" xml:space="preserve">
+    <value>Importēt</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Apturēt</value>
+  </data>
+  <data name="NothingSelected" xml:space="preserve">
+    <value>Lapā “Pievienot” atzīmējiet vismaz vienu telefonu, disku vai mapi.</value>
+  </data>
+  <data name="NoLibrary" xml:space="preserve">
+    <value>Vispirms lapā “Pievienot” izvēlieties bibliotēkas mapi.</value>
+  </data>
+  <data name="SelectedSources" xml:space="preserve">
+    <value>Importēs</value>
+  </data>
+  <data name="StageWaiting" xml:space="preserve">
+    <value>Gaida</value>
+  </data>
+  <data name="StageScanning" xml:space="preserve">
+    <value>Meklē fotogrāfijas… atrastas: {0}</value>
+  </data>
+  <data name="StageDownloading" xml:space="preserve">
+    <value>Kopē no telefona: {0} no {1}</value>
+  </data>
+  <data name="StageImporting" xml:space="preserve">
+    <value>Kārto: {0} no {1}</value>
+  </data>
+  <data name="StageCleaningUp" xml:space="preserve">
+    <value>Sakopj pagaidu failus…</value>
+  </data>
+  <data name="StageDone" xml:space="preserve">
+    <value>Gatavs</value>
+  </data>
+  <data name="ImportStopped" xml:space="preserve">
+    <value>Apturēts. Viss jau nokopētais ir saglabāts. Nospiediet “Importēt”, lai turpinātu.</value>
+  </data>
+  <data name="ImportFailed" xml:space="preserve">
+    <value>Imports neizdevās: {0}</value>
+  </data>
+  <data name="SummaryTitle" xml:space="preserve">
+    <value>Gatavs!</value>
+  </data>
+  <data name="SummaryAdded" xml:space="preserve">
+    <value>Pievienotas</value>
+  </data>
+  <data name="SummaryDuplicates" xml:space="preserve">
+    <value>Izlaisti dublikāti</value>
+  </data>
+  <data name="SummaryNoDate" xml:space="preserve">
+    <value>Bez datuma</value>
+  </data>
+  <data name="SummaryFailed" xml:space="preserve">
+    <value>Neizdevās nokopēt</value>
+  </data>
+  <data name="ByYear" xml:space="preserve">
+    <value>Pievienotās pa gadiem</value>
+  </data>
+  <data name="NoDateHint" xml:space="preserve">
+    <value>Fotogrāfijas bez datuma ir mapē “_No date”. Tās var sakārtot ar roku.</value>
+  </data>
+  <data name="OpenNoDate" xml:space="preserve">
+    <value>Atvērt “_No date”</value>
+  </data>
+  <data name="OpenLibrary" xml:space="preserve">
+    <value>Atvērt bibliotēku</value>
+  </data>
+  <data name="OpenLog" xml:space="preserve">
+    <value>Atvērt žurnālu</value>
+  </data>
+  <data name="ProblemsTitle" xml:space="preserve">
+    <value>Dažus avotus neizdevās importēt:</value>
+  </data>
+  <data name="ProblemNotFound" xml:space="preserve">
+    <value>{0}: nav atrasts. Vai tas joprojām ir pievienots?</value>
+  </data>
+  <data name="ProblemUnreadable" xml:space="preserve">
+    <value>{0}: neizdevās nolasīt ({1})</value>
+  </data>
+  <data name="ProblemPhone" xml:space="preserve">
+    <value>{0} pārstāja atbildēt. Atvienojiet to, pievienojiet vēlreiz un atbloķējiet.</value>
+  </data>
+  <data name="UploadTitle" xml:space="preserve">
+    <value>Augšupielādēt</value>
+  </data>
+  <data name="UploadIntro" xml:space="preserve">
+    <value>Dublējiet bibliotēku Google. Tiek sūtītas tikai vēl neaugšupielādētās fotogrāfijas.</value>
+  </data>
+  <data name="PhotosCardTitle" xml:space="preserve">
+    <value>Google Photos</value>
+  </data>
+  <data name="PhotosCardText" xml:space="preserve">
+    <value>Galvenā rezerves kopija, ar albumu katram gadam.</value>
+  </data>
+  <data name="PendingPhotos.One" xml:space="preserve">
+    <value>{0} fotogrāfija vēl nav augšupielādēta</value>
+  </data>
+  <data name="PendingPhotos.Other" xml:space="preserve">
+    <value>{0} fotogrāfijas vēl nav augšupielādētas</value>
+  </data>
+  <data name="AllUploaded" xml:space="preserve">
+    <value>Viss ir augšupielādēts.</value>
+  </data>
+  <data name="UploadNew" xml:space="preserve">
+    <value>Augšupielādēt jaunās fotogrāfijas</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Pierakstīties ar Google</value>
+  </data>
+  <data name="SignInAgain" xml:space="preserve">
+    <value>Pierakstīties vēlreiz</value>
+  </data>
+  <data name="SignedIn" xml:space="preserve">
+    <value>Pierakstīšanās Google ir veikta.</value>
+  </data>
+  <data name="SignedOut" xml:space="preserve">
+    <value>Pierakstīšanās Google vēl nav veikta.</value>
+  </data>
+  <data name="SignInExpired" xml:space="preserve">
+    <value>Google pierakstīšanās termiņš ir beidzies. Pierakstieties vēlreiz, lai turpinātu.</value>
+  </data>
+  <data name="SigningIn" xml:space="preserve">
+    <value>Pabeidziet pierakstīšanos pārlūkā…</value>
+  </data>
+  <data name="SignInFailed" xml:space="preserve">
+    <value>Pierakstīšanās neizdevās: {0}</value>
+  </data>
+  <data name="PhotosNotSetUp" xml:space="preserve">
+    <value>Google Photos vēl nav iestatīts. Pievienojiet OAuth klienta ID un noslēpumu iestatījumos (skatiet “Google Photos setup” README failā).</value>
+  </data>
+  <data name="OpenSettings" xml:space="preserve">
+    <value>Atvērt iestatījumus</value>
+  </data>
+  <data name="Uploading" xml:space="preserve">
+    <value>Augšupielādē {0} no {1}…</value>
+  </data>
+  <data name="UploadDone" xml:space="preserve">
+    <value>Augšupielādētas: {0}. Neizdevās: {1}. Nav bibliotēkā: {2}.</value>
+  </data>
+  <data name="UploadStopped" xml:space="preserve">
+    <value>Apturēts. Nospiediet pogu vēlreiz, lai turpinātu.</value>
+  </data>
+  <data name="UploadFailed" xml:space="preserve">
+    <value>Augšupielāde neizdevās: {0}</value>
+  </data>
+  <data name="DriveCardTitle" xml:space="preserve">
+    <value>Google Drive (papildu kopija)</value>
+  </data>
+  <data name="DriveCardText" xml:space="preserve">
+    <value>Kopē bibliotēku mapē {0}. Lai to augšupielādētu, jādarbojas lietotnei Google Drive datoram.</value>
+  </data>
+  <data name="DriveSpaceNote" xml:space="preserve">
+    <value>Tiek izmantota tā pati Google krātuve vēlreiz, tāpēc bibliotēka aizņem apmēram divreiz vairāk vietas.</value>
+  </data>
+  <data name="PendingDrive.One" xml:space="preserve">
+    <value>{0} fails vēl nav nokopēts</value>
+  </data>
+  <data name="PendingDrive.Other" xml:space="preserve">
+    <value>{0} faili vēl nav nokopēti</value>
+  </data>
+  <data name="AllCopied" xml:space="preserve">
+    <value>Viss ir nokopēts.</value>
+  </data>
+  <data name="CopyToDrive" xml:space="preserve">
+    <value>Kopēt uz Google Drive</value>
+  </data>
+  <data name="Copying" xml:space="preserve">
+    <value>Kopē {0} no {1}…</value>
+  </data>
+  <data name="DriveNoFolder" xml:space="preserve">
+    <value>Izvēlieties Google Drive mapi iestatījumos.</value>
+  </data>
+  <data name="DriveDone" xml:space="preserve">
+    <value>Nokopēti: {0}. Jau bija: {1}. Neizdevās: {2}.</value>
+  </data>
+  <data name="DriveFailed" xml:space="preserve">
+    <value>Kopēšana neizdevās: {0}</value>
+  </data>
+  <data name="ImportFirst" xml:space="preserve">
+    <value>Vispirms importējiet fotogrāfijas.</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Iestatījumi</value>
+  </data>
+  <data name="LanguageHeader" xml:space="preserve">
+    <value>Valoda</value>
+  </data>
+  <data name="LanguageWindows" xml:space="preserve">
+    <value>Kā sistēmā Windows</value>
+  </data>
+  <data name="LanguageLv" xml:space="preserve">
+    <value>Latviešu</value>
+  </data>
+  <data name="LanguageEn" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="LibraryHeader" xml:space="preserve">
+    <value>Bibliotēka</value>
+  </data>
+  <data name="LibraryFolder" xml:space="preserve">
+    <value>Bibliotēkas mape</value>
+  </data>
+  <data name="LibraryChangeNote" xml:space="preserve">
+    <value>Mainot mapi, jau esošās fotogrāfijas netiek pārvietotas.</value>
+  </data>
+  <data name="NotChosen" xml:space="preserve">
+    <value>Vēl nav izvēlēta</value>
+  </data>
+  <data name="FolderStyleHeader" xml:space="preserve">
+    <value>Mapes</value>
+  </data>
+  <data name="NamingHeader" xml:space="preserve">
+    <value>Failu nosaukumi</value>
+  </data>
+  <data name="NamingOriginal" xml:space="preserve">
+    <value>Saglabāt oriģinālo nosaukumu (IMG_1234.jpg)</value>
+  </data>
+  <data name="NamingDateTime" xml:space="preserve">
+    <value>Datums un laiks (2019-07-12 14.30.05.jpg)</value>
+  </data>
+  <data name="ModifiedFallback" xml:space="preserve">
+    <value>Izmantot faila izmaiņu datumu, ja labāka datuma nav (bieži ir nepareizs)</value>
+  </data>
+  <data name="GooglePhotosHeader" xml:space="preserve">
+    <value>Google Photos</value>
+  </data>
+  <data name="ClientId" xml:space="preserve">
+    <value>OAuth klienta ID</value>
+  </data>
+  <data name="ClientSecret" xml:space="preserve">
+    <value>OAuth klienta noslēpums</value>
+  </data>
+  <data name="ClientHelp" xml:space="preserve">
+    <value>Tos vienreiz izveido Google Cloud Console. Skatiet “Google Photos setup” README failā.</value>
+  </data>
+  <data name="AlbumName" xml:space="preserve">
+    <value>Albuma nosaukums ({year} tiek aizstāts ar gadu)</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Saglabāt</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Saglabāts.</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>Izrakstīties</value>
+  </data>
+  <data name="GoogleDriveHeader" xml:space="preserve">
+    <value>Google Drive (pēc izvēles)</value>
+  </data>
+  <data name="DriveEnable" xml:space="preserve">
+    <value>Kopēt bibliotēku arī uz Google Drive</value>
+  </data>
+  <data name="DriveFolder" xml:space="preserve">
+    <value>Google Drive mape</value>
+  </data>
+  <data name="FindAutomatically" xml:space="preserve">
+    <value>Atrast automātiski</value>
+  </data>
+  <data name="DriveNotFound" xml:space="preserve">
+    <value>Google Drive datoram mape “My Drive” netika atrasta. Izvēlieties mapi manuāli.</value>
+  </data>
+  <data name="DriveInsideLibrary" xml:space="preserve">
+    <value>Google Drive mapei jābūt ārpus bibliotēkas.</value>
+  </data>
+  <data name="AboutHeader" xml:space="preserve">
+    <value>Par programmu</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>Versija {0}</value>
+  </data>
+  <data name="OpenGitHub" xml:space="preserve">
+    <value>Kadri vietnē GitHub</value>
+  </data>
+  <data name="CheckUpdates" xml:space="preserve">
+    <value>Pārbaudīt atjauninājumus</value>
+  </data>
+  <data name="Checking" xml:space="preserve">
+    <value>Pārbauda…</value>
+  </data>
+  <data name="UpToDate" xml:space="preserve">
+    <value>Jums ir jaunākā versija.</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>Pieejama versija {0}.</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Lejupielādēt</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>Neizdevās pārbaudīt atjauninājumus: {0}</value>
+  </data>
+  <data name="SafetyNote" xml:space="preserve">
+    <value>Kadri tikai lasa no telefoniem, USB diskiem un mapēm. Tā tur neko neizdzēš un nemaina.</value>
+  </data>
 </root>

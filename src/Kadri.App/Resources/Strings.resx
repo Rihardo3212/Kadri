@@ -18,4 +18,427 @@
   <data name="AppTagline" xml:space="preserve">
     <value>All your family photos, in one place.</value>
   </data>
+  <data name="NavConnect" xml:space="preserve">
+    <value>1. Connect</value>
+  </data>
+  <data name="NavImport" xml:space="preserve">
+    <value>2. Import &amp; sort</value>
+  </data>
+  <data name="NavUpload" xml:space="preserve">
+    <value>3. Upload</value>
+  </data>
+  <data name="NavSettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="ConnectTitle" xml:space="preserve">
+    <value>Connect your photos</value>
+  </data>
+  <data name="ConnectIntro" xml:space="preserve">
+    <value>Plug in a phone or USB drive, or add a folder. Tick what you want to import.</value>
+  </data>
+  <data name="LibraryFirstRunTitle" xml:space="preserve">
+    <value>Where should Kadri keep your photos?</value>
+  </data>
+  <data name="LibraryFirstRunText" xml:space="preserve">
+    <value>Everything you import goes into this folder, sorted by year and month.</value>
+  </data>
+  <data name="UseThisFolder" xml:space="preserve">
+    <value>Use this folder</value>
+  </data>
+  <data name="ChooseAnotherFolder" xml:space="preserve">
+    <value>Choose another folder…</value>
+  </data>
+  <data name="LibraryLabel" xml:space="preserve">
+    <value>Library</value>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>Change…</value>
+  </data>
+  <data name="PhonesHeader" xml:space="preserve">
+    <value>Phones</value>
+  </data>
+  <data name="DrivesHeader" xml:space="preserve">
+    <value>USB drives</value>
+  </data>
+  <data name="FoldersHeader" xml:space="preserve">
+    <value>Folders</value>
+  </data>
+  <data name="AddFolder" xml:space="preserve">
+    <value>Add folder…</value>
+  </data>
+  <data name="RemoveFromList" xml:space="preserve">
+    <value>Remove from list</value>
+  </data>
+  <data name="NoDrives" xml:space="preserve">
+    <value>No USB drive connected.</value>
+  </data>
+  <data name="NoFolders" xml:space="preserve">
+    <value>No folders added yet.</value>
+  </data>
+  <data name="NoPhones" xml:space="preserve">
+    <value>No phone connected.</value>
+  </data>
+  <data name="PhoneHelpTitle" xml:space="preserve">
+    <value>Phone not showing up?</value>
+  </data>
+  <data name="PhoneHelpIphone" xml:space="preserve">
+    <value>iPhone: unlock it and tap “Trust”.</value>
+  </data>
+  <data name="PhoneHelpAndroid" xml:space="preserve">
+    <value>Android: swipe down from the top and choose “File transfer”.</value>
+  </data>
+  <data name="PhoneHelpCable" xml:space="preserve">
+    <value>Some cables only charge. Try another cable or USB port.</value>
+  </data>
+  <data name="Counting" xml:space="preserve">
+    <value>Counting…</value>
+  </data>
+  <data name="Photos.One" xml:space="preserve">
+    <value>{0} photo</value>
+  </data>
+  <data name="Photos.Other" xml:space="preserve">
+    <value>{0} photos</value>
+  </data>
+  <data name="NewPhotos.One" xml:space="preserve">
+    <value>{0} new photo</value>
+  </data>
+  <data name="NewPhotos.Other" xml:space="preserve">
+    <value>{0} new photos</value>
+  </data>
+  <data name="NothingNew" xml:space="preserve">
+    <value>Nothing new</value>
+  </data>
+  <data name="PhoneEmpty" xml:space="preserve">
+    <value>No photos found. Unlock the phone and allow access.</value>
+  </data>
+  <data name="CloudHint" xml:space="preserve">
+    <value>Many photos are only small previews. Turn off “Optimise iPhone Storage” or download the originals from iCloud first.</value>
+  </data>
+  <data name="CouldNotRead" xml:space="preserve">
+    <value>Could not be read</value>
+  </data>
+  <data name="FolderMissing" xml:space="preserve">
+    <value>Folder not found</value>
+  </data>
+  <data name="UsbDrive" xml:space="preserve">
+    <value>USB drive</value>
+  </data>
+  <data name="FolderPickerTitle" xml:space="preserve">
+    <value>Choose a folder with photos</value>
+  </data>
+  <data name="LibraryPickerTitle" xml:space="preserve">
+    <value>Choose where to keep your photos</value>
+  </data>
+  <data name="DrivePickerTitle" xml:space="preserve">
+    <value>Choose a folder in Google Drive</value>
+  </data>
+  <data name="FolderInsideLibrary" xml:space="preserve">
+    <value>This folder is inside your library, so it is already imported.</value>
+  </data>
+  <data name="NextImport" xml:space="preserve">
+    <value>Next: Import →</value>
+  </data>
+  <data name="NextUpload" xml:space="preserve">
+    <value>Next: Upload →</value>
+  </data>
+  <data name="ImportTitle" xml:space="preserve">
+    <value>Import &amp; sort</value>
+  </data>
+  <data name="ImportIntro" xml:space="preserve">
+    <value>Copies new photos into your library, skips duplicates and sorts everything by date. Phones, USB drives and folders are never changed.</value>
+  </data>
+  <data name="ImportButton" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="NothingSelected" xml:space="preserve">
+    <value>Tick at least one phone, drive or folder on the Connect page.</value>
+  </data>
+  <data name="NoLibrary" xml:space="preserve">
+    <value>Choose a library folder on the Connect page first.</value>
+  </data>
+  <data name="SelectedSources" xml:space="preserve">
+    <value>To import</value>
+  </data>
+  <data name="StageWaiting" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="StageScanning" xml:space="preserve">
+    <value>Looking for photos… {0} found</value>
+  </data>
+  <data name="StageDownloading" xml:space="preserve">
+    <value>Copying from the phone: {0} of {1}</value>
+  </data>
+  <data name="StageImporting" xml:space="preserve">
+    <value>Sorting: {0} of {1}</value>
+  </data>
+  <data name="StageCleaningUp" xml:space="preserve">
+    <value>Tidying up…</value>
+  </data>
+  <data name="StageDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="ImportStopped" xml:space="preserve">
+    <value>Stopped. Everything copied so far is kept. Press Import to continue.</value>
+  </data>
+  <data name="ImportFailed" xml:space="preserve">
+    <value>Import failed: {0}</value>
+  </data>
+  <data name="SummaryTitle" xml:space="preserve">
+    <value>Done!</value>
+  </data>
+  <data name="SummaryAdded" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="SummaryDuplicates" xml:space="preserve">
+    <value>Duplicates skipped</value>
+  </data>
+  <data name="SummaryNoDate" xml:space="preserve">
+    <value>Without a date</value>
+  </data>
+  <data name="SummaryFailed" xml:space="preserve">
+    <value>Could not be copied</value>
+  </data>
+  <data name="ByYear" xml:space="preserve">
+    <value>Added by year</value>
+  </data>
+  <data name="NoDateHint" xml:space="preserve">
+    <value>Photos without a date are in the “_No date” folder. You can sort them by hand.</value>
+  </data>
+  <data name="OpenNoDate" xml:space="preserve">
+    <value>Open “_No date”</value>
+  </data>
+  <data name="OpenLibrary" xml:space="preserve">
+    <value>Open library</value>
+  </data>
+  <data name="OpenLog" xml:space="preserve">
+    <value>Open log</value>
+  </data>
+  <data name="ProblemsTitle" xml:space="preserve">
+    <value>Some sources could not be imported:</value>
+  </data>
+  <data name="ProblemNotFound" xml:space="preserve">
+    <value>{0}: not found. Is it still plugged in?</value>
+  </data>
+  <data name="ProblemUnreadable" xml:space="preserve">
+    <value>{0}: could not be read ({1})</value>
+  </data>
+  <data name="ProblemPhone" xml:space="preserve">
+    <value>{0} stopped responding. Unplug it, plug it in again and unlock it.</value>
+  </data>
+  <data name="UploadTitle" xml:space="preserve">
+    <value>Upload</value>
+  </data>
+  <data name="UploadIntro" xml:space="preserve">
+    <value>Back up your library to Google. Only photos that are not uploaded yet are sent.</value>
+  </data>
+  <data name="PhotosCardTitle" xml:space="preserve">
+    <value>Google Photos</value>
+  </data>
+  <data name="PhotosCardText" xml:space="preserve">
+    <value>Your main backup, with an album for each year.</value>
+  </data>
+  <data name="PendingPhotos.One" xml:space="preserve">
+    <value>{0} photo not uploaded yet</value>
+  </data>
+  <data name="PendingPhotos.Other" xml:space="preserve">
+    <value>{0} photos not uploaded yet</value>
+  </data>
+  <data name="AllUploaded" xml:space="preserve">
+    <value>Everything is uploaded.</value>
+  </data>
+  <data name="UploadNew" xml:space="preserve">
+    <value>Upload new photos</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Sign in with Google</value>
+  </data>
+  <data name="SignInAgain" xml:space="preserve">
+    <value>Sign in again</value>
+  </data>
+  <data name="SignedIn" xml:space="preserve">
+    <value>Signed in to Google.</value>
+  </data>
+  <data name="SignedOut" xml:space="preserve">
+    <value>Not signed in to Google yet.</value>
+  </data>
+  <data name="SignInExpired" xml:space="preserve">
+    <value>Google sign-in has expired. Sign in again to continue.</value>
+  </data>
+  <data name="SigningIn" xml:space="preserve">
+    <value>Finish signing in in your browser…</value>
+  </data>
+  <data name="SignInFailed" xml:space="preserve">
+    <value>Sign-in failed: {0}</value>
+  </data>
+  <data name="PhotosNotSetUp" xml:space="preserve">
+    <value>Google Photos is not set up yet. Add your OAuth client ID and secret in Settings (see “Google Photos setup” in the README).</value>
+  </data>
+  <data name="OpenSettings" xml:space="preserve">
+    <value>Open Settings</value>
+  </data>
+  <data name="Uploading" xml:space="preserve">
+    <value>Uploading {0} of {1}…</value>
+  </data>
+  <data name="UploadDone" xml:space="preserve">
+    <value>Uploaded: {0}. Failed: {1}. Missing from the library: {2}.</value>
+  </data>
+  <data name="UploadStopped" xml:space="preserve">
+    <value>Stopped. Press the button again to continue.</value>
+  </data>
+  <data name="UploadFailed" xml:space="preserve">
+    <value>Upload failed: {0}</value>
+  </data>
+  <data name="DriveCardTitle" xml:space="preserve">
+    <value>Google Drive (extra copy)</value>
+  </data>
+  <data name="DriveCardText" xml:space="preserve">
+    <value>Copies the library into {0}. Google Drive for desktop must be running to upload it.</value>
+  </data>
+  <data name="DriveSpaceNote" xml:space="preserve">
+    <value>This uses the same Google storage again, so the library takes about twice the space.</value>
+  </data>
+  <data name="PendingDrive.One" xml:space="preserve">
+    <value>{0} file not copied yet</value>
+  </data>
+  <data name="PendingDrive.Other" xml:space="preserve">
+    <value>{0} files not copied yet</value>
+  </data>
+  <data name="AllCopied" xml:space="preserve">
+    <value>Everything is copied.</value>
+  </data>
+  <data name="CopyToDrive" xml:space="preserve">
+    <value>Copy to Google Drive</value>
+  </data>
+  <data name="Copying" xml:space="preserve">
+    <value>Copying {0} of {1}…</value>
+  </data>
+  <data name="DriveNoFolder" xml:space="preserve">
+    <value>Choose the Google Drive folder in Settings.</value>
+  </data>
+  <data name="DriveDone" xml:space="preserve">
+    <value>Copied: {0}. Already there: {1}. Failed: {2}.</value>
+  </data>
+  <data name="DriveFailed" xml:space="preserve">
+    <value>Copy failed: {0}</value>
+  </data>
+  <data name="ImportFirst" xml:space="preserve">
+    <value>Import some photos first.</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="LanguageHeader" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="LanguageWindows" xml:space="preserve">
+    <value>Same as Windows</value>
+  </data>
+  <data name="LanguageLv" xml:space="preserve">
+    <value>Latviešu</value>
+  </data>
+  <data name="LanguageEn" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="LibraryHeader" xml:space="preserve">
+    <value>Library</value>
+  </data>
+  <data name="LibraryFolder" xml:space="preserve">
+    <value>Library folder</value>
+  </data>
+  <data name="LibraryChangeNote" xml:space="preserve">
+    <value>Changing the folder does not move photos that are already there.</value>
+  </data>
+  <data name="NotChosen" xml:space="preserve">
+    <value>Not chosen yet</value>
+  </data>
+  <data name="FolderStyleHeader" xml:space="preserve">
+    <value>Folders</value>
+  </data>
+  <data name="NamingHeader" xml:space="preserve">
+    <value>File names</value>
+  </data>
+  <data name="NamingOriginal" xml:space="preserve">
+    <value>Keep the original name (IMG_1234.jpg)</value>
+  </data>
+  <data name="NamingDateTime" xml:space="preserve">
+    <value>Date and time (2019-07-12 14.30.05.jpg)</value>
+  </data>
+  <data name="ModifiedFallback" xml:space="preserve">
+    <value>Use the file's modified date when there is no better date (often wrong)</value>
+  </data>
+  <data name="GooglePhotosHeader" xml:space="preserve">
+    <value>Google Photos</value>
+  </data>
+  <data name="ClientId" xml:space="preserve">
+    <value>OAuth client ID</value>
+  </data>
+  <data name="ClientSecret" xml:space="preserve">
+    <value>OAuth client secret</value>
+  </data>
+  <data name="ClientHelp" xml:space="preserve">
+    <value>Create these once in Google Cloud Console. See “Google Photos setup” in the README.</value>
+  </data>
+  <data name="AlbumName" xml:space="preserve">
+    <value>Album name ({year} becomes the year)</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="GoogleDriveHeader" xml:space="preserve">
+    <value>Google Drive (optional)</value>
+  </data>
+  <data name="DriveEnable" xml:space="preserve">
+    <value>Also copy the library to Google Drive</value>
+  </data>
+  <data name="DriveFolder" xml:space="preserve">
+    <value>Google Drive folder</value>
+  </data>
+  <data name="FindAutomatically" xml:space="preserve">
+    <value>Find automatically</value>
+  </data>
+  <data name="DriveNotFound" xml:space="preserve">
+    <value>Google Drive for desktop's “My Drive” folder was not found. Choose the folder manually.</value>
+  </data>
+  <data name="DriveInsideLibrary" xml:space="preserve">
+    <value>The Google Drive folder must be outside the library.</value>
+  </data>
+  <data name="AboutHeader" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="OpenGitHub" xml:space="preserve">
+    <value>Kadri on GitHub</value>
+  </data>
+  <data name="CheckUpdates" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="Checking" xml:space="preserve">
+    <value>Checking…</value>
+  </data>
+  <data name="UpToDate" xml:space="preserve">
+    <value>You have the latest version.</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>Version {0} is available.</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>Could not check for updates: {0}</value>
+  </data>
+  <data name="SafetyNote" xml:space="preserve">
+    <value>Kadri only reads from phones, USB drives and folders. It never deletes or changes anything there.</value>
+  </data>
 </root>

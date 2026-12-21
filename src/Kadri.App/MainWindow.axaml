@@ -1,13 +1,48 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:res="using:Kadri.App.Resources"
+        xmlns:l="using:Kadri.App.Localization"
+        xmlns:vm="using:Kadri.App.ViewModels"
+        xmlns:v="using:Kadri.App.Views"
         x:Class="Kadri.App.MainWindow"
-        Title="{x:Static res:Strings.AppTitle}"
-        Width="1000" Height="680"
-        MinWidth="720" MinHeight="480"
+        x:DataType="vm:MainViewModel"
+        Title="{l:T AppTitle}"
+        Icon="/Assets/Kadri.ico"
+        Background="{DynamicResource PageBrush}"
+        Width="1120" Height="780"
+        MinWidth="900" MinHeight="600"
         WindowStartupLocation="CenterScreen">
-  <TextBlock Text="{x:Static res:Strings.AppTagline}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center"
-             FontSize="20" />
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:ConnectViewModel"><v:ConnectView /></DataTemplate>
+    <DataTemplate DataType="vm:ImportViewModel"><v:ImportView /></DataTemplate>
+    <DataTemplate DataType="vm:UploadViewModel"><v:UploadView /></DataTemplate>
+    <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
+  </Window.DataTemplates>
+
+  <Grid ColumnDefinitions="250,*">
+    <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,1,0">
+      <DockPanel Margin="16,20">
+        <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="6,0,6,28">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <Image Source="{StaticResource Logo}" Width="44" Height="44" />
+            <TextBlock Text="Kadri" FontSize="26" FontWeight="Bold" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock Classes="muted" FontSize="13" Text="{l:T AppTagline}" />
+        </StackPanel>
+        <Button DockPanel.Dock="Bottom" Classes="nav" Classes.active="{Binding IsSettings}"
+                Content="{l:T NavSettings}" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:Page.Settings}" />
+        <StackPanel Spacing="6">
+          <Button Classes="nav" Classes.active="{Binding IsConnect}" Content="{l:T NavConnect}"
+                  Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:Page.Connect}" />
+          <Button Classes="nav" Classes.active="{Binding IsImport}" Content="{l:T NavImport}"
+                  Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:Page.Import}" />
+          <Button Classes="nav" Classes.active="{Binding IsUpload}" Content="{l:T NavUpload}"
+                  Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:Page.Upload}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Disabled">
+      <ContentControl Content="{Binding Current}" Margin="40,32,40,40" MaxWidth="1000" HorizontalAlignment="Left" />
+    </ScrollViewer>
+  </Grid>
 </Window>

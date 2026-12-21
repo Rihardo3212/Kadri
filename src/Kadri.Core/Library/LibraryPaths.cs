@@ -33,4 +33,7 @@ public sealed class LibraryPaths
     public bool Contains(string path) => PathUtil.IsSameOrInside(path, Root);
 
     public bool IsInStaging(string path) => PathUtil.IsSameOrInside(path, StagingFolder);
+
+    /// <summary>True when <paramref name="path"/> is <paramref name="folder"/> or below it.</summary>
+    public static bool IsInside(string path, string folder) => PathUtil.IsSameOrInside(path, folder);
 }

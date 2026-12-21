@@ -1,0 +1,99 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Kadri.App.Localization"
+             xmlns:vm="using:Kadri.App.ViewModels"
+             x:Class="Kadri.App.Views.ConnectView"
+             x:DataType="vm:ConnectViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="CardTemplate" x:DataType="vm:SourceCardViewModel">
+      <Border Classes="card" Width="300" Margin="0,0,14,14" Padding="16">
+        <Grid ColumnDefinitions="Auto,*">
+          <TextBlock Text="{Binding Icon}" FontSize="32" Margin="0,0,14,0" VerticalAlignment="Top" />
+          <StackPanel Grid.Column="1" Spacing="4">
+            <CheckBox IsChecked="{Binding IsSelected}">
+              <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+            </CheckBox>
+            <TextBlock Classes="muted" FontSize="12" Text="{Binding Subtitle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                       IsVisible="{Binding Subtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ProgressBar IsIndeterminate="True" MinWidth="36" Width="36" VerticalAlignment="Center" IsVisible="{Binding IsCounting}" />
+              <TextBlock Text="{Binding Status}" />
+            </StackPanel>
+            <TextBlock Classes="warning" FontSize="12" Text="{l:T CloudHint}" IsVisible="{Binding ShowCloudHint}" />
+            <Button Content="{l:T RemoveFromList}" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}"
+                    Padding="8,3" FontSize="12" Margin="0,6,0,0" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <StackPanel Spacing="22">
+    <StackPanel Spacing="6">
+      <TextBlock Classes="h1" Text="{l:T ConnectTitle}" />
+      <TextBlock Classes="muted" FontSize="15" Text="{l:T ConnectIntro}" />
+    </StackPanel>
+
+    <Border Classes="hint" IsVisible="{Binding NeedsLibrary}">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="h2" Text="{l:T LibraryFirstRunTitle}" />
+        <TextBlock Text="{l:T LibraryFirstRunText}" />
+        <TextBlock Text="{Binding SuggestedLibrary}" FontWeight="SemiBold" FontSize="15" />
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Button Classes="accent" Content="{l:T UseThisFolder}" Command="{Binding UseSuggestedLibraryCommand}" />
+          <Button Content="{l:T ChooseAnotherFolder}" Command="{Binding ChooseLibraryCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding !NeedsLibrary}">
+      <TextBlock Classes="muted" Text="{l:T LibraryLabel}" VerticalAlignment="Center" />
+      <TextBlock Text="{Binding LibraryPath}" FontWeight="SemiBold" VerticalAlignment="Center" />
+      <Button Content="{l:T Change}" Command="{Binding ChooseLibraryCommand}" Padding="10,4" />
+    </StackPanel>
+
+    <StackPanel Spacing="10">
+      <TextBlock Classes="h2" Text="{l:T PhonesHeader}" />
+      <ItemsControl ItemsSource="{Binding Phones}" ItemTemplate="{StaticResource CardTemplate}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </ItemsControl>
+      <Border Classes="hint" IsVisible="{Binding HasNoPhones}">
+        <StackPanel Spacing="6">
+          <TextBlock FontWeight="SemiBold" Text="{l:T NoPhones}" />
+          <TextBlock Text="{l:T PhoneHelpTitle}" />
+          <TextBlock Text="{l:T PhoneHelpIphone}" Margin="12,0,0,0" />
+          <TextBlock Text="{l:T PhoneHelpAndroid}" Margin="12,0,0,0" />
+          <TextBlock Text="{l:T PhoneHelpCable}" Margin="12,0,0,0" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <StackPanel Spacing="10">
+      <TextBlock Classes="h2" Text="{l:T DrivesHeader}" />
+      <ItemsControl ItemsSource="{Binding Drives}" ItemTemplate="{StaticResource CardTemplate}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </ItemsControl>
+      <TextBlock Classes="muted" Text="{l:T NoDrives}" IsVisible="{Binding HasNoDrives}" />
+    </StackPanel>
+
+    <StackPanel Spacing="10">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="{l:T AddFolder}" Command="{Binding AddFolderCommand}" />
+        <TextBlock Classes="h2" Text="{l:T FoldersHeader}" VerticalAlignment="Center" />
+      </DockPanel>
+      <ItemsControl ItemsSource="{Binding Folders}" ItemTemplate="{StaticResource CardTemplate}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </ItemsControl>
+      <TextBlock Classes="muted" Text="{l:T NoFolders}" IsVisible="{Binding HasNoFolders}" />
+      <TextBlock Classes="error" Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
+
+    <Button Classes="accent big" HorizontalAlignment="Right" Content="{l:T NextImport}" Command="{Binding NextCommand}" />
+  </StackPanel>
+</UserControl>

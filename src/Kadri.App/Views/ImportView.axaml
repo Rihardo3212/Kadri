@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Kadri.App.Localization"
+             xmlns:vm="using:Kadri.App.ViewModels"
+             x:Class="Kadri.App.Views.ImportView"
+             x:DataType="vm:ImportViewModel">
+  <StackPanel Spacing="22">
+    <StackPanel Spacing="6">
+      <TextBlock Classes="h1" Text="{l:T ImportTitle}" />
+      <TextBlock Classes="muted" FontSize="15" Text="{l:T ImportIntro}" />
+    </StackPanel>
+
+    <Border Classes="card">
+      <StackPanel Spacing="16">
+        <TextBlock Classes="h2" Text="{l:T SelectedSources}" />
+        <ItemsControl ItemsSource="{Binding Rows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SourceProgressViewModel">
+              <Grid ColumnDefinitions="Auto,240,*" Margin="0,0,0,12">
+                <TextBlock Text="{Binding Icon}" FontSize="22" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" VerticalAlignment="Center"
+                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,0,16,0" />
+                <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center">
+                  <ProgressBar Value="{Binding Percent}" IsIndeterminate="{Binding IsIndeterminate}" Height="8" CornerRadius="4" />
+                  <TextBlock Classes="muted" FontSize="12" Text="{Binding StatusText}" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="muted" Text="{l:T NothingSelected}" IsVisible="{Binding !HasRows}" />
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Button Classes="accent big" Content="{l:T ImportButton}" Command="{Binding ImportCommand}" />
+          <Button Classes="big" Content="{l:T Stop}" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}" />
+        </StackPanel>
+        <TextBlock FontWeight="SemiBold" Text="{Binding Message}" IsVisible="{Binding HasMessage}" />
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card" IsVisible="{Binding HasSummary}">
+      <StackPanel Spacing="18">
+        <TextBlock Classes="h2" Text="{l:T SummaryTitle}" />
+        <UniformGrid Columns="4">
+          <StackPanel Spacing="2">
+            <TextBlock Text="{Binding Added}" FontSize="30" FontWeight="Bold" Foreground="{StaticResource KadriAccentBrush}" />
+            <TextBlock Classes="muted" Text="{l:T SummaryAdded}" />
+          </StackPanel>
+          <StackPanel Spacing="2">
+            <TextBlock Text="{Binding Duplicates}" FontSize="30" FontWeight="Bold" />
+            <TextBlock Classes="muted" Text="{l:T SummaryDuplicates}" />
+          </StackPanel>
+          <StackPanel Spacing="2">
+            <TextBlock Text="{Binding NoDate}" FontSize="30" FontWeight="Bold" />
+            <TextBlock Classes="muted" Text="{l:T SummaryNoDate}" />
+          </StackPanel>
+          <StackPanel Spacing="2">
+            <TextBlock Text="{Binding Failed}" FontSize="30" FontWeight="Bold" />
+            <TextBlock Classes="muted" Text="{l:T SummaryFailed}" />
+          </StackPanel>
+        </UniformGrid>
+
+        <StackPanel Spacing="8" IsVisible="{Binding HasYearBars}">
+          <TextBlock Classes="h3" Text="{l:T ByYear}" />
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding YearBars}" Height="170">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="10" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:YearBar">
+                  <StackPanel VerticalAlignment="Bottom" Spacing="4" Width="46">
+                    <TextBlock Text="{Binding Count}" FontSize="12" HorizontalAlignment="Center" />
+                    <Border Height="{Binding Height}" Background="{StaticResource KadriAccentBrush}" CornerRadius="6,6,0,0" />
+                    <TextBlock Classes="muted" Text="{Binding Year}" FontSize="12" HorizontalAlignment="Center" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </StackPanel>
+
+        <StackPanel Spacing="6" IsVisible="{Binding HasProblems}">
+          <TextBlock Classes="h3" Text="{l:T ProblemsTitle}" />
+          <ItemsControl ItemsSource="{Binding Problems}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Classes="error" Text="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <TextBlock Classes="muted" Text="{l:T NoDateHint}" IsVisible="{Binding HasNoDateFiles}" />
+        <WrapPanel>
+          <!-- Text in a TextBlock: a plain string would treat "_" in "_No date" as an access key. -->
+          <Button Command="{Binding OpenNoDateCommand}" IsVisible="{Binding HasNoDateFiles}" Margin="0,0,10,10">
+            <TextBlock Text="{l:T OpenNoDate}" />
+          </Button>
+          <Button Content="{l:T OpenLibrary}" Command="{Binding OpenLibraryCommand}" Margin="0,0,10,10" />
+          <Button Content="{l:T OpenLog}" Command="{Binding OpenLogCommand}" Margin="0,0,10,10" />
+          <Button Classes="accent" Content="{l:T NextUpload}" Command="{Binding NextCommand}" Margin="0,0,10,10" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

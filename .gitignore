@@ -23,3 +23,6 @@ Desktop.ini
 
 # Runtime files
 *.log
+
+# Test runner output
+TestResults/

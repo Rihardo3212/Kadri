@@ -1,0 +1,104 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Kadri.App.Localization"
+             xmlns:vm="using:Kadri.App.ViewModels"
+             x:Class="Kadri.App.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <StackPanel Spacing="22">
+    <TextBlock Classes="h1" Text="{l:T SettingsTitle}" />
+
+    <Border Classes="card">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="h2" Text="{l:T LanguageHeader}" />
+        <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" MinWidth="240">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:LanguageOption">
+              <TextBlock Text="{Binding Name}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="12">
+        <TextBlock Classes="h2" Text="{l:T LibraryHeader}" />
+        <TextBlock Classes="h3" Text="{l:T LibraryFolder}" />
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBlock Text="{Binding LibraryPath}" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Content="{l:T Change}" Command="{Binding ChangeLibraryCommand}" Padding="10,4" />
+        </StackPanel>
+        <TextBlock Classes="muted" FontSize="12" Text="{l:T LibraryChangeNote}" />
+
+        <TextBlock Classes="h3" Text="{l:T FolderStyleHeader}" Margin="0,8,0,0" />
+        <RadioButton GroupName="folders" IsChecked="{Binding IsYearMonth}" Content="{Binding YearMonthExample}" />
+        <RadioButton GroupName="folders" IsChecked="{Binding IsYearMonthName}" Content="{Binding YearMonthNameExample}" />
+        <RadioButton GroupName="folders" IsChecked="{Binding IsYear}" Content="{Binding YearExample}" />
+
+        <TextBlock Classes="h3" Text="{l:T NamingHeader}" Margin="0,8,0,0" />
+        <RadioButton GroupName="naming" IsChecked="{Binding IsOriginalNames}"><TextBlock Text="{l:T NamingOriginal}" /></RadioButton>
+        <RadioButton GroupName="naming" IsChecked="{Binding IsDateTimeNames}"><TextBlock Text="{l:T NamingDateTime}" /></RadioButton>
+
+        <CheckBox IsChecked="{Binding UseModifiedDate}" Margin="0,8,0,0">
+          <TextBlock Text="{l:T ModifiedFallback}" />
+        </CheckBox>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="h2" Text="{l:T GooglePhotosHeader}" />
+        <TextBlock Classes="muted" Text="{l:T ClientHelp}" />
+        <TextBlock Classes="h3" Text="{l:T ClientId}" />
+        <TextBox Text="{Binding ClientId}" />
+        <TextBlock Classes="h3" Text="{l:T ClientSecret}" />
+        <TextBox Text="{Binding ClientSecret}" PasswordChar="●" />
+        <TextBlock Classes="h3" Text="{l:T AlbumName}" />
+        <TextBox Text="{Binding AlbumNameFormat}" MaxWidth="320" HorizontalAlignment="Left" MinWidth="240" />
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Button Classes="accent" Content="{l:T Save}" Command="{Binding SaveGoogleCommand}" />
+          <Button Content="{l:T SignOut}" Command="{Binding SignOutCommand}" IsVisible="{Binding IsSignedIn}" />
+          <TextBlock Text="{Binding GoogleMessage}" VerticalAlignment="Center" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="h2" Text="{l:T GoogleDriveHeader}" />
+        <ToggleSwitch IsChecked="{Binding DriveEnabled}" OnContent="{l:T DriveEnable}" OffContent="{l:T DriveEnable}" />
+        <TextBlock Classes="warning" Text="{l:T DriveSpaceNote}" />
+        <StackPanel Spacing="10" IsVisible="{Binding DriveEnabled}">
+          <TextBlock Classes="h3" Text="{l:T DriveFolder}" />
+          <TextBlock Text="{Binding DriveFolder}" FontWeight="SemiBold" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Content="{l:T FindAutomatically}" Command="{Binding FindDriveCommand}" />
+            <Button Content="{l:T Change}" Command="{Binding ChooseDriveCommand}" />
+          </StackPanel>
+          <TextBlock Classes="warning" Text="{Binding DriveMessage}" IsVisible="{Binding DriveMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="h2" Text="{l:T AboutHeader}" />
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Image Source="{StaticResource Logo}" Width="48" Height="48" />
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="Kadri" FontSize="18" FontWeight="Bold" />
+            <TextBlock Classes="muted" Text="{Binding VersionText}" />
+          </StackPanel>
+        </StackPanel>
+        <TextBlock Text="{l:T SafetyNote}" />
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Button Content="{l:T OpenGitHub}" Command="{Binding OpenGitHubCommand}" />
+          <Button Content="{l:T CheckUpdates}" Command="{Binding CheckUpdatesCommand}" IsEnabled="{Binding !IsCheckingUpdates}" />
+          <Button Classes="accent" Content="{l:T Download}" Command="{Binding DownloadUpdateCommand}"
+                  IsVisible="{Binding UpdateUrl, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+        <TextBlock Text="{Binding UpdateMessage}" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>
