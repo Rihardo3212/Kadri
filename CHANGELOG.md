@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.2.3] - 2026-12-21
+
 ### Added
 - **Settings → Library → Also back up photos that were already in the library folder.** Off by default: it covers every
   picture and video in that folder, and Kadri cannot remove anything from Google Photos again.
