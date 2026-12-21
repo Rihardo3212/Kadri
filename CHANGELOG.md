@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.2.2] - 2026-12-21
+
 ### Fixed
 - The page no longer slides over the "new version" banner when you scroll.
 
