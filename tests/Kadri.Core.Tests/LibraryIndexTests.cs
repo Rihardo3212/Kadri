@@ -85,4 +85,60 @@ public sealed class LibraryIndexTests : IDisposable
         Assert.False(index.IsPhoneFileImported("iphone-1", @"Internal Storage\DCIM\100APPLE\IMG_0001.HEIC", 4096));
         Assert.False(index.IsPhoneFileImported("android-2", @"Internal Storage\DCIM\100APPLE\IMG_0001.HEIC", 2048));
     }
+
+    [Fact]
+    public void Lists_files_not_uploaded_per_target_oldest_first()
+    {
+        using var index = LibraryIndex.Open(DbPath);
+        index.AddFile(Sample("1-a") with { DateTaken = new DateTime(2020, 1, 1) });
+        index.AddFile(Sample("2-b") with { DateTaken = new DateTime(2018, 1, 1) });
+        index.AddFile(Sample("3-c") with { DateTaken = null });
+
+        index.AddUpload("1-a", UploadTargets.GooglePhotos, "media-1", "Kadri 2020", DateTime.UtcNow);
+
+        Assert.Equal(["2-b", "3-c"], index.FilesNotUploaded(UploadTargets.GooglePhotos).Select(f => f.Fingerprint));
+        Assert.Equal(["2-b", "1-a", "3-c"], index.FilesNotUploaded(UploadTargets.GoogleDrive).Select(f => f.Fingerprint));
+        Assert.Equal(2, index.CountNotUploaded(UploadTargets.GooglePhotos));
+        Assert.True(index.IsUploaded("1-a", UploadTargets.GooglePhotos));
+        Assert.False(index.IsUploaded("1-a", UploadTargets.GoogleDrive));
+    }
+
+    [Fact]
+    public void Remembers_albums()
+    {
+        using var index = LibraryIndex.Open(DbPath);
+
+        Assert.Null(index.FindAlbum("Kadri 2019"));
+        index.AddAlbum("Kadri 2019", "album-19");
+
+        Assert.Equal("album-19", index.FindAlbum("Kadri 2019"));
+    }
+
+    [Fact]
+    public void Upgrades_an_index_made_by_the_first_version()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(DbPath)!);
+        using (var connection = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={DbPath};Pooling=False"))
+        {
+            connection.Open();
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = """
+                CREATE TABLE files (fingerprint TEXT NOT NULL PRIMARY KEY, library_path TEXT NOT NULL, size INTEGER NOT NULL,
+                    date_taken TEXT NULL, date_source TEXT NOT NULL, source_name TEXT NOT NULL, added_at TEXT NOT NULL);
+                CREATE TABLE phone_imports (device_id TEXT NOT NULL, object_path TEXT NOT NULL, size INTEGER NOT NULL,
+                    imported_at TEXT NOT NULL, PRIMARY KEY (device_id, object_path, size));
+                CREATE TABLE uploads (fingerprint TEXT NOT NULL, target TEXT NOT NULL, media_item_id TEXT NULL,
+                    album TEXT NULL, uploaded_at TEXT NOT NULL, PRIMARY KEY (fingerprint, target));
+                INSERT INTO files VALUES ('1-a', 'x.jpg', 1, NULL, 'None', 'USB', '2026-01-01T00:00:00');
+                PRAGMA user_version = 1;
+                """;
+            cmd.ExecuteNonQuery();
+        }
+
+        using var index = LibraryIndex.Open(DbPath);
+        index.AddAlbum("Kadri 2019", "album-19");
+
+        Assert.NotNull(index.FindByFingerprint("1-a"));
+        Assert.Equal("album-19", index.FindAlbum("Kadri 2019"));
+    }
 }

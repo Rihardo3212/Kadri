@@ -21,7 +21,7 @@ public sealed record IndexedFile(
 /// </summary>
 public sealed class LibraryIndex : IDisposable
 {
-    private const int SchemaVersion = 1;
+    private const int SchemaVersion = 2;
     private const string DateFormat = "yyyy-MM-dd'T'HH:mm:ss";
     private readonly SqliteConnection _connection;
 
@@ -64,19 +64,7 @@ public sealed class LibraryIndex : IDisposable
             "SELECT fingerprint, library_path, size, date_taken, date_source, source_name, added_at FROM files WHERE fingerprint = $fp",
             ("$fp", fingerprint));
         using var reader = cmd.ExecuteReader();
-        if (!reader.Read())
-        {
-            return null;
-        }
-
-        return new IndexedFile(
-            reader.GetString(0),
-            reader.GetString(1),
-            reader.GetInt64(2),
-            reader.IsDBNull(3) ? null : ParseDate(reader.GetString(3)),
-            Enum.Parse<DateSource>(reader.GetString(4)),
-            reader.GetString(5),
-            DateTime.SpecifyKind(ParseDate(reader.GetString(6)), DateTimeKind.Utc));
+        return reader.Read() ? ReadFile(reader) : null;
     }
 
     /// <summary>Adds a file. Returns false if a file with the same fingerprint is already indexed.</summary>
@@ -125,53 +113,141 @@ public sealed class LibraryIndex : IDisposable
         cmd.ExecuteNonQuery();
     }
 
+    /// <summary>Indexed files that were not yet sent to <paramref name="target"/>, oldest date first.</summary>
+    public IReadOnlyList<IndexedFile> FilesNotUploaded(string target)
+    {
+        using var cmd = Command(
+            """
+            SELECT f.fingerprint, f.library_path, f.size, f.date_taken, f.date_source, f.source_name, f.added_at
+            FROM files f
+            WHERE NOT EXISTS (SELECT 1 FROM uploads u WHERE u.fingerprint = f.fingerprint AND u.target = $target)
+            ORDER BY f.date_taken IS NULL, f.date_taken, f.library_path
+            """,
+            ("$target", target));
+        using var reader = cmd.ExecuteReader();
+        var files = new List<IndexedFile>();
+        while (reader.Read())
+        {
+            files.Add(ReadFile(reader));
+        }
+
+        return files;
+    }
+
+    public int CountNotUploaded(string target)
+    {
+        using var cmd = Command(
+            "SELECT COUNT(*) FROM files f WHERE NOT EXISTS (SELECT 1 FROM uploads u WHERE u.fingerprint = f.fingerprint AND u.target = $target)",
+            ("$target", target));
+        return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>Records that a file was sent to <paramref name="target"/> (<see cref="UploadTargets"/>).</summary>
+    public void AddUpload(string fingerprint, string target, string? mediaItemId, string? album, DateTime uploadedAtUtc)
+    {
+        using var cmd = Command(
+            """
+            INSERT OR REPLACE INTO uploads (fingerprint, target, media_item_id, album, uploaded_at)
+            VALUES ($fp, $target, $item, $album, $at)
+            """,
+            ("$fp", fingerprint),
+            ("$target", target),
+            ("$item", mediaItemId),
+            ("$album", album),
+            ("$at", FormatDate(uploadedAtUtc)));
+        cmd.ExecuteNonQuery();
+    }
+
+    public bool IsUploaded(string fingerprint, string target)
+    {
+        using var cmd = Command("SELECT 1 FROM uploads WHERE fingerprint = $fp AND target = $target", ("$fp", fingerprint), ("$target", target));
+        return cmd.ExecuteScalar() is not null;
+    }
+
+    /// <summary>The Google Photos album id Kadri created for this title, if any.</summary>
+    public string? FindAlbum(string title)
+    {
+        using var cmd = Command("SELECT album_id FROM albums WHERE title = $title", ("$title", title));
+        return cmd.ExecuteScalar() as string;
+    }
+
+    public void AddAlbum(string title, string albumId)
+    {
+        using var cmd = Command("INSERT OR REPLACE INTO albums (title, album_id) VALUES ($title, $id)", ("$title", title), ("$id", albumId));
+        cmd.ExecuteNonQuery();
+    }
+
+    private static IndexedFile ReadFile(SqliteDataReader reader) => new(
+        reader.GetString(0),
+        reader.GetString(1),
+        reader.GetInt64(2),
+        reader.IsDBNull(3) ? null : ParseDate(reader.GetString(3)),
+        Enum.Parse<DateSource>(reader.GetString(4)),
+        reader.GetString(5),
+        DateTime.SpecifyKind(ParseDate(reader.GetString(6)), DateTimeKind.Utc));
+
+    /// <summary>Schema steps; step N brings the database from version N-1 to N.</summary>
+    private static readonly string[] Migrations =
+    [
+        """
+        CREATE TABLE IF NOT EXISTS files (
+            fingerprint  TEXT NOT NULL PRIMARY KEY,
+            library_path TEXT NOT NULL,
+            size         INTEGER NOT NULL,
+            date_taken   TEXT NULL,
+            date_source  TEXT NOT NULL,
+            source_name  TEXT NOT NULL,
+            added_at     TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS phone_imports (
+            device_id   TEXT NOT NULL,
+            object_path TEXT NOT NULL,
+            size        INTEGER NOT NULL,
+            imported_at TEXT NOT NULL,
+            PRIMARY KEY (device_id, object_path, size)
+        );
+        CREATE TABLE IF NOT EXISTS uploads (
+            fingerprint   TEXT NOT NULL,
+            target        TEXT NOT NULL CHECK (target IN ('drive', 'photos')),
+            media_item_id TEXT NULL,
+            album         TEXT NULL,
+            uploaded_at   TEXT NOT NULL,
+            PRIMARY KEY (fingerprint, target)
+        );
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS albums (
+            title    TEXT NOT NULL PRIMARY KEY,
+            album_id TEXT NOT NULL
+        );
+        """,
+    ];
+
     private void Migrate()
     {
+        int version;
         using (var check = Command("PRAGMA user_version"))
         {
-            var version = Convert.ToInt32(check.ExecuteScalar(), CultureInfo.InvariantCulture);
-            if (version >= SchemaVersion)
-            {
-                return;
-            }
+            version = Convert.ToInt32(check.ExecuteScalar(), CultureInfo.InvariantCulture);
         }
 
-        using var tx = _connection.BeginTransaction();
-        using (var cmd = _connection.CreateCommand())
+        if (version > SchemaVersion)
         {
-            cmd.Transaction = tx;
-            cmd.CommandText =
-                $"""
-                CREATE TABLE IF NOT EXISTS files (
-                    fingerprint  TEXT NOT NULL PRIMARY KEY,
-                    library_path TEXT NOT NULL,
-                    size         INTEGER NOT NULL,
-                    date_taken   TEXT NULL,
-                    date_source  TEXT NOT NULL,
-                    source_name  TEXT NOT NULL,
-                    added_at     TEXT NOT NULL
-                );
-                CREATE TABLE IF NOT EXISTS phone_imports (
-                    device_id   TEXT NOT NULL,
-                    object_path TEXT NOT NULL,
-                    size        INTEGER NOT NULL,
-                    imported_at TEXT NOT NULL,
-                    PRIMARY KEY (device_id, object_path, size)
-                );
-                CREATE TABLE IF NOT EXISTS uploads (
-                    fingerprint   TEXT NOT NULL,
-                    target        TEXT NOT NULL CHECK (target IN ('drive', 'photos')),
-                    media_item_id TEXT NULL,
-                    album         TEXT NULL,
-                    uploaded_at   TEXT NOT NULL,
-                    PRIMARY KEY (fingerprint, target)
-                );
-                PRAGMA user_version = {SchemaVersion};
-                """;
-            cmd.ExecuteNonQuery();
+            throw new InvalidOperationException($"The library index was made by a newer Kadri (schema {version}). Please update Kadri.");
         }
 
-        tx.Commit();
+        for (var step = version; step < SchemaVersion; step++)
+        {
+            using var tx = _connection.BeginTransaction();
+            using (var cmd = _connection.CreateCommand())
+            {
+                cmd.Transaction = tx;
+                cmd.CommandText = Migrations[step] + $"\nPRAGMA user_version = {step + 1};";
+                cmd.ExecuteNonQuery();
+            }
+
+            tx.Commit();
+        }
     }
 
     private SqliteCommand Command(string sql, params (string Name, object? Value)[] parameters)
