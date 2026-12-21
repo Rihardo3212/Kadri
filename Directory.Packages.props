@@ -11,6 +11,12 @@
     <!-- Engine -->
     <PackageVersion Include="MetadataExtractor" Version="2.10.0" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <!-- Devices -->
+    <PackageVersion Include="MediaDevices" Version="2.0.0" />
+    <PackageVersion Include="System.Management" Version="10.0.16" />
+    <!-- Google -->
+    <PackageVersion Include="Google.Apis.Auth" Version="1.80.0" />
+    <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
     <!-- Tests -->
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>

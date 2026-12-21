@@ -1,0 +1,188 @@
+using System.Runtime.InteropServices;
+using Kadri.Core;
+using Kadri.Core.Phones;
+using MediaDevices;
+
+namespace Kadri.Devices;
+
+/// <summary>
+/// An iPhone or Android phone over USB, through Windows Portable Devices. Opened read-only: Kadri never
+/// changes or deletes anything on a phone (PLAN.md 5.9).
+/// </summary>
+public sealed class WpdPhone : IPhone, IDisposable
+{
+    // Folders with photos and videos (PLAN.md 5.1). Android\data and Android\obb are never entered.
+    private static readonly string[] AndroidFolders = ["DCIM", "Pictures", "Movies", @"Android\media"];
+    private static readonly string[] AppleFolders = ["DCIM"];
+
+    private readonly MediaDevice _device;
+    private readonly Lock _lock = new();
+
+    private WpdPhone(MediaDevice device, string id, string name, bool isApple)
+    {
+        _device = device;
+        Id = id;
+        Name = name;
+        IsApple = isApple;
+        DeviceId = device.DeviceId;
+    }
+
+    public string Id { get; }
+
+    public string Name { get; }
+
+    public bool IsApple { get; }
+
+    /// <summary>Windows' id for this connection; changes when the phone is plugged into another port.</summary>
+    public string DeviceId { get; }
+
+    /// <summary>Phones and cameras that are connected now. USB drives that also show up as portable devices are left out.</summary>
+    public static IReadOnlyList<WpdPhone> ListConnected()
+    {
+        var phones = new List<WpdPhone>();
+        IEnumerable<MediaDevice> devices;
+        try
+        {
+            devices = MediaDeviceManager.Instance.GetDevices()?.ToList() ?? [];
+        }
+        catch (COMException)
+        {
+            return phones;
+        }
+
+        foreach (var device in devices)
+        {
+            if (TryOpen(device) is { } phone)
+            {
+                phones.Add(phone);
+            }
+            else
+            {
+                device.Dispose();
+            }
+        }
+
+        return phones;
+    }
+
+    public IReadOnlyList<PhoneFile> ListMedia(CancellationToken cancellationToken)
+    {
+        lock (_lock)
+        {
+            return Wrap(() =>
+            {
+                _device.Connect(MediaDeviceAccess.GenericRead, MediaDeviceShare.Read, false);
+                try
+                {
+                    var files = new List<PhoneFile>();
+                    foreach (var storage in _device.GetRootDirectory().EnumerateDirectories())
+                    {
+                        foreach (var folder in IsApple ? AppleFolders : AndroidFolders)
+                        {
+                            var path = storage.FullName.TrimEnd('\\') + "\\" + folder;
+                            if (_device.DirectoryExists(path))
+                            {
+                                Collect(_device.GetDirectoryInfo(path), files, cancellationToken);
+                            }
+                        }
+                    }
+
+                    return files;
+                }
+                finally
+                {
+                    _device.Disconnect();
+                }
+            });
+        }
+    }
+
+    public void Download(PhoneFile file, Stream destination, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_lock)
+        {
+            Wrap(() =>
+            {
+                _device.Connect(MediaDeviceAccess.GenericRead, MediaDeviceShare.Read, false);
+                try
+                {
+                    _device.DownloadFile(file.Path, destination);
+                }
+                finally
+                {
+                    _device.Disconnect();
+                }
+
+                return 0;
+            });
+        }
+    }
+
+    public void Dispose() => _device.Dispose();
+
+    private static WpdPhone? TryOpen(MediaDevice device)
+    {
+        try
+        {
+            var protocol = device.Protocol ?? "";
+            device.Connect(MediaDeviceAccess.GenericRead, MediaDeviceShare.Read, false);
+            try
+            {
+                protocol = device.Protocol ?? protocol;
+                if (protocol.StartsWith("MSC", StringComparison.OrdinalIgnoreCase))
+                {
+                    return null; // A USB drive; listed as a drive instead.
+                }
+
+                var manufacturer = device.Manufacturer ?? "";
+                var isApple = manufacturer.Contains("Apple", StringComparison.OrdinalIgnoreCase);
+                var name = FirstNonEmpty(device.FriendlyName, device.Description, device.Model, isApple ? "iPhone" : "Phone");
+                var id = FirstNonEmpty(device.SerialNumber, $"{manufacturer}|{device.Model}|{name}");
+                return new WpdPhone(device, id, name, isApple);
+            }
+            finally
+            {
+                device.Disconnect();
+            }
+        }
+        catch (Exception ex) when (ex is COMException or IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    private static void Collect(MediaDirectoryInfo folder, List<PhoneFile> files, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        foreach (var file in folder.EnumerateFiles())
+        {
+            if (MediaTypes.IsMedia(file.Name) && !file.Name.StartsWith('.'))
+            {
+                files.Add(new PhoneFile(file.FullName, (long)file.Length));
+            }
+        }
+
+        foreach (var sub in folder.EnumerateDirectories())
+        {
+            if (!sub.Name.StartsWith('.'))
+            {
+                Collect(sub, files, cancellationToken);
+            }
+        }
+    }
+
+    private static string FirstNonEmpty(params string?[] values) => values.First(v => !string.IsNullOrWhiteSpace(v))!.Trim();
+
+    private T Wrap<T>(Func<T> action)
+    {
+        try
+        {
+            return action();
+        }
+        catch (Exception ex) when (ex is COMException or InvalidOperationException or UnauthorizedAccessException or FileNotFoundException or DirectoryNotFoundException)
+        {
+            throw new IOException($"{Name}: {ex.Message}", ex);
+        }
+    }
+}

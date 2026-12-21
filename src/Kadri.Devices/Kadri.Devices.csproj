@@ -1,5 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Phones (Windows Portable Devices) and USB drive detection. Filled in M2/M3. -->
+  <!-- Phones (Windows Portable Devices) and USB drive detection. Windows only. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MediaDevices" />
+    <PackageReference Include="System.Management" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Kadri.Core\Kadri.Core.csproj" />
   </ItemGroup>
