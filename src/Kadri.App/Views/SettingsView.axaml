@@ -4,102 +4,116 @@
              xmlns:vm="using:Kadri.App.ViewModels"
              x:Class="Kadri.App.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
-  <StackPanel Spacing="22">
-    <TextBlock Classes="h1" Text="{l:T SettingsTitle}" />
+  <!-- Grouped like Apple's settings: a small grey header over each card, rows split by hairlines. -->
+  <StackPanel Spacing="4" MaxWidth="720" HorizontalAlignment="Left">
+    <TextBlock Classes="title" Text="{l:T SettingsTitle}" Margin="0,0,0,10" />
 
-    <Border Classes="card">
-      <StackPanel Spacing="10">
-        <TextBlock Classes="h2" Text="{l:T LanguageHeader}" />
-        <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" MinWidth="240">
-          <ComboBox.ItemTemplate>
-            <DataTemplate x:DataType="vm:LanguageOption">
-              <TextBlock Text="{Binding Name}" />
-            </DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
-      </StackPanel>
+    <TextBlock Classes="group" Text="{l:T LanguageHeader}" />
+    <Border Classes="card" Padding="16,12">
+      <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" MinWidth="240">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:LanguageOption">
+            <TextBlock Text="{Binding Name}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
     </Border>
 
+    <TextBlock Classes="group" Text="{l:T LibraryHeader}" />
     <Border Classes="card">
-      <StackPanel Spacing="12">
-        <TextBlock Classes="h2" Text="{l:T LibraryHeader}" />
-        <TextBlock Classes="h3" Text="{l:T LibraryFolder}" />
-        <Grid ColumnDefinitions="*,Auto" HorizontalAlignment="Left">
-          <TextBlock Text="{Binding LibraryPath}" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Content="{l:T Change}" Command="{Binding ChangeLibraryCommand}" Padding="10,4" Margin="10,0,0,0" VerticalAlignment="Center" />
+      <StackPanel>
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Border Classes="tile small brand" Margin="0,0,12,0">
+            <Path Data="{StaticResource IconLibrary}" />
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+            <TextBlock Classes="caption" Text="{l:T LibraryFolder}" />
+            <TextBlock Text="{Binding LibraryPath}" FontWeight="SemiBold" />
+          </StackPanel>
+          <Button Grid.Column="2" Content="{l:T Change}" Command="{Binding ChangeLibraryCommand}" Margin="12,0,0,0" VerticalAlignment="Center" />
         </Grid>
-        <TextBlock Classes="muted" FontSize="12" Text="{l:T LibraryChangeNote}" />
-
-        <TextBlock Classes="h3" Text="{l:T FolderStyleHeader}" Margin="0,8,0,0" />
+        <TextBlock Classes="caption" Text="{l:T LibraryChangeNote}" Margin="42,8,0,0" />
+        <Border Classes="separator" />
+        <TextBlock Classes="h3" Text="{l:T FolderStyleHeader}" Margin="0,0,0,4" />
         <RadioButton GroupName="folders" IsChecked="{Binding IsYearMonth}" Content="{Binding YearMonthExample}" />
         <RadioButton GroupName="folders" IsChecked="{Binding IsYearMonthName}" Content="{Binding YearMonthNameExample}" />
         <RadioButton GroupName="folders" IsChecked="{Binding IsYear}" Content="{Binding YearExample}" />
-
-        <TextBlock Classes="h3" Text="{l:T NamingHeader}" Margin="0,8,0,0" />
+        <Border Classes="separator" />
+        <TextBlock Classes="h3" Text="{l:T NamingHeader}" Margin="0,0,0,4" />
         <RadioButton GroupName="naming" IsChecked="{Binding IsOriginalNames}"><TextBlock Text="{l:T NamingOriginal}" /></RadioButton>
         <RadioButton GroupName="naming" IsChecked="{Binding IsDateTimeNames}"><TextBlock Text="{l:T NamingDateTime}" /></RadioButton>
-
-        <CheckBox IsChecked="{Binding UseModifiedDate}" Margin="0,8,0,0">
+        <Border Classes="separator" />
+        <CheckBox IsChecked="{Binding UseModifiedDate}">
           <TextBlock Text="{l:T ModifiedFallback}" />
         </CheckBox>
       </StackPanel>
     </Border>
 
+    <TextBlock Classes="group" Text="{l:T GooglePhotosHeader}" />
     <Border Classes="card">
-      <StackPanel Spacing="10">
-        <TextBlock Classes="h2" Text="{l:T GooglePhotosHeader}" />
-        <TextBlock Classes="muted" Text="{l:T ClientHelp}" />
-        <TextBlock Classes="h3" Text="{l:T ClientId}" />
+      <StackPanel Spacing="8">
+        <TextBlock Classes="muted" FontSize="13" Text="{l:T ClientHelp}" Margin="0,0,0,4" />
+        <TextBlock Classes="caption" Text="{l:T ClientId}" />
         <TextBox Text="{Binding ClientId}" />
-        <TextBlock Classes="h3" Text="{l:T ClientSecret}" />
+        <TextBlock Classes="caption" Text="{l:T ClientSecret}" Margin="0,4,0,0" />
         <TextBox Text="{Binding ClientSecret}" PasswordChar="●" />
-        <TextBlock Classes="h3" Text="{l:T AlbumName}" />
+        <TextBlock Classes="caption" Text="{l:T AlbumName}" Margin="0,4,0,0" />
         <TextBox Text="{Binding AlbumNameFormat}" MaxWidth="320" HorizontalAlignment="Left" MinWidth="240" />
-        <WrapPanel>
-          <Button Classes="accent" Content="{l:T Save}" Command="{Binding SaveGoogleCommand}" Margin="0,0,10,6" />
-          <Button Content="{l:T SignOut}" Command="{Binding SignOutCommand}" IsVisible="{Binding IsSignedIn}" Margin="0,0,10,6" />
+        <WrapPanel Margin="0,8,0,0">
+          <Button Classes="accent" Content="{l:T Save}" Command="{Binding SaveGoogleCommand}" Margin="0,0,8,6" />
+          <Button Content="{l:T SignOut}" Command="{Binding SignOutCommand}" IsVisible="{Binding IsSignedIn}" Margin="0,0,8,6" />
         </WrapPanel>
         <TextBlock Text="{Binding GoogleMessage}" IsVisible="{Binding GoogleMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
       </StackPanel>
     </Border>
 
+    <TextBlock Classes="group" Text="{l:T GoogleDriveHeader}" />
     <Border Classes="card">
-      <StackPanel Spacing="10">
-        <TextBlock Classes="h2" Text="{l:T GoogleDriveHeader}" />
-        <ToggleSwitch IsChecked="{Binding DriveEnabled}" OnContent="{l:T DriveEnable}" OffContent="{l:T DriveEnable}" />
-        <TextBlock Classes="warning" Text="{l:T DriveSpaceNote}" />
-        <StackPanel Spacing="10" IsVisible="{Binding DriveEnabled}">
-          <TextBlock Classes="h3" Text="{l:T DriveFolder}" />
+      <StackPanel>
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Border Classes="tile small green" Margin="0,0,12,0">
+            <Path Data="{StaticResource IconCopy}" />
+          </Border>
+          <TextBlock Grid.Column="1" Text="{l:T DriveEnable}" VerticalAlignment="Center" />
+          <ToggleSwitch Grid.Column="2" IsChecked="{Binding DriveEnabled}" OnContent="" OffContent="" MinWidth="0"
+                        VerticalAlignment="Center" Margin="12,0,-12,0" />
+        </Grid>
+        <TextBlock Classes="caption" Text="{l:T DriveSpaceNote}" Margin="42,8,0,0" />
+        <StackPanel Spacing="8" IsVisible="{Binding DriveEnabled}">
+          <Border Classes="separator" Margin="0,14,0,6" />
+          <TextBlock Classes="caption" Text="{l:T DriveFolder}" />
           <TextBlock Text="{Binding DriveFolder}" FontWeight="SemiBold" />
-          <WrapPanel>
-            <Button Content="{l:T FindAutomatically}" Command="{Binding FindDriveCommand}" Margin="0,0,10,6" />
-            <Button Content="{l:T Change}" Command="{Binding ChooseDriveCommand}" Margin="0,0,10,6" />
+          <WrapPanel Margin="0,4,0,0">
+            <Button Content="{l:T FindAutomatically}" Command="{Binding FindDriveCommand}" Margin="0,0,8,6" />
+            <Button Content="{l:T Change}" Command="{Binding ChooseDriveCommand}" Margin="0,0,8,6" />
           </WrapPanel>
           <TextBlock Classes="warning" Text="{Binding DriveMessage}" IsVisible="{Binding DriveMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
       </StackPanel>
     </Border>
 
+    <TextBlock Classes="group" Text="{l:T AboutHeader}" />
     <Border Classes="card">
-      <StackPanel Spacing="10">
-        <TextBlock Classes="h2" Text="{l:T AboutHeader}" />
+      <StackPanel>
         <Grid ColumnDefinitions="Auto,*">
-          <Image Source="{StaticResource Logo}" Width="48" Height="48" Margin="0,0,12,0" />
-          <StackPanel Grid.Column="1" VerticalAlignment="Center">
-            <TextBlock Text="Kadri" FontSize="18" FontWeight="Bold" />
-            <TextBlock Classes="muted" Text="{Binding VersionText}" />
+          <Image Source="{StaticResource Logo}" Width="56" Height="56" Margin="0,0,14,0" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+            <TextBlock Text="Kadri" FontFamily="{StaticResource DisplayFont}" FontSize="20" FontWeight="SemiBold" />
+            <TextBlock Classes="caption" Text="{Binding VersionText}" />
           </StackPanel>
         </Grid>
-        <TextBlock Text="{l:T SafetyNote}" />
+        <TextBlock Classes="muted" FontSize="13" Text="{l:T SafetyNote}" Margin="0,12,0,0" />
+        <Border Classes="separator" />
         <WrapPanel>
-          <Button Content="{l:T OpenGitHub}" Command="{Binding OpenGitHubCommand}" Margin="0,0,10,6" />
-          <Button Content="{l:T CheckUpdates}" Command="{Binding Updater.CheckNowCommand}" Margin="0,0,10,6" />
+          <Button Content="{l:T CheckUpdates}" Command="{Binding Updater.CheckNowCommand}" Margin="0,0,8,6" />
           <Button Classes="accent" Content="{Binding Updater.InstallButtonText}" Command="{Binding Updater.InstallCommand}"
-                  IsVisible="{Binding Updater.HasUpdate}" Margin="0,0,10,6" />
+                  IsVisible="{Binding Updater.HasUpdate}" Margin="0,0,8,6" />
+          <Button Content="{l:T OpenGitHub}" Command="{Binding OpenGitHubCommand}" Margin="0,0,8,6" />
         </WrapPanel>
-        <ProgressBar Value="{Binding Updater.Percent}" IsVisible="{Binding Updater.IsWorking}" MaxWidth="360" HorizontalAlignment="Left" />
-        <TextBlock Text="{Binding Updater.StatusText}" IsVisible="{Binding Updater.StatusText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <CheckBox IsChecked="{Binding CheckOnStart}">
+        <ProgressBar Value="{Binding Updater.Percent}" IsVisible="{Binding Updater.IsWorking}" MaxWidth="360" HorizontalAlignment="Left" Margin="0,6,0,0" />
+        <TextBlock FontSize="13" Text="{Binding Updater.StatusText}" Margin="0,4,0,0"
+                   IsVisible="{Binding Updater.StatusText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <CheckBox IsChecked="{Binding CheckOnStart}" Margin="0,6,0,0">
           <TextBlock Text="{l:T CheckOnStart}" />
         </CheckBox>
       </StackPanel>

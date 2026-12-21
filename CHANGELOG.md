@@ -3,6 +3,9 @@
 ## Unreleased
 
 ### Added
+- A new look, in the style of Apple's apps: a translucent sidebar with icons, calmer colours with one accent, cards
+  with soft shadows, coloured icons for phones, drives and folders, grouped settings, and a dark mode that follows
+  Windows.
 - Kadri updates itself: it looks for a new version on GitHub when it starts (can be turned off in Settings) and
   shows a banner. **Update now** downloads the new `Kadri.exe`, checks it against the release's SHA-256 checksum,
   and restarts into it. Photos, the library and settings are not touched. Copies that cannot replace themselves

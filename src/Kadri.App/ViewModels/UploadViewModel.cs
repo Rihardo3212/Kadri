@@ -33,7 +33,7 @@ public sealed partial class UploadViewModel : ViewModelBase
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsNotSetUp), nameof(NeedsSignIn), nameof(CanUploadPhotos), nameof(SignInButtonText), nameof(StatusText))]
+    [NotifyPropertyChangedFor(nameof(IsNotSetUp), nameof(NeedsSignIn), nameof(CanUploadPhotos), nameof(SignInButtonText), nameof(StatusText), nameof(IsSignedIn))]
     public partial PhotosState State { get; private set; }
 
     [ObservableProperty]
@@ -53,6 +53,8 @@ public sealed partial class UploadViewModel : ViewModelBase
     public bool IsIdle => !IsBusy;
 
     public bool IsNotSetUp => State == PhotosState.NotSetUp;
+
+    public bool IsSignedIn => State == PhotosState.SignedIn;
 
     public bool NeedsSignIn => State is PhotosState.SignedOut or PhotosState.Expired;
 

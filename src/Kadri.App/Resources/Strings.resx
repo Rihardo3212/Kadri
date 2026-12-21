@@ -19,13 +19,13 @@
     <value>All your family photos, in one place.</value>
   </data>
   <data name="NavConnect" xml:space="preserve">
-    <value>1. Connect</value>
+    <value>Connect</value>
   </data>
   <data name="NavImport" xml:space="preserve">
-    <value>2. Import &amp; sort</value>
+    <value>Import &amp; sort</value>
   </data>
   <data name="NavUpload" xml:space="preserve">
-    <value>3. Upload</value>
+    <value>Upload</value>
   </data>
   <data name="NavSettings" xml:space="preserve">
     <value>Settings</value>

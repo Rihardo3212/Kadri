@@ -31,14 +31,23 @@ internal static class Program
         WriteIcon(Path.Combine(repo, "src", "Kadri.App", "Assets", "Kadri.ico"));
         WritePng(Path.Combine(repo, "assets", "logo-256.png"), 256);
 
-        // --check <folder>: every screen at the smallest window size, with an empty phone and the update banner,
-        // to see that all text fits. Otherwise: the README screenshots.
-        var check = args.Length > 1 && args[0] == "--check";
-        var output = check ? Path.GetFullPath(args[1]) : Path.Combine(repo, "docs", "screenshots");
+        // --check <folder>: every screen at the smallest window size, light and dark, with an empty phone and the
+        // update banner, to see that all text fits. --compare <folder>: English, normal size, light and dark.
+        // Otherwise: the README screenshots.
+        var mode = args.Length > 1 ? args[0] : "";
+        var output = mode is "--check" or "--compare" ? Path.GetFullPath(args[1]) : Path.Combine(repo, "docs", "screenshots");
         Directory.CreateDirectory(output);
-        foreach (var language in new[] { "en", "lv" })
+        var check = mode == "--check";
+        var runs = mode switch
         {
-            Capture(language, output, check);
+            "--check" => [("en", "light"), ("lv", "light"), ("en", "dark"), ("lv", "dark")],
+            "--compare" => [("en", "light"), ("en", "dark")],
+            _ => new[] { ("en", "light"), ("lv", "light"), ("en", "dark") },
+        };
+        foreach (var (language, theme) in runs)
+        {
+            Application.Current!.RequestedThemeVariant = theme == "dark" ? Avalonia.Styling.ThemeVariant.Dark : Avalonia.Styling.ThemeVariant.Light;
+            Capture(language, theme == "dark" ? "-dark" : "", output, check);
         }
 
         return 0;
@@ -104,7 +113,7 @@ internal static class Program
         }
     }
 
-    private static void Capture(string language, string output, bool check)
+    private static void Capture(string language, string suffix, string output, bool check)
     {
         var temp = Path.Combine(Path.GetTempPath(), "kadri-screenshots-" + Guid.NewGuid().ToString("N")[..8]);
         var library = Path.Combine(temp, "Photos");
@@ -137,19 +146,19 @@ internal static class Program
             var window = check ? new MainWindow { DataContext = vm, Width = 900, Height = 600 } : new MainWindow { DataContext = vm, Width = 1120, Height = 860 };
             window.Show();
             Pump(() => vm.Connect.AllCards.All(c => !c.IsCounting));
-            Save(window, output, $"connect-{language}{(check ? "-small" : "")}.png");
+            Save(window, output, $"connect-{language}{suffix}{(check ? "-small" : "")}.png");
 
             vm.Show(Page.Import);
             var import = vm.Import.ImportCommand.ExecuteAsync(null);
             Pump(() => import.IsCompleted);
-            Save(window, output, $"import-{language}{(check ? "-small" : "")}.png");
+            Save(window, output, $"import-{language}{suffix}{(check ? "-small" : "")}.png");
 
             vm.Show(Page.Upload);
             vm.Upload.ShowDemoState(PhotosState.SignedIn);
-            Save(window, output, $"upload-{language}{(check ? "-small" : "")}.png");
+            Save(window, output, $"upload-{language}{suffix}{(check ? "-small" : "")}.png");
 
             vm.Show(Page.Settings);
-            Save(window, output, $"settings-{language}{(check ? "-small" : "")}.png");
+            Save(window, output, $"settings-{language}{suffix}{(check ? "-small" : "")}.png");
             window.Close();
         }
         finally

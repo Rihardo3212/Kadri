@@ -51,6 +51,11 @@ Kadri puts them all in one tidy library in three steps:
   <img src="docs/screenshots/settings-lv.png" width="49%" alt="Settings in Latvian">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/connect-en-dark.png" width="49%" alt="Connect screen in dark mode">
+  <img src="docs/screenshots/import-en-dark.png" width="49%" alt="Import screen in dark mode">
+</p>
+
 ## Principles
 
 - **Your originals are safe.** Kadri only reads from phones, USB drives and folders. It never deletes or changes anything there.

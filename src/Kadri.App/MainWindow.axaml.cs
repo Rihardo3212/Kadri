@@ -1,4 +1,6 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using Kadri.App.Services;
 
@@ -6,7 +8,11 @@ namespace Kadri.App;
 
 public partial class MainWindow : Window, IDialogs
 {
-    public MainWindow() => InitializeComponent();
+    public MainWindow()
+    {
+        InitializeComponent();
+        UpdateTranslucency();
+    }
 
     public async Task<string?> PickFolderAsync(string title, string? startFolder)
     {
@@ -19,4 +25,34 @@ public partial class MainWindow : Window, IDialogs
         var folders = await StorageProvider.OpenFolderPickerAsync(options);
         return folders.FirstOrDefault()?.TryGetLocalPath();
     }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ActualTransparencyLevelProperty)
+        {
+            UpdateTranslucency();
+        }
+    }
+
+    private void OnTitleBarPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            return;
+        }
+
+        if (e.ClickCount == 2)
+        {
+            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+        }
+        else
+        {
+            BeginMoveDrag(e);
+        }
+    }
+
+    /// <summary>With Mica or acrylic the sidebar lets the desktop colour through; without, everything is solid.</summary>
+    private void UpdateTranslucency() =>
+        Classes.Set("translucent", ActualTransparencyLevel != WindowTransparencyLevel.None);
 }

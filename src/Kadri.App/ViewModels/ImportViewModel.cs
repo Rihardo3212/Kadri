@@ -8,14 +8,18 @@ using Kadri.Core.Import;
 namespace Kadri.App.ViewModels;
 
 /// <summary>Progress of one source during an import.</summary>
-public sealed partial class SourceProgressViewModel(string name, string icon) : ViewModelBase
+public sealed partial class SourceProgressViewModel(string name, SourceKind kind) : ViewModelBase
 {
     private ImportProgress? _last;
     private bool _done;
 
     public string Name { get; } = name;
 
-    public string Icon { get; } = icon;
+    public bool IsPhone => kind == SourceKind.Phone;
+
+    public bool IsDrive => kind == SourceKind.Drive;
+
+    public bool IsFolder => kind == SourceKind.Folder;
 
     [ObservableProperty]
     public partial double Percent { get; private set; }
@@ -121,7 +125,7 @@ public sealed partial class ImportViewModel : ViewModelBase
         Rows.Clear();
         foreach (var card in _connect.SelectedCards)
         {
-            Rows.Add(new SourceProgressViewModel(card.Title, card.Icon));
+            Rows.Add(new SourceProgressViewModel(card.Title, card.Kind));
         }
     }
 
@@ -149,7 +153,7 @@ public sealed partial class ImportViewModel : ViewModelBase
         var rows = new Dictionary<string, SourceProgressViewModel>(StringComparer.Ordinal);
         foreach (var card in cards)
         {
-            var row = new SourceProgressViewModel(card.Title, card.Icon);
+            var row = new SourceProgressViewModel(card.Title, card.Kind);
             Rows.Add(row);
             rows[SourceName(card, rows)] = row;
         }

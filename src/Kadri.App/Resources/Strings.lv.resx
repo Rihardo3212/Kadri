@@ -19,13 +19,13 @@
     <value>Visas ģimenes fotogrāfijas vienuviet.</value>
   </data>
   <data name="NavConnect" xml:space="preserve">
-    <value>1. Pievienot</value>
+    <value>Pievienot</value>
   </data>
   <data name="NavImport" xml:space="preserve">
-    <value>2. Importēt un kārtot</value>
+    <value>Importēt un kārtot</value>
   </data>
   <data name="NavUpload" xml:space="preserve">
-    <value>3. Augšupielādēt</value>
+    <value>Augšupielādēt</value>
   </data>
   <data name="NavSettings" xml:space="preserve">
     <value>Iestatījumi</value>

@@ -62,12 +62,11 @@ public sealed partial class SourceCardViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial bool ShowCloudHint { get; private set; }
 
-    public string Icon => Kind switch
-    {
-        SourceKind.Phone => "📱",
-        SourceKind.Drive => "💾",
-        _ => "📁",
-    };
+    public bool IsPhone => Kind == SourceKind.Phone;
+
+    public bool IsDrive => Kind == SourceKind.Drive;
+
+    public bool IsFolder => Kind == SourceKind.Folder;
 
     public string Title => Kind switch
     {
