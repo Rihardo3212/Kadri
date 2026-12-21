@@ -19,7 +19,7 @@ removes duplicates, sorts them into date folders on your PC and backs them up to
 </div>
 
 > [!NOTE]
-> **Kadri 0.2 is an early version.** The import engine is covered by automated tests, but phone import has not yet
+> **Kadri 0.3 is an early version.** The import engine is covered by automated tests, but phone import has not yet
 > been tried with many phone models. Please [open an issue](https://github.com/Rihardo3212/Kadri/issues) if your phone or camera does something unexpected.
 
 <p align="center">

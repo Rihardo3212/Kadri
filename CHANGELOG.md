@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.3.0] - 2026-12-21
+
 ### Added
 - **Home:** shows at a glance whether every photo is backed up, with one **Back up now** button for Google Photos and
   Google Drive, your phones, and photos taken on this day in earlier years.
