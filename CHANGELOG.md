@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Added
+- **Home:** shows at a glance whether every photo is backed up, with one **Back up now** button for Google Photos and
+  Google Drive, your phones, and photos taken on this day in earlier years.
+- **Library:** all your photos and videos by month, with a ruler to jump between years and filters for videos and
+  for what is not backed up yet.
+- **Needs a date:** pick the year and month for photos that came without one, several at a time, and Kadri moves them
+  to the right folder. The photo itself is not changed.
+- A small window when you plug in a phone while Kadri is open, with the number of new photos and **Import and back up**.
+  Tick **Always import from this phone** to have the import start by itself.
+- The import shows the photo it just sorted, the last ones added, progress for each source and the space needed.
+
+### Changed
+- New menu: Home, Library, Import and Needs a date, in place of the Connect, Import and Upload steps.
+- Text is easier to read and buttons are bigger, in both the light and the dark theme.
+
 ## [0.2.3] - 2026-12-21
 
 ### Added

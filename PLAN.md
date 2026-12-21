@@ -39,28 +39,39 @@ flowchart LR
     P[Phones<br/>iPhone / Android] --> I
     U[USB drives] --> I
     F[Folders] --> I
-    I[1. Connect] --> S[2. Import & sort]
-    S --> L[(Library on PC<br/>D:\Photos\2019\2019-07)]
-    L --> G[3. Upload]
-    G -.->|optional| D[Google Drive<br/>My Drive\Photos]
-    G --> GP[Google Photos<br/>album per year]
+    I[Import] --> L[(Library on PC<br/>D:\Photos\2019\2019-07)]
+    L --> H[Back up now]
+    H --> GP[Google Photos<br/>album per year]
+    H -.->|optional| D[Google Drive<br/>My Drive\Photos]
 ```
 
 ### Screens
-1. **Connect**
-   - Detected **phones** and **USB drives** shown as big cards (name, icon, how many photos). Refreshes automatically when something is plugged in.
-   - **Add folder** button for anything else.
+1. **Home** answers "are my photos safe?"
+   - A sentence with the answer, the newest photos that are only on this PC, and one **Back up now** button. It uploads to
+     Google Photos and then copies to Google Drive, whichever are set up, and shows sign-in problems in place.
+   - **Where your photos are:** how many are on this PC, in Google Photos and in Google Drive, and when that last changed.
+   - **Phones:** the ones connected now with the number of new photos and an *Import* button, and the ones imported before.
+   - **On this day:** photos taken on today's date in earlier years. Hidden when there are none.
+2. **Library**
+   - Every photo and video by month, newest first, with a ruler of years to jump by. Photos not backed up carry an arrow.
+   - Filters: all, videos, not backed up, and files that were already in the folder. A click opens the photo in Windows.
+   - Only the rows on screen are drawn; thumbnails come from Windows, so HEIC and videos look as they do in File Explorer.
+3. **Import**
+   - Tick phones, USB drives and folders, then one **Import** button. New ones appear when plugged in.
    - If no phone shows up, a help box: *iPhone: unlock it and tap "Trust". Android: swipe down and choose "File transfer".*
-   - Library location picker (first run only, changeable in Settings).
-2. **Import & sort**
-   - One big **Import** button. Progress per source, then a summary: photos added, duplicates skipped, photos without a date, and a bar chart by year.
-   - "Photos without a date" opens the `_No date` folder so they can be sorted by hand.
-3. **Upload**
-   - **Google Photos** card (main): *Upload new photos* and "x photos not uploaded yet".
-   - **Google Drive** card (optional, off by default): turned on in Settings. Shows a note that it uses the same Google storage again, so the library takes about twice the space.
-   - Google Photos shows sign-in state and a *Sign in again* button when the token has expired.
-4. **Settings**
+   - While it runs: a progress ring, a bar per source, the photo just sorted and the last ones added, and **Stop**.
+   - Then a summary: photos added, duplicates skipped, photos without a date, and a bar chart by year.
+   - The library folder is chosen on first run (Home and Import ask for it) and can be changed in Settings.
+4. **Needs a date** (with a count in the menu)
+   - Photos from `_No date`, where each came from, and a year and month to pick. One button moves the selected ones to that
+     month. *I don't know* leaves them where they are and stops asking.
+5. **Settings**
    - Language (Latviešu / English), library location, folder style, file naming, use modified date as fallback, Google Drive target folder, Google Photos album naming, About (version, GitHub link, update check).
+
+**When a phone is plugged in** while Kadri is open, a small window in the corner of the screen says how many photos are new
+and offers *Import and back up*. It does not take the keyboard. With *Always import from this phone* ticked, the import
+starts by itself from then on, also for a phone that is there when Kadri starts. It only imports: a backup is always started
+by the user. Kadri does not run in the background when it is closed.
 
 ---
 
@@ -77,7 +88,7 @@ src/
 tests/
   Kadri.Core.Tests/   xUnit tests for the engine (fake folders, sample files, a fake phone)
   Kadri.Google.Tests/ Google Photos upload against a fake API, encrypted token storage
-  Kadri.App.Tests/    Both languages have the same texts; Latvian plurals
+  Kadri.App.Tests/    Both languages have the same texts; Latvian plurals; the layout of the library
 tools/
   Kadri.Screenshots/  Renders src/Kadri.App/Assets/Kadri.ico and docs/screenshots from a demo import
 assets/               logo.svg, logo-256.png
@@ -121,12 +132,12 @@ D:\Photos\
 The index lives inside the library, so the library can be moved to another drive or PC with its history intact.
 
 ### Index (`_kadri\index.db`)
-- `files`: fingerprint, library path, size, date taken, date source, first seen from (source name)
+- `files`: fingerprint, library path, size, date taken, date source (also *sorted by hand* and *skipped*), first seen from (source name)
 - `phone_imports`: phone id/serial, object path on phone, size, imported at (so only new photos are copied next time)
 - `uploads`: fingerprint, target (`drive` / `photos`), Google media item id, album, uploaded at
 
 ### Settings
-`%APPDATA%\Kadri\settings.json`: language, library path, layout, naming, Google targets. Google tokens are stored with Windows DPAPI (`ProtectedData`), never in plain text.
+`%APPDATA%\Kadri\settings.json`: language, library path, layout, naming, Google targets, known phones (name, always import). Google tokens are stored with Windows DPAPI (`ProtectedData`), never in plain text.
 
 ---
 
@@ -158,6 +169,10 @@ iPhone notes: photos must be on the phone, not only in iCloud ("Optimise iPhone 
 6. Otherwise → `_No date`
 
 Dates before 1980 or in the future are ignored.
+
+Photos in `_No date` can be given a year and month on the *Needs a date* screen. They move to that month's folder with the same
+rules as an import (never over another file), and the index remembers that the date was picked by hand. The photo itself
+is not changed.
 
 ### 5.4 Duplicates
 - Fingerprint = file size + SHA-256 of the first and last 64 KB (the whole file when it is 128 KB or less). Checked against the scan **and** the library index, so re-imports are free.
@@ -242,7 +257,15 @@ Dates before 1980 or in the future are ignored.
   accent colour (an orange from the logo, which reads less like an error than red), white cards with soft shadows, a
   translucent sidebar (Mica on Windows 11, solid elsewhere), line icons in coloured tiles, Segoe UI Variable, and light
   and dark themes that follow Windows. The window draws its own title bar; the top strip drags the window.
-- `tools/Kadri.Screenshots --palettes <folder>` renders alternative colour schemes (`Palettes.cs`) for comparison.
+- The app is built around Home and Library (2026-12-21, from a set of designs the owner approved) instead of the three steps
+  Connect, Import and Upload: most days the question is "is everything safe?", not "what is step 1?". Connect became the
+  first part of Import, and uploading a button on Home.
+- *Always import from this phone* does not back up by itself: nothing goes to Google unless the user presses a button.
+- Text keeps a contrast of at least 4.5 to 1 on pages and cards, and buttons are 44 pixels high. The orange of the logo is too light for
+  white text, so filled buttons are a darker orange in the light theme and have dark text in the dark one.
+- `tools/Kadri.Screenshots`: `--palettes <folder>` renders alternative colour schemes (`Palettes.cs`) for comparison,
+  `--compare` and `--check` render every screen, also in the smallest window, and `--try [n]` opens the real app with a
+  demo library and a demo phone, without touching the user's own.
 - In-app updates use the new exe as a helper (`--finish-update`), see 5.10. Every later version must keep that argument.
 
 ---
@@ -256,7 +279,7 @@ Dates before 1980 or in the future are ignored.
 6. **M6 Polish and v0.1.0:** icons, help texts, update check, README with screenshots, release build.
    *Status (2026-12-21): M1–M6 are built and tested automatically and released as v0.x pre-releases; the manual test
    list in section 7 is still to do with real phones.*
-7. Later: similar-photo detection, "open in timeline" view, scheduled automatic backup.
+7. Later: similar-photo detection, scheduled automatic backup, running in the background to notice phones.
 
 ## 7. Testing
 - Unit tests for date parsing (EXIF samples, MP4 header samples, file name patterns), duplicate detection, naming conflicts, re-runs (nothing copied twice), staging cleanup.

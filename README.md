@@ -23,18 +23,18 @@ removes duplicates, sorts them into date folders on your PC and backs them up to
 > been tried with many phone models. Please [open an issue](https://github.com/Rihardo3212/Kadri/issues) if your phone or camera does something unexpected.
 
 <p align="center">
-  <img src="docs/screenshots/connect-en.png" width="49%" alt="Connect screen: a phone and a folder with photo counts">
-  <img src="docs/screenshots/import-en.png" width="49%" alt="Import screen: summary and photos added per year">
+  <img src="docs/screenshots/home-en.png" width="49%" alt="Home: 36 photos are only on this PC, with a Back up now button">
+  <img src="docs/screenshots/library-en.png" width="49%" alt="Library: photos by month with a ruler of years">
 </p>
 
 ## What it does
 
 Family photos end up everywhere: on three phones, a few USB sticks and some old folders, with half of them copied twice.
-Kadri puts them all in one tidy library in three steps:
+Kadri puts them all in one tidy library:
 
-1. **Connect:** plug in a phone or USB drive, or pick a folder.
-2. **Import & sort:** one button copies everything to your PC, skips duplicates and sorts it into `2019\2019-07` folders.
-3. **Upload:** one button backs up new photos to Google Photos, in an album per year.
+1. **Plug in** a phone or USB drive, or pick a folder.
+2. **Import:** one button copies everything new to your PC, skips duplicates and sorts it into `2019\2019-07` folders.
+3. **Back up now:** one button sends new photos to Google Photos, in an album per year.
 
 | | Feature | How |
 |---|---|---|
@@ -42,18 +42,20 @@ Kadri puts them all in one tidy library in three steps:
 | 💾 | **USB drives and folders** | Detected automatically, or pick any folder |
 | 🧹 | **No duplicates** | The same photo from three phones ends up in the library once |
 | 📅 | **Sorted by date** | Date taken from the photo itself, the video, or names like `IMG_20190712_143005` |
+| 🖼️ | **Library** | Browse everything by month, jump between years and see what is not backed up yet |
+| ❓ | **Needs a date** | Pick the month for old scans and photos without a date, several at a time |
 | ☁️ | **Google Photos** | Uploads new photos into an album per year, and never uploads the same photo twice |
 | 🗂️ | **Google Drive (optional)** | An extra copy through Google Drive for desktop |
 | 🇱🇻 | **Latviešu / English** | Switch the language any time in Settings |
 
 <p align="center">
-  <img src="docs/screenshots/upload-en.png" width="49%" alt="Upload screen: Google Photos and Google Drive">
-  <img src="docs/screenshots/settings-lv.png" width="49%" alt="Settings in Latvian">
+  <img src="docs/screenshots/import-en.png" width="49%" alt="Import: progress ring and the photos just added">
+  <img src="docs/screenshots/dates-en.png" width="49%" alt="Needs a date: pick a year and month for photos without one">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/connect-en-dark.png" width="49%" alt="Connect screen in dark mode">
-  <img src="docs/screenshots/import-en-dark.png" width="49%" alt="Import screen in dark mode">
+  <img src="docs/screenshots/library-en-dark.png" width="49%" alt="Library in dark mode">
+  <img src="docs/screenshots/home-lv.png" width="49%" alt="Home in Latvian">
 </p>
 
 ## Principles
@@ -111,7 +113,7 @@ This takes about ten minutes, once:
 4. Under **Audience → Test users**, add your own Google account.
 5. Under **Clients**, click **Create client**, choose **Desktop app**, and create it. Copy the **Client ID** and **Client secret**.
 6. In Kadri, open **Settings → Google Photos**, paste both and click **Save**.
-7. Open **Upload** and click **Sign in**. Your browser opens; choose your account and allow access.
+7. Open **Home** and click **Sign in**. Your browser opens; choose your account and allow access.
    Google warns that the app is unverified, because it is your own: click **Continue**.
 
 Kadri asks only to *add* photos and create albums (`photoslibrary.appendonly`), so it cannot see, change or delete
@@ -144,7 +146,7 @@ dotnet publish src/Kadri.App -c Release -r win-x64 --self-contained -p:PublishSi
 ```
 
 `tools/Kadri.Screenshots` renders the app icon from the logo and the screenshots above from a demo import:
-`dotnet run --project tools/Kadri.Screenshots`.
+`dotnet run --project tools/Kadri.Screenshots`. Add `-- --try` to open the app with a demo library and a demo phone.
 
 ## How it's put together
 
