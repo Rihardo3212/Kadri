@@ -3,3 +3,14 @@
 ## Unreleased
 
 - Project plan (`PLAN.md`) and repository setup.
+- Solution layout: `Kadri.App` (Avalonia, empty window for now), `Kadri.Core`, `Kadri.Devices`,
+  `Kadri.Google` and `Kadri.Core.Tests`.
+- Import engine in `Kadri.Core` (milestone M1):
+  - Scans folders for photos and videos, skipping hidden and system folders and the library itself.
+  - Finds the date taken from EXIF, MP4/MOV creation time (converted to local time) or the file name;
+    dates before 1980 or in the future are ignored.
+  - Skips exact duplicates (size + SHA-256 of the first and last 64 KB), across sources and earlier imports.
+  - Sorts into `2019\2019-07` (or `2019\07 July` / `2019`), files without a date into `_No date`.
+  - Never overwrites: copies through a `.part` file, skips identical files, numbers different ones `name (1).ext`.
+  - Phone staging files are moved and the staging folder is emptied afterwards.
+  - Library index in `_kadri\index.db` (SQLite) and one CSV log per import in `_kadri\logs`.

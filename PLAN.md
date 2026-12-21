@@ -88,7 +88,7 @@ assets/                 logo.svg, Kadri.ico
 | `MediaDevices` | Reading iPhones and Android phones over USB (wraps Windows Portable Devices) |
 | `Microsoft.Data.Sqlite` | Library index (what's imported, what's uploaded) |
 | `Google.Apis.Auth` | Google sign-in (OAuth, loopback redirect) and token refresh |
-| `xunit` | Tests |
+| `xunit.v3` | Tests (run by Microsoft.Testing.Platform, set in `global.json`) |
 
 Google Photos uploads use plain `HttpClient` against the REST API (upload bytes, then `mediaItems:batchCreate`), since only the auth part needs a library.
 
@@ -135,7 +135,7 @@ The index lives inside the library, so the library can be moved to another drive
 1. List media on the phone, compare with `phone_imports` and keep only new files.
 2. Copy them into `_kadri\staging\<phone name>\` (same drive as the library, so the later move is instant).
 3. Sort from staging by **moving** (not copying), then record each file in `phone_imports`.
-4. Empty the staging folder. A stopped import resumes where it left off.
+4. Empty the staging folder: moved files are gone already, duplicates (already in the library) are deleted, files that failed stay. A stopped import resumes where it left off.
 
 iPhone notes: photos must be on the phone, not only in iCloud ("Optimise iPhone Storage" keeps only previews locally); show a hint if many files are tiny. HEIC is kept as is (Google Photos and Windows read it).
 
@@ -149,7 +149,7 @@ iPhone notes: photos must be on the phone, not only in iCloud ("Optimise iPhone 
 Dates before 1980 or in the future are ignored.
 
 ### 5.4 Duplicates
-- Fingerprint = file size + hash (xxHash or SHA-256) of the first and last 64 KB. Checked against the scan **and** the library index, so re-imports are free.
+- Fingerprint = file size + SHA-256 of the first and last 64 KB (the whole file when it is 128 KB or less). Checked against the scan **and** the library index, so re-imports are free.
 - Exact duplicates only in v1. Later: perceptual hash to catch resized copies (WhatsApp, Messenger).
 
 ### 5.5 Sorting
@@ -174,7 +174,7 @@ Dates before 1980 or in the future are ignored.
 - In testing mode Google's sign-in expires after about a week: catch the auth error, show *Sign in again*, then continue.
 
 ### 5.8 Localization
-- All UI text in `Strings.lv.resx` and `Strings.en.resx` (or JSON), switched live from Settings.
+- All UI text in `Kadri.App/Resources/Strings.resx` (English, the fallback) and `Strings.lv.resx`, switched live from Settings.
 - Month names in folder names follow the chosen language when the *07 July* style is used.
 
 ### 5.9 Safety rules (apply everywhere)
@@ -195,6 +195,9 @@ Dates before 1980 or in the future are ignored.
 - Built in Claude Code from this plan, like NGplus.
 - Never delete from phones.
 - Latvian and English, switchable.
+- Avalonia stays on 11.x for now (12.x is out; upgrading is a separate decision).
+- Package versions are kept in `Directory.Packages.props`; the SDK is pinned to 10.0.x in `global.json`.
+- LF line endings everywhere (`.gitattributes`), so `dotnet format` gives the same result locally and on CI.
 
 ---
 
