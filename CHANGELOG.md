@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+### Added
+- **Settings → Library → Also back up photos that were already in the library folder.** Off by default: it covers every
+  picture and video in that folder, and Kadri cannot remove anything from Google Photos again.
+- Before copying from a phone, Kadri checks that the new photos fit on the library's drive.
+
+### Changed
+- Every import starts with a quick look through the library, so photos you moved, renamed, added or deleted there
+  yourself are noticed. The first time can take a while in a big folder.
+- A photo you deleted from the library comes back if you import a folder or USB drive that still has it. Photos
+  already imported from a phone are still not copied from that phone again.
+
+### Fixed
+- A photo that was lost from the library can be imported again. Before, it was skipped as a duplicate.
+- Photos sorted by hand out of `_No date`, or moved anywhere else in the library, are backed up. Before, they counted
+  as missing.
+- Photos that were in the library folder before Kadri are recognised as duplicates.
+- A long video no longer blocks the Google Photos upload. There is no time limit now, only a limit on standing still,
+  and a file, batch or album that fails no longer stops the rest. The message says what Google answered.
+- When a phone is unplugged halfway, the photos copied so far are added to the library straight away.
+- A full drive is reported as such, not as a phone that stopped responding, and ends the import.
+- **Stop** works in the middle of a long video on a phone.
+- Importing MKV and AVI films is quicker: Kadri no longer goes through the whole film looking for a date.
+- An edited photo is sorted by the date in its file name rather than the date it was edited.
+- Two different files with the same size, start and end are no longer taken for the same photo.
+
 ## [0.2.2] - 2026-12-21
 
 ### Fixed

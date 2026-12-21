@@ -66,7 +66,7 @@ Kadri puts them all in one tidy library in three steps:
 
 ## Download
 
-1. Download `Kadri.exe` from the [latest release](https://github.com/Rihardo3212/Kadri/releases/latest)
+1. Download `Kadri.exe` from the [newest release](https://github.com/Rihardo3212/Kadri/releases)
    (Windows 10 or 11, 64-bit). `Kadri.exe.sha256` next to it is its checksum.
 2. Put it anywhere, for example in `Documents`, and double-click it. Nothing is installed.
 3. Windows may say it *protected your PC*, because the app is not signed. Click **More info → Run anyway**.

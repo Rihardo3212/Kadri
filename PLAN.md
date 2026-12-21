@@ -142,21 +142,34 @@ The index lives inside the library, so the library can be moved to another drive
 1. List media on the phone, compare with `phone_imports` and keep only new files.
 2. Copy them into `_kadri\staging\<phone name>\` (same drive as the library, so the later move is instant).
 3. Sort from staging by **moving** (not copying), then record each file in `phone_imports`.
+   A phone that stops answering (5 files in a row) or a full drive ends the copying; what was copied is still sorted.
+   Nothing is copied when the new files would not fit on the library's drive.
 4. Empty the staging folder: moved files are gone already, duplicates (already in the library) are deleted, files that failed stay. A stopped import resumes where it left off.
 
 iPhone notes: photos must be on the phone, not only in iCloud ("Optimise iPhone Storage" keeps only previews locally); show a hint if many files are tiny. HEIC is kept as is (Google Photos and Windows read it).
 
 ### 5.3 Date taken (in this order)
-1. EXIF `DateTimeOriginal` → `DateTimeDigitized` → `DateTime` (photos, HEIC, RAW)
+1. EXIF `DateTimeOriginal` → `DateTimeDigitized` (photos, HEIC, RAW)
 2. QuickTime/MP4 creation date (videos), converted from UTC to local time
 3. File name patterns: `IMG_20190712_143005`, `IMG-20190712-WA0001`, `Screenshot_2021-05-03-10-11-12`, `PXL_20230101_120000123`, `VID_…`
-4. Optional: file modified date (off by default, it's often wrong)
-5. Otherwise → `_No date`
+4. EXIF `DateTime`. Photo editors overwrite it, so it comes after the file name; on the same day it adds the time.
+   (MKV, WebM and AVI are never opened for a date: they have none Kadri uses, and looking takes 10 seconds per film.)
+5. Optional: file modified date (off by default, it's often wrong)
+6. Otherwise → `_No date`
 
 Dates before 1980 or in the future are ignored.
 
 ### 5.4 Duplicates
 - Fingerprint = file size + SHA-256 of the first and last 64 KB (the whole file when it is 128 KB or less). Checked against the scan **and** the library index, so re-imports are free.
+- The whole file is compared where a mistake would lose a photo: before a phone's staging copy is deleted as a duplicate,
+  and when a folder's file has another name than the library's copy. A different file gets a longer fingerprint
+  (`…-full-<SHA-256 of the whole file>`).
+- A file that is in the index but gone from the library is not a duplicate: it is imported again.
+- **Library check** (`LibraryRefresher`), at the start of every import: files that were moved or renamed get their new path
+  in the index, and files the index does not know are added with the source name `(library)`. Those count as duplicates
+  but are backed up only when *Also back up photos that were already in the library folder* is on, because a library at
+  the root of a drive also holds pictures that are no photos. Importing the same photo from a source makes it a normal one.
+  Before an upload or Drive copy, only missing files are looked for.
 - Exact duplicates only in v1. Later: perceptual hash to catch resized copies (WhatsApp, Messenger).
 
 ### 5.5 Sorting
@@ -178,6 +191,8 @@ Dates before 1980 or in the future are ignored.
 - Upload flow: upload bytes → get upload token → `mediaItems:batchCreate` in batches of up to 50 → store the media item id in `uploads`.
 - **Album per year**, created by the app ("Kadri 2019" by default; the name pattern is set in Settings); album ids stored in the index.
 - Only files not in `uploads` are sent. Retries with backoff on errors and rate limits; resumes after a restart.
+- No time limit per file (long videos), only 3 minutes without any bytes sent. A failed file, batch or album is counted and
+  the rest goes on; after 5 files or 2 batches in a row that fail because Google or the network is down, the upload stops.
 - In testing mode Google's sign-in expires after about a week: catch the auth error, show *Sign in again*, then continue.
 
 ### 5.8 Localization
@@ -239,8 +254,8 @@ Dates before 1980 or in the future are ignored.
 4. **M4 Google Photos** sign-in, upload, albums per year, resume.
 5. **M5 Google Drive** optional mirror.
 6. **M6 Polish and v0.1.0:** icons, help texts, update check, README with screenshots, release build.
-   *Status (2026-12-21): M1–M6 are built and tested automatically; the manual test list in section 7 is still to do
-   with real phones before tagging v0.1.0.*
+   *Status (2026-12-21): M1–M6 are built and tested automatically and released as v0.x pre-releases; the manual test
+   list in section 7 is still to do with real phones.*
 7. Later: similar-photo detection, "open in timeline" view, scheduled automatic backup.
 
 ## 7. Testing
