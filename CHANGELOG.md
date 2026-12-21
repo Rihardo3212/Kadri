@@ -2,21 +2,42 @@
 
 ## Unreleased
 
-- Project plan (`PLAN.md`) and repository setup.
-- Solution layout: `Kadri.App` (Avalonia, empty window for now), `Kadri.Core`, `Kadri.Devices`,
-  `Kadri.Google` and `Kadri.Core.Tests`.
-- Import engine in `Kadri.Core` (milestone M1):
-  - Scans folders for photos and videos, skipping hidden and system folders and the library itself.
-  - Finds the date taken from EXIF, MP4/MOV creation time (converted to local time) or the file name;
-    dates before 1980 or in the future are ignored.
-  - Skips exact duplicates (size + SHA-256 of the first and last 64 KB), across sources and earlier imports.
-  - Sorts into `2019\2019-07` (or `2019\07 July` / `2019`), files without a date into `_No date`.
-  - Never overwrites: copies through a `.part` file, skips identical files, numbers different ones `name (1).ext`.
-  - Phone staging files are moved and the staging folder is emptied afterwards.
-  - Library index in `_kadri\index.db` (SQLite) and one CSV log per import in `_kadri\logs`.
-- The app (milestone M2): Connect, Import, Upload and Settings screens in Latvian and English, switched live.
-  Phones and USB drives appear by themselves; each card shows how many (new) photos it has. The import
-  shows progress per source, can be stopped, and ends with a summary and a chart of photos added per year.
-  Google Photos sign-in and upload, the optional Google Drive copy, and an update check in Settings.
-- App icon made from the logo, and README screenshots, both rendered by `tools/Kadri.Screenshots` from a demo import.
-- CI (format, build, test on Windows) and release workflow (single-file `Kadri.exe` on `v*` tags).
+## [0.1.0] - 2026-12-21
+
+First version.
+
+### Import and sort
+- Imports photos and videos from folders, USB drives (found automatically) and phones over USB
+  (iPhone and Android, through Windows Portable Devices). Nothing on a phone, drive or folder is ever changed.
+- Phones: only photos not imported before are copied. Files go through `_kadri\staging` first, so an unplugged
+  phone loses nothing; the next import copies only what is missing. Warns when an iPhone seems to hold only
+  small iCloud previews.
+- Finds the date taken from EXIF, MP4/MOV creation time (converted to local time) or the file name
+  (`IMG_20190712_143005`, `IMG-20190712-WA0001`, `Screenshot_2021-05-03-10-11-12`, `PXL_20230101_120000123`);
+  dates before 1980 or in the future are ignored. Optionally falls back to the file's modified date.
+- Skips exact duplicates (size + SHA-256 of the first and last 64 KB), across sources and earlier imports.
+- Sorts into `2019\2019-07`, `2019\07 July` (month names in the chosen language) or `2019`; files without a date
+  go to `_No date`. Optional date-and-time file names.
+- Never overwrites: copies through a `.part` file, skips identical files, numbers different ones `name (1).ext`.
+- Library index in `_kadri\index.db` (SQLite) and a CSV log of every file in `_kadri\logs`.
+
+### Back up
+- Google Photos: sign in with your own OAuth client (see the README), upload new photos into an album per year
+  (`Kadri 2019`, name configurable), in batches of 50 with retries. Asks only for permission to add photos.
+  Shows *Sign in again* when Google's sign-in expires, then continues where it stopped.
+- Google Drive (optional, off by default): copies the library into Google Drive for desktop's `My Drive\Photos`,
+  never deleting or overwriting anything there.
+- The OAuth client secret and Google sign-in are stored encrypted for the current Windows user.
+
+### App
+- Connect, Import, Upload and Settings screens in Latvian and English, switched live; follows Windows by default.
+- Each phone, drive and folder card shows how many (new) photos it has. Help when a phone does not show up.
+- Import progress per source, a Stop button, and a summary with a chart of photos added per year and plain-language
+  problems (for example a phone that stopped responding).
+- Settings: language, library folder, folder style, file names, modified-date fallback, Google Photos, Google Drive,
+  and About with an update check against GitHub Releases.
+- Portable single-file `Kadri.exe` with its own icon; no install needed.
+
+### Project
+- CI (format, build, test on Windows) and a release workflow that builds `Kadri.exe` and its checksum on `v*` tags.
+- `tools/Kadri.Screenshots` renders the app icon and the README screenshots from a demo import.
