@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Google Photos upload and Google Drive mirror. Filled in M4/M5. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Kadri.Core\Kadri.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Phones (Windows Portable Devices) and USB drive detection. Filled in M2/M3. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Kadri.Core\Kadri.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,13 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:Kadri.App.Resources"
+        x:Class="Kadri.App.MainWindow"
+        Title="{x:Static res:Strings.AppTitle}"
+        Width="1000" Height="680"
+        MinWidth="720" MinHeight="480"
+        WindowStartupLocation="CenterScreen">
+  <TextBlock Text="{x:Static res:Strings.AppTagline}"
+             HorizontalAlignment="Center"
+             VerticalAlignment="Center"
+             FontSize="20" />
+</Window>
