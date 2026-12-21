@@ -27,6 +27,8 @@ public sealed record ImportOptions
 
 public enum ImportStage
 {
+    /// <summary>Copying new files from a phone into staging.</summary>
+    Downloading,
     Scanning,
     Importing,
     CleaningUp,
@@ -81,3 +83,6 @@ public sealed class ImportSummary
 
     internal void AddProblem(string problem) => _problems.Add(problem);
 }
+
+/// <param name="SourcePath">The file in the source (for a phone: its copy in staging).</param>
+public sealed record FileImportedEventArgs(ImportSource Source, string SourcePath, ImportResult Result);

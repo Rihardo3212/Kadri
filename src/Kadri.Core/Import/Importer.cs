@@ -31,6 +31,9 @@ public sealed class Importer
 
     public LibraryPaths Library => _library;
 
+    /// <summary>Raised on the import thread after each file, whatever the result.</summary>
+    public event EventHandler<FileImportedEventArgs>? FileImported;
+
     /// <summary>Runs <see cref="Import"/> on a background thread.</summary>
     public Task<ImportSummary> ImportAsync(
         IReadOnlyList<ImportSource> sources,
@@ -118,6 +121,7 @@ public sealed class Importer
             progress?.Report(new ImportProgress(source.Name, ImportStage.Importing, i, files.Count, file.FullPath));
 
             var result = ImportFile(source, file, index, log, summary, cancellationToken);
+            FileImported?.Invoke(this, new FileImportedEventArgs(source, file.FullPath, result));
             if (isStaging && result == ImportResult.Duplicate)
             {
                 leftInStaging.Add(file.FullPath);

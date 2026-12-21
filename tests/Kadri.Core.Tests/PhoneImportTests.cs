@@ -1,0 +1,212 @@
+using Kadri.Core.Import;
+using Kadri.Core.Library;
+using Kadri.Core.Phones;
+using Kadri.Core.Tests.Helpers;
+
+namespace Kadri.Core.Tests;
+
+public sealed class PhoneImportTests : IDisposable
+{
+    private readonly TempDir _temp = new();
+    private readonly TestClock _clock = new();
+
+    public void Dispose() => _temp.Dispose();
+
+    private string LibraryRoot => _temp.Combine("Photos");
+
+    private LibraryPaths Library => new(LibraryRoot);
+
+    private ImportJob NewJob() => new(new Importer(LibraryRoot, null, _clock, TestClock.PlusTwo), _clock);
+
+    private string[] LibraryFiles() =>
+        [.. Directory.EnumerateFiles(LibraryRoot, "*", SearchOption.AllDirectories)
+            .Select(p => Path.GetRelativePath(LibraryRoot, p).Replace('\\', '/'))
+            .Where(p => !p.StartsWith("_kadri/", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal)];
+
+    private static FakePhone IPhoneWithThreePhotos() => new FakePhone("serial-1", "Anna's iPhone")
+        .Add(@"\Internal Storage\DCIM\100APPLE\IMG_0001.JPG", TestFiles.Jpeg(original: "2019:07:12 14:30:05", seed: 1))
+        .Add(@"\Internal Storage\DCIM\100APPLE\IMG_0002.JPG", TestFiles.Jpeg(original: "2019:07:13 10:00:00", seed: 2))
+        .Add(@"\Internal Storage\DCIM\100APPLE\IMG_0003.MOV", TestFiles.QuickTime(TestFiles.SecondsSince1904(new DateTime(2020, 1, 5, 8, 0, 0, DateTimeKind.Utc)), "qt  ", seed: 3));
+
+    [Fact]
+    public void Imports_phone_photos_and_empties_staging()
+    {
+        var phone = IPhoneWithThreePhotos();
+
+        var summary = NewJob().Run([], [phone]);
+
+        Assert.Equal(3, summary.Added);
+        Assert.Equal(["2019/2019-07/IMG_0001.JPG", "2019/2019-07/IMG_0002.JPG", "2020/2020-01/IMG_0003.MOV"], LibraryFiles());
+        Assert.False(Directory.Exists(Library.StagingFolder) && Directory.EnumerateFiles(Library.StagingFolder, "*", SearchOption.AllDirectories).Any());
+    }
+
+    [Fact]
+    public void Next_time_only_new_photos_are_copied_from_the_phone()
+    {
+        var phone = IPhoneWithThreePhotos();
+        NewJob().Run([], [phone]);
+        phone.Downloaded.Clear();
+        phone.Add(@"\Internal Storage\DCIM\100APPLE\IMG_0004.JPG", TestFiles.Jpeg(original: "2021:02:03 04:05:06", seed: 4));
+
+        var summary = NewJob().Run([], [phone]);
+
+        Assert.Equal([@"\Internal Storage\DCIM\100APPLE\IMG_0004.JPG"], phone.Downloaded);
+        Assert.Equal(1, summary.Added);
+        Assert.Equal(0, summary.Duplicates);
+    }
+
+    [Fact]
+    public void Scan_counts_only_new_files()
+    {
+        var phone = IPhoneWithThreePhotos();
+        NewJob().Run([], [phone]);
+        phone.Add(@"\Internal Storage\DCIM\100APPLE\IMG_0004.JPG", TestFiles.Jpeg(seed: 4));
+
+        var scan = new PhoneImporter(Library).Scan(phone);
+
+        Assert.Equal(4, scan.AllFiles.Count);
+        Assert.Equal(@"\Internal Storage\DCIM\100APPLE\IMG_0004.JPG", Assert.Single(scan.NewFiles).Path);
+    }
+
+    [Fact]
+    public void Photos_already_in_the_library_are_downloaded_once_then_remembered()
+    {
+        var photo = TestFiles.Jpeg(original: "2019:07:12 14:30:05", seed: 1);
+        var folder = _temp.Folder("usb");
+        TestFiles.Write(folder, "IMG_0001.JPG", photo);
+        NewJob().Run([new ImportSource(folder, "USB")], []);
+        var phone = new FakePhone("p", "Phone").Add(@"\DCIM\Camera\IMG_0001.JPG", photo);
+
+        var first = NewJob().Run([], [phone]);
+        phone.Downloaded.Clear();
+        NewJob().Run([], [phone]);
+
+        Assert.Equal(1, first.Duplicates);
+        Assert.Empty(phone.Downloaded);
+        Assert.Equal(["2019/2019-07/IMG_0001.JPG"], LibraryFiles());
+    }
+
+    [Fact]
+    public void Two_phones_with_the_same_name_use_separate_staging_folders()
+    {
+        var importer = new PhoneImporter(Library);
+
+        Assert.NotEqual(
+            importer.StagingFolderFor(new FakePhone("a", "iPhone")),
+            importer.StagingFolderFor(new FakePhone("b", "iPhone")));
+        Assert.StartsWith(Library.StagingFolder, importer.StagingFolderFor(new FakePhone("a", "iPhone")), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Anna's iPhone", "Anna's iPhone")]
+    [InlineData("A:B/C", "A_B_C")]
+    [InlineData("..", "_")]
+    [InlineData("name.", "name")]
+    public void Phone_and_folder_names_are_made_safe_for_windows(string name, string expected)
+    {
+        Assert.Equal(expected, PhoneImporter.SafeName(name));
+    }
+
+    [Fact]
+    public void A_stopped_import_resumes_without_copying_again()
+    {
+        var phone = IPhoneWithThreePhotos();
+        using var cts = new CancellationTokenSource();
+        phone.BeforeDownload = f =>
+        {
+            if (f.Path.EndsWith("IMG_0003.MOV", StringComparison.Ordinal))
+            {
+                cts.Cancel();
+            }
+        };
+
+        Assert.ThrowsAny<OperationCanceledException>(() => NewJob().Run([], [phone], null, cts.Token));
+        Assert.Equal(2, phone.Downloaded.Count);
+        Assert.Empty(LibraryFiles());
+        phone.BeforeDownload = null;
+        phone.Downloaded.Clear();
+
+        var summary = NewJob().Run([], [phone]);
+
+        Assert.Equal([@"\Internal Storage\DCIM\100APPLE\IMG_0003.MOV"], phone.Downloaded);
+        Assert.Equal(3, summary.Added);
+        Assert.Empty(Directory.GetFiles(LibraryRoot, "*.part", SearchOption.AllDirectories));
+    }
+
+    [Fact]
+    public void Stopping_during_sorting_still_remembers_what_reached_the_library()
+    {
+        var phone = IPhoneWithThreePhotos();
+        using var cts = new CancellationTokenSource();
+        var progress = new CallbackProgress(p =>
+        {
+            if (p.Stage == ImportStage.Importing && p.Done == 1)
+            {
+                cts.Cancel();
+            }
+        });
+
+        Assert.ThrowsAny<OperationCanceledException>(() => NewJob().Run([], [phone], progress, cts.Token));
+        var scan = new PhoneImporter(Library).Scan(phone);
+
+        Assert.Equal(2, scan.NewFiles.Count);
+    }
+
+    [Fact]
+    public void A_file_that_fails_to_download_is_tried_again_next_time()
+    {
+        var phone = IPhoneWithThreePhotos();
+        phone.Broken.Add(@"\Internal Storage\DCIM\100APPLE\IMG_0002.JPG");
+
+        var first = NewJob().Run([], [phone]);
+        phone.Broken.Clear();
+        var second = NewJob().Run([], [phone]);
+
+        Assert.Equal(2, first.Added);
+        Assert.Equal(1, first.Failed);
+        Assert.Equal(1, second.Added);
+    }
+
+    [Fact]
+    public void A_phone_that_stops_responding_is_reported_and_folders_still_import()
+    {
+        var phone = new FakePhone("p", "Phone");
+        for (var i = 0; i < 6; i++)
+        {
+            var path = $@"\DCIM\IMG_{i}.JPG";
+            phone.Add(path, TestFiles.Jpeg(seed: i));
+            phone.Broken.Add(path);
+        }
+
+        var folder = _temp.Folder("usb");
+        TestFiles.Write(folder, "IMG_20190712_143005.jpg", TestFiles.Jpeg(seed: 100));
+
+        var summary = NewJob().Run([new ImportSource(folder, "USB")], [phone]);
+
+        Assert.Equal(1, summary.Added);
+        Assert.Contains(summary.Problems, p => p.StartsWith("Phone:", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Many_tiny_photos_suggest_icloud_previews()
+    {
+        var tiny = new FakePhone("p", "iPhone");
+        var normal = new FakePhone("q", "iPhone");
+        for (var i = 0; i < 30; i++)
+        {
+            tiny.Add($@"\DCIM\IMG_{i}.HEIC", new byte[20_000]);
+            normal.Add($@"\DCIM\IMG_{i}.HEIC", new byte[i < 5 ? 20_000 : 2_000_000]);
+        }
+
+        var importer = new PhoneImporter(Library);
+
+        Assert.True(importer.Scan(tiny).LooksLikeCloudPreviews);
+        Assert.False(importer.Scan(normal).LooksLikeCloudPreviews);
+    }
+
+    private sealed class CallbackProgress(Action<ImportProgress> report) : IProgress<ImportProgress>
+    {
+        public void Report(ImportProgress value) => report(value);
+    }
+}

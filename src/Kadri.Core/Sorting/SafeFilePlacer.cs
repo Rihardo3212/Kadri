@@ -33,6 +33,16 @@ public static class SafeFilePlacer
         string destinationFolder,
         string fileName,
         bool move,
+        CancellationToken cancellationToken = default) =>
+        Place(sourcePath, existing => Fingerprint.Compute(existing, cancellationToken) == sourceFingerprint, destinationFolder, fileName, move, cancellationToken);
+
+    /// <param name="isSameFile">Decides whether an existing file with the wanted name is the same file as the source.</param>
+    public static PlaceResult Place(
+        string sourcePath,
+        Func<string, bool> isSameFile,
+        string destinationFolder,
+        string fileName,
+        bool move,
         CancellationToken cancellationToken = default)
     {
         Directory.CreateDirectory(destinationFolder);
@@ -47,7 +57,7 @@ public static class SafeFilePlacer
 
             if (File.Exists(candidate) || Directory.Exists(candidate))
             {
-                if (File.Exists(candidate) && Fingerprint.Compute(candidate, cancellationToken) == sourceFingerprint)
+                if (File.Exists(candidate) && isSameFile(candidate))
                 {
                     return new PlaceResult(PlaceOutcome.AlreadyThere, candidate);
                 }

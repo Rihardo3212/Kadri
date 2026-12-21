@@ -1,0 +1,178 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using Kadri.Core.Import;
+using Kadri.Core.Library;
+
+namespace Kadri.Core.Phones;
+
+/// <summary>What is on a phone and what is new since the last import.</summary>
+public sealed record PhoneScan(IPhone Phone, IReadOnlyList<PhoneFile> AllFiles, IReadOnlyList<PhoneFile> NewFiles)
+{
+    private const long TinyPhotoBytes = 100 * 1024;
+
+    /// <summary>
+    /// True when many photos are tiny: the phone probably keeps only previews and the originals are in
+    /// iCloud ("Optimise iPhone Storage"), PLAN.md 5.2.
+    /// </summary>
+    public bool LooksLikeCloudPreviews
+    {
+        get
+        {
+            var photos = AllFiles.Where(f => MediaTypes.IsPhoto(f.Path)).ToList();
+            return photos.Count >= 20 && photos.Count(f => f.Size < TinyPhotoBytes) * 10 >= photos.Count * 3;
+        }
+    }
+}
+
+/// <summary>A phone whose new files are in staging, ready for the <see cref="Importer"/>.</summary>
+public sealed class StagedPhone
+{
+    internal StagedPhone(IPhone phone, ImportSource source, Dictionary<string, PhoneFile> byStagingPath, int downloadFailed)
+    {
+        Phone = phone;
+        Source = source;
+        ByStagingPath = byStagingPath;
+        DownloadFailed = downloadFailed;
+    }
+
+    public IPhone Phone { get; }
+
+    public ImportSource Source { get; }
+
+    /// <summary>Files that could not be copied from the phone.</summary>
+    public int DownloadFailed { get; }
+
+    /// <summary>Phone file for each staging path (full path), including files left from a stopped import.</summary>
+    internal Dictionary<string, PhoneFile> ByStagingPath { get; }
+}
+
+/// <summary>
+/// Phone import (PLAN.md 5.2): list media, keep only files not imported before, copy them into
+/// <c>_kadri\staging\&lt;phone&gt;</c>. The <see cref="Importer"/> then moves them into the library.
+/// </summary>
+public sealed class PhoneImporter
+{
+    private const int GiveUpAfterFailuresInARow = 5;
+    private readonly LibraryPaths _library;
+    private readonly TimeProvider _clock;
+
+    public PhoneImporter(LibraryPaths library, TimeProvider? clock = null)
+    {
+        _library = library;
+        _clock = clock ?? TimeProvider.System;
+    }
+
+    public PhoneScan Scan(IPhone phone, CancellationToken cancellationToken = default)
+    {
+        var all = phone.ListMedia(cancellationToken).Where(f => MediaTypes.IsMedia(f.Path)).ToList();
+        using var index = LibraryIndex.Open(_library);
+        var fresh = all.Where(f => !index.IsPhoneFileImported(phone.Id, f.Path, f.Size)).ToList();
+        return new PhoneScan(phone, all, fresh);
+    }
+
+    /// <summary><c>_kadri\staging\Anna's iPhone (1a2b3c)</c>: the name plus a short hash of the id, so two phones with the same name stay apart.</summary>
+    public string StagingFolderFor(IPhone phone)
+    {
+        var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(phone.Id)))[..6];
+        return Path.Combine(_library.StagingFolder, $"{SafeName(phone.Name)} ({hash})");
+    }
+
+    public StagedPhone Download(PhoneScan scan, IProgress<ImportProgress>? progress = null, CancellationToken cancellationToken = default)
+    {
+        var phone = scan.Phone;
+        var staging = StagingFolderFor(phone);
+        var map = new Dictionary<string, PhoneFile>(StringComparer.OrdinalIgnoreCase);
+        foreach (var file in scan.AllFiles)
+        {
+            map[StagingPathFor(staging, file)] = file;
+        }
+
+        var failed = 0;
+        var failedInARow = 0;
+        for (var i = 0; i < scan.NewFiles.Count; i++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var file = scan.NewFiles[i];
+            progress?.Report(new ImportProgress(phone.Name, ImportStage.Downloading, i, scan.NewFiles.Count, file.Path));
+            try
+            {
+                DownloadOne(phone, file, StagingPathFor(staging, file), cancellationToken);
+                failedInARow = 0;
+            }
+            catch (IOException) when (!cancellationToken.IsCancellationRequested)
+            {
+                failed++;
+                if (++failedInARow >= GiveUpAfterFailuresInARow)
+                {
+                    throw new IOException($"{phone.Name} stopped responding. Unplug it, plug it in again and unlock it.");
+                }
+            }
+        }
+
+        progress?.Report(new ImportProgress(phone.Name, ImportStage.Downloading, scan.NewFiles.Count, scan.NewFiles.Count, null));
+        return new StagedPhone(phone, new ImportSource(staging, phone.Name, SourceKind.Staging), map, failed);
+    }
+
+    /// <summary>Remembers files that are now in the library, so they are not copied again.</summary>
+    public void RecordImported(IPhone phone, IEnumerable<PhoneFile> files)
+    {
+        using var index = LibraryIndex.Open(_library);
+        var now = _clock.GetUtcNow().UtcDateTime;
+        foreach (var file in files)
+        {
+            index.AddPhoneImport(phone.Id, file.Path, file.Size, now);
+        }
+    }
+
+    private static void DownloadOne(IPhone phone, PhoneFile file, string target, CancellationToken cancellationToken)
+    {
+        if (File.Exists(target) && new FileInfo(target).Length == file.Size)
+        {
+            return; // Already in staging from a stopped import.
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+        var part = target + ".part";
+        try
+        {
+            using (var output = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                phone.Download(file, output, cancellationToken);
+                output.Flush(flushToDisk: true);
+                if (output.Length != file.Size)
+                {
+                    throw new IOException($"{file.Path} was not copied completely.");
+                }
+            }
+
+            // Staging is Kadri's own folder, so replacing a file here is safe.
+            File.Move(part, target, overwrite: true);
+        }
+        catch
+        {
+            try
+            {
+                File.Delete(part);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+            }
+
+            throw;
+        }
+    }
+
+    internal static string StagingPathFor(string staging, PhoneFile file)
+    {
+        var parts = file.Path.Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries).Select(SafeName);
+        return Path.GetFullPath(Path.Combine([staging, .. parts]));
+    }
+
+    internal static string SafeName(string name)
+    {
+        var invalid = Path.GetInvalidFileNameChars().Concat(['<', '>', ':', '"', '|', '?', '*', '\\', '/']).ToHashSet();
+        var safe = new string([.. name.Select(c => invalid.Contains(c) || char.IsControl(c) ? '_' : c)]).Trim().TrimEnd('.');
+        return safe is "" or "." or ".." ? "_" : safe;
+    }
+}
