@@ -14,9 +14,12 @@ public sealed class DriveMirror
 {
     private readonly LibraryPaths _library;
     private readonly TimeProvider _clock;
+    private readonly bool _includeFound;
 
-    public DriveMirror(LibraryPaths library, string targetFolder, TimeProvider? clock = null)
+    /// <param name="includeFound">Also copy files that were in the library folder without being imported.</param>
+    public DriveMirror(LibraryPaths library, string targetFolder, TimeProvider? clock = null, bool includeFound = false)
     {
+        _includeFound = includeFound;
         _library = library;
         TargetFolder = Path.GetFullPath(targetFolder);
         _clock = clock ?? TimeProvider.System;
@@ -32,7 +35,7 @@ public sealed class DriveMirror
     public int CountPending()
     {
         using var index = LibraryIndex.Open(_library);
-        return index.CountNotUploaded(UploadTargets.GoogleDrive);
+        return index.CountNotUploaded(UploadTargets.GoogleDrive, _includeFound);
     }
 
     public Task<MirrorSummary> RunAsync(IProgress<ImportProgress>? progress = null, CancellationToken cancellationToken = default) =>
@@ -41,7 +44,12 @@ public sealed class DriveMirror
     public MirrorSummary Run(IProgress<ImportProgress>? progress = null, CancellationToken cancellationToken = default)
     {
         using var index = LibraryIndex.Open(_library);
-        var files = index.FilesNotUploaded(UploadTargets.GoogleDrive);
+        var files = index.FilesNotUploaded(UploadTargets.GoogleDrive, _includeFound);
+        if (files.Any(f => !File.Exists(_library.ToFull(f.LibraryPath))) && LibraryRefresher.FindMoved(_library, index, cancellationToken) > 0)
+        {
+            files = index.FilesNotUploaded(UploadTargets.GoogleDrive, _includeFound);
+        }
+
         int copied = 0, already = 0, missing = 0, failed = 0;
 
         for (var i = 0; i < files.Count; i++)

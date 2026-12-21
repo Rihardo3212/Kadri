@@ -29,12 +29,11 @@ public static class SafeFilePlacer
     /// </param>
     public static PlaceResult Place(
         string sourcePath,
-        string sourceFingerprint,
         string destinationFolder,
         string fileName,
         bool move,
         CancellationToken cancellationToken = default) =>
-        Place(sourcePath, existing => Fingerprint.Compute(existing, cancellationToken) == sourceFingerprint, destinationFolder, fileName, move, cancellationToken);
+        Place(sourcePath, existing => FileContent.IsSame(sourcePath, existing, cancellationToken), destinationFolder, fileName, move, cancellationToken);
 
     /// <param name="isSameFile">Decides whether an existing file with the wanted name is the same file as the source.</param>
     public static PlaceResult Place(

@@ -189,6 +189,82 @@ public sealed class PhoneImportTests : IDisposable
     }
 
     [Fact]
+    public void A_phone_unplugged_halfway_keeps_what_was_copied()
+    {
+        var phone = new FakePhone("p", "Phone");
+        for (var i = 0; i < 20; i++)
+        {
+            phone.Add($@"\DCIM\IMG_{i:00}.JPG", TestFiles.Jpeg(original: "2019:07:12 14:30:05", seed: i));
+        }
+
+        phone.Broken.UnionWith(Enumerable.Range(10, 10).Select(i => $@"\DCIM\IMG_{i:00}.JPG"));
+
+        var summary = NewJob().Run([], [phone]);
+
+        Assert.Equal(10, summary.Added);
+        Assert.Equal(10, LibraryFiles().Length);
+        Assert.Equal(0, summary.Failed);
+        Assert.Equal(ImportProblemKind.PhoneNotResponding, Assert.Single(summary.Problems).Kind);
+
+        phone.Broken.Clear();
+        phone.Downloaded.Clear();
+        Assert.Equal(10, NewJob().Run([], [phone]).Added);
+        Assert.Equal(10, phone.Downloaded.Count);
+    }
+
+    [Fact]
+    public void A_full_drive_is_not_blamed_on_the_phone()
+    {
+        var phone = IPhoneWithThreePhotos();
+        phone.BeforeDownload = f =>
+        {
+            if (f.Path.EndsWith("IMG_0002.JPG", StringComparison.Ordinal))
+            {
+                throw new IOException("There is not enough space on the disk.", unchecked((int)0x80070070));
+            }
+        };
+
+        var summary = NewJob().Run([], [phone]);
+
+        Assert.Equal(1, summary.Added);
+        Assert.Equal(ImportProblemKind.DiskFull, Assert.Single(summary.Problems).Kind);
+    }
+
+    [Fact]
+    public void Nothing_is_copied_from_a_phone_when_it_would_not_fit()
+    {
+        var phone = IPhoneWithThreePhotos();
+        var phones = new PhoneImporter(Library, _clock) { FreeSpace = _ => 1000 };
+
+        var summary = new ImportJob(new Importer(LibraryRoot, null, _clock, TestClock.PlusTwo), phones).Run([], [phone]);
+
+        var problem = Assert.Single(summary.Problems);
+        Assert.Equal(ImportProblemKind.NotEnoughSpace, problem.Kind);
+        Assert.Equal(1000, problem.FreeBytes);
+        Assert.True(problem.NeededBytes > 0);
+        Assert.Empty(phone.Downloaded);
+    }
+
+    [Fact]
+    public void Stop_works_in_the_middle_of_a_long_video()
+    {
+        using var cts = new CancellationTokenSource();
+        var phone = new FakePhone("p", "Phone") { PieceSize = 1000 }.Add(@"\DCIM\LONG.MP4", TestFiles.Random(100_000, 1));
+        phone.AfterPiece = written =>
+        {
+            if (written >= 3000)
+            {
+                cts.Cancel();
+            }
+        };
+
+        Assert.ThrowsAny<OperationCanceledException>(() => NewJob().Run([], [phone], cancellationToken: cts.Token));
+
+        Assert.Equal(3000, phone.LastWritten);
+        Assert.Empty(Directory.EnumerateFiles(Library.StagingFolder, "*", SearchOption.AllDirectories));
+    }
+
+    [Fact]
     public void Many_tiny_photos_suggest_icloud_previews()
     {
         var tiny = new FakePhone("p", "iPhone");

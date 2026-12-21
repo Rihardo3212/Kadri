@@ -21,9 +21,16 @@ public sealed record IndexedFile(
 /// </summary>
 public sealed class LibraryIndex : IDisposable
 {
+    /// <summary>
+    /// The source name of files that were in the library folder already and not put there by Kadri. They count as
+    /// duplicates, but are backed up only when the user asks for that.
+    /// </summary>
+    public const string FoundInLibrary = "(library)";
+
     private const int SchemaVersion = 2;
     private const string DateFormat = "yyyy-MM-dd'T'HH:mm:ss";
     private readonly SqliteConnection _connection;
+    private SqliteTransaction? _transaction;
 
     private LibraryIndex(SqliteConnection connection) => _connection = connection;
 
@@ -85,6 +92,79 @@ public sealed class LibraryIndex : IDisposable
         return cmd.ExecuteNonQuery() == 1;
     }
 
+    /// <summary>
+    /// Adds a file that was just put into the library, or updates its entry when the index knew it from before (it was
+    /// lost and is back). Another entry that still claims the same path is out of date and lets go of it.
+    /// </summary>
+    public void SaveFile(IndexedFile file)
+    {
+        using (var release = Command(
+            "UPDATE files SET library_path = '' WHERE library_path = $path AND fingerprint <> $fp",
+            ("$path", file.LibraryPath),
+            ("$fp", file.Fingerprint)))
+        {
+            release.ExecuteNonQuery();
+        }
+
+        if (!AddFile(file))
+        {
+            using var update = Command(
+                """
+                UPDATE files SET library_path = $path, date_taken = $date, date_source = $dsrc, source_name = $src
+                WHERE fingerprint = $fp
+                """,
+                ("$fp", file.Fingerprint),
+                ("$path", file.LibraryPath),
+                ("$date", file.DateTaken is { } d ? FormatDate(d) : null),
+                ("$dsrc", file.DateSource.ToString()),
+                ("$src", file.SourceName));
+            update.ExecuteNonQuery();
+        }
+    }
+
+    /// <summary>The file is now at another place in the library.</summary>
+    public void SetLibraryPath(string fingerprint, string libraryPath)
+    {
+        using var cmd = Command("UPDATE files SET library_path = $path WHERE fingerprint = $fp", ("$path", libraryPath), ("$fp", fingerprint));
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>A file that was only <see cref="FoundInLibrary"/> is now also imported from a source.</summary>
+    public void SetSourceName(string fingerprint, string sourceName)
+    {
+        using var cmd = Command("UPDATE files SET source_name = $src WHERE fingerprint = $fp", ("$src", sourceName), ("$fp", fingerprint));
+        cmd.ExecuteNonQuery();
+    }
+
+    public IReadOnlyList<IndexedFile> AllFiles()
+    {
+        using var cmd = Command("SELECT fingerprint, library_path, size, date_taken, date_source, source_name, added_at FROM files");
+        using var reader = cmd.ExecuteReader();
+        var files = new List<IndexedFile>();
+        while (reader.Read())
+        {
+            files.Add(ReadFile(reader));
+        }
+
+        return files;
+    }
+
+    /// <summary>Makes many changes at once, which is far quicker than one by one.</summary>
+    public void InTransaction(Action changes)
+    {
+        using var transaction = _connection.BeginTransaction();
+        _transaction = transaction;
+        try
+        {
+            changes();
+            transaction.Commit();
+        }
+        finally
+        {
+            _transaction = null;
+        }
+    }
+
     public long FileCount()
     {
         using var cmd = Command("SELECT COUNT(*) FROM files");
@@ -114,16 +194,20 @@ public sealed class LibraryIndex : IDisposable
     }
 
     /// <summary>Indexed files that were not yet sent to <paramref name="target"/>, oldest date first.</summary>
-    public IReadOnlyList<IndexedFile> FilesNotUploaded(string target)
+    /// <param name="includeFound">Also files that are <see cref="FoundInLibrary"/>.</param>
+    public IReadOnlyList<IndexedFile> FilesNotUploaded(string target, bool includeFound = false)
     {
         using var cmd = Command(
             """
             SELECT f.fingerprint, f.library_path, f.size, f.date_taken, f.date_source, f.source_name, f.added_at
             FROM files f
             WHERE NOT EXISTS (SELECT 1 FROM uploads u WHERE u.fingerprint = f.fingerprint AND u.target = $target)
+              AND ($all OR f.source_name <> $found)
             ORDER BY f.date_taken IS NULL, f.date_taken, f.library_path
             """,
-            ("$target", target));
+            ("$target", target),
+            ("$all", includeFound),
+            ("$found", FoundInLibrary));
         using var reader = cmd.ExecuteReader();
         var files = new List<IndexedFile>();
         while (reader.Read())
@@ -134,11 +218,17 @@ public sealed class LibraryIndex : IDisposable
         return files;
     }
 
-    public int CountNotUploaded(string target)
+    public int CountNotUploaded(string target, bool includeFound = false)
     {
         using var cmd = Command(
-            "SELECT COUNT(*) FROM files f WHERE NOT EXISTS (SELECT 1 FROM uploads u WHERE u.fingerprint = f.fingerprint AND u.target = $target)",
-            ("$target", target));
+            """
+            SELECT COUNT(*) FROM files f
+            WHERE NOT EXISTS (SELECT 1 FROM uploads u WHERE u.fingerprint = f.fingerprint AND u.target = $target)
+              AND ($all OR f.source_name <> $found)
+            """,
+            ("$target", target),
+            ("$all", includeFound),
+            ("$found", FoundInLibrary));
         return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
     }
 
@@ -254,6 +344,7 @@ public sealed class LibraryIndex : IDisposable
     {
         var cmd = _connection.CreateCommand();
         cmd.CommandText = sql;
+        cmd.Transaction = _transaction;
         foreach (var (name, value) in parameters)
         {
             cmd.Parameters.AddWithValue(name, value ?? DBNull.Value);

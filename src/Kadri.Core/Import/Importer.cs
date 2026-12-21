@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Kadri.Core.Dates;
 using Kadri.Core.Duplicates;
 using Kadri.Core.Library;
@@ -12,7 +13,7 @@ namespace Kadri.Core.Import;
 /// folders, record in the index and log every file. Sources are only read, except Kadri's own staging
 /// folders, whose files are moved (PLAN.md 5.2, 5.9).
 /// </summary>
-public sealed class Importer
+public sealed partial class Importer
 {
     private readonly LibraryPaths _library;
     private readonly ImportOptions _options;
@@ -61,13 +62,44 @@ public sealed class Importer
         using var log = ImportLog.Create(_library.LogsFolder, NowLocal());
         summary.LogPath = log.Path;
 
-        foreach (var source in sources)
+        try
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            ImportSource(source, index, log, summary, progress, cancellationToken);
+            RefreshLibrary(sources, index, progress, cancellationToken);
+            foreach (var source in sources)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                ImportSource(source, index, log, summary, progress, cancellationToken);
+            }
+        }
+        catch (Exception ex) when (DiskSpace.IsFull(ex))
+        {
+            // Every other file would fail the same way. What was done so far is kept.
+            summary.AddProblem(new ImportProblem(_library.Root, ImportProblemKind.DiskFull, ex.Message));
         }
 
         return summary;
+    }
+
+    /// <summary>People move, rename and add files in the library themselves: find out before looking for duplicates.</summary>
+    private void RefreshLibrary(
+        IReadOnlyList<ImportSource> sources,
+        LibraryIndex index,
+        IProgress<ImportProgress>? progress,
+        CancellationToken cancellationToken)
+    {
+        if (sources.Count == 0)
+        {
+            return;
+        }
+
+        progress?.Report(new ImportProgress(sources[0].Name, ImportStage.CheckingLibrary, 0, 0, null));
+        LibraryRefresher.Run(
+            _library,
+            index,
+            _dates,
+            _clock,
+            (done, total) => progress?.Report(new ImportProgress(sources[0].Name, ImportStage.CheckingLibrary, done, total, null)),
+            cancellationToken);
     }
 
     private void Validate(ImportSource source)
@@ -154,8 +186,13 @@ public sealed class Importer
         {
             var fingerprint = Fingerprint.Compute(file.FullPath, cancellationToken);
 
-            if (index.FindByFingerprint(fingerprint) is { } existing)
+            if (FindInLibrary(source, file, index, ref fingerprint, cancellationToken) is { } existing)
             {
+                if (existing.SourceName == LibraryIndex.FoundInLibrary)
+                {
+                    index.SetSourceName(existing.Fingerprint, source.Name);
+                }
+
                 summary.Duplicates++;
                 Log(log, source, file, _library.ToFull(existing.LibraryPath), existing.DateTaken, existing.DateSource, ImportResult.Duplicate);
                 return ImportResult.Duplicate;
@@ -164,9 +201,9 @@ public sealed class Importer
             date = _dates.Detect(file.FullPath);
             var folder = Path.Combine(_library.Root, LibraryLayout.RelativeFolder(date.Value, _options.Layout));
             var name = LibraryLayout.FileName(file.FullPath, date.Value, _options.Layout);
-            var placed = SafeFilePlacer.Place(file.FullPath, fingerprint, folder, name, move: isStaging, cancellationToken);
+            var placed = SafeFilePlacer.Place(file.FullPath, folder, name, move: isStaging, cancellationToken);
 
-            index.AddFile(new IndexedFile(
+            index.SaveFile(new IndexedFile(
                 fingerprint,
                 _library.ToRelative(placed.Path),
                 file.Size,
@@ -187,13 +224,56 @@ public sealed class Importer
             Log(log, source, file, placed.Path, date.Value, date.Source, result);
             return result;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && !DiskSpace.IsFull(ex))
         {
             summary.Failed++;
             Log(log, source, file, null, date.Value, date.Source, ImportResult.Failed, ex.Message);
             return ImportResult.Failed;
         }
     }
+
+    /// <summary>
+    /// The library's copy of this file, or null when it has none: also when the index knows the file but it is gone from
+    /// the library. <paramref name="fingerprint"/> changes to the full form when it belongs to a different file.
+    /// </summary>
+    private IndexedFile? FindInLibrary(
+        ImportSource source,
+        MediaFile file,
+        LibraryIndex index,
+        ref string fingerprint,
+        CancellationToken cancellationToken)
+    {
+        if (index.FindByFingerprint(fingerprint) is not { } existing || !File.Exists(_library.ToFull(existing.LibraryPath)))
+        {
+            return null;
+        }
+
+        // Reading whole files is slow, so it is done only where a mistake would lose a photo: staging copies are
+        // deleted as duplicates, and a file with another name may be another photo. The same name is the usual re-import.
+        if (source.Kind != SourceKind.Staging && HasSameName(file, existing))
+        {
+            return existing;
+        }
+
+        if (FileContent.IsSame(file.FullPath, _library.ToFull(existing.LibraryPath), cancellationToken))
+        {
+            return existing;
+        }
+
+        fingerprint = Fingerprint.ComputeFull(file.FullPath, cancellationToken);
+        return index.FindByFingerprint(fingerprint) is { } other && File.Exists(_library.ToFull(other.LibraryPath)) ? other : null;
+    }
+
+    private bool HasSameName(MediaFile file, IndexedFile existing)
+    {
+        var name = NumberedName().Replace(Path.GetFileNameWithoutExtension(existing.LibraryPath), "") + Path.GetExtension(existing.LibraryPath);
+        return string.Equals(name, Path.GetFileName(file.FullPath), StringComparison.OrdinalIgnoreCase)
+            || string.Equals(name, LibraryLayout.FileName(file.FullPath, existing.DateTaken, _options.Layout), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The " (1)" that <see cref="SafeFilePlacer"/> adds.</summary>
+    [GeneratedRegex(@" \(\d+\)$")]
+    private static partial Regex NumberedName();
 
     /// <summary>
     /// Empties a staging folder after an import: moved files are gone already; duplicates (whose content

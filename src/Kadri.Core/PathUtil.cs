@@ -5,6 +5,9 @@ internal static class PathUtil
     private static readonly StringComparison Comparison =
         OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
+    /// <summary>Compares paths the way the file system does.</summary>
+    public static StringComparer Comparer { get; } = StringComparer.FromComparison(Comparison);
+
     public static string WithTrailingSeparator(string path)
     {
         var full = Path.GetFullPath(path);

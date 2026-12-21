@@ -12,9 +12,14 @@ public sealed class ImportJob
     private readonly PhoneImporter _phones;
 
     public ImportJob(Importer importer, TimeProvider? clock = null)
+        : this(importer, new PhoneImporter(importer.Library, clock))
+    {
+    }
+
+    internal ImportJob(Importer importer, PhoneImporter phones)
     {
         _importer = importer;
-        _phones = new PhoneImporter(importer.Library, clock);
+        _phones = phones;
     }
 
     public Task<ImportSummary> RunAsync(
@@ -39,14 +44,16 @@ public sealed class ImportJob
             {
                 progress?.Report(new ImportProgress(phone.Name, ImportStage.Scanning, 0, 0, null));
                 var scan = _phones.Scan(phone, cancellationToken);
-                staged.Add(_phones.Download(scan, progress, cancellationToken));
+                var download = _phones.Download(scan, progress, cancellationToken);
+                staged.Add(download);
+                if (download.Problem is { } problem)
+                {
+                    problems.Add(problem);
+                }
             }
             catch (IOException ex)
             {
-                problems.Add(new ImportProblem(
-                    phone.Name,
-                    ex is PhoneNotRespondingException ? ImportProblemKind.PhoneNotResponding : ImportProblemKind.SourceUnreadable,
-                    ex.Message));
+                problems.Add(new ImportProblem(phone.Name, ImportProblemKind.SourceUnreadable, ex.Message));
             }
         }
 
@@ -79,7 +86,8 @@ public sealed class ImportJob
             }
         }
 
-        foreach (var problem in problems)
+        // A full drive is one problem, however many sources ran into it.
+        foreach (var problem in problems.Where(p => p.Kind != ImportProblemKind.DiskFull || summary.Problems.All(s => s.Kind != p.Kind)))
         {
             summary.AddProblem(problem);
         }

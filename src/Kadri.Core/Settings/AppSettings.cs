@@ -20,6 +20,12 @@ public sealed class AppSettings
     /// <summary>Folders added with "Add folder", shown on the Connect screen.</summary>
     public List<string> Folders { get; set; } = [];
 
+    /// <summary>
+    /// Also back up files that were in the library folder without being imported. Off by default: a library at the root
+    /// of a drive may hold pictures that are no photos, and Kadri can't take them out of Google Photos again.
+    /// </summary>
+    public bool BackUpFoundPhotos { get; set; }
+
     public bool DriveMirrorEnabled { get; set; }
 
     /// <summary>Target for the Drive mirror, for example <c>G:\My Drive\Photos</c>.</summary>

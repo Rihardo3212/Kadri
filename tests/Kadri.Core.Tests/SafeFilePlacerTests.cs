@@ -1,4 +1,3 @@
-using Kadri.Core.Duplicates;
 using Kadri.Core.Sorting;
 using Kadri.Core.Tests.Helpers;
 
@@ -22,7 +21,7 @@ public sealed class SafeFilePlacerTests : IDisposable
         var modified = new DateTime(2019, 7, 12, 12, 0, 0, DateTimeKind.Utc);
         File.SetLastWriteTimeUtc(source, modified);
 
-        var result = SafeFilePlacer.Place(source, Fingerprint.Compute(source), Target, "IMG_1.jpg", move: false);
+        var result = SafeFilePlacer.Place(source, Target, "IMG_1.jpg", move: false);
 
         Assert.Equal(new PlaceResult(PlaceOutcome.Placed, Path.Combine(Target, "IMG_1.jpg")), result);
         Assert.Equal(content, File.ReadAllBytes(result.Path));
@@ -38,7 +37,7 @@ public sealed class SafeFilePlacerTests : IDisposable
         var source = TestFiles.Write(Source, "IMG_1.jpg", content);
         var existing = TestFiles.Write(Target, "IMG_1.jpg", content);
 
-        var result = SafeFilePlacer.Place(source, Fingerprint.Compute(source), Target, "IMG_1.jpg", move: false);
+        var result = SafeFilePlacer.Place(source, Target, "IMG_1.jpg", move: false);
 
         Assert.Equal(new PlaceResult(PlaceOutcome.AlreadyThere, existing), result);
         Assert.Single(Directory.GetFiles(Target));
@@ -53,7 +52,7 @@ public sealed class SafeFilePlacerTests : IDisposable
         var secondBefore = File.ReadAllBytes(second);
         var source = TestFiles.Write(Source, "IMG_1.jpg", TestFiles.Random(1000, seed: 3));
 
-        var result = SafeFilePlacer.Place(source, Fingerprint.Compute(source), Target, "IMG_1.jpg", move: false);
+        var result = SafeFilePlacer.Place(source, Target, "IMG_1.jpg", move: false);
 
         Assert.Equal(new PlaceResult(PlaceOutcome.Placed, Path.Combine(Target, "IMG_1 (2).jpg")), result);
         Assert.Equal(firstBefore, File.ReadAllBytes(first));
@@ -69,7 +68,7 @@ public sealed class SafeFilePlacerTests : IDisposable
         var numbered = TestFiles.Write(Target, "IMG_1 (1).jpg", content);
         var source = TestFiles.Write(Source, "IMG_1.jpg", content);
 
-        var result = SafeFilePlacer.Place(source, Fingerprint.Compute(source), Target, "IMG_1.jpg", move: false);
+        var result = SafeFilePlacer.Place(source, Target, "IMG_1.jpg", move: false);
 
         Assert.Equal(new PlaceResult(PlaceOutcome.AlreadyThere, numbered), result);
         Assert.Equal(2, Directory.GetFiles(Target).Length);
@@ -82,7 +81,7 @@ public sealed class SafeFilePlacerTests : IDisposable
         var source = TestFiles.Write(Source, "IMG_1.jpg", content);
         TestFiles.Write(Target, "IMG_1.jpg.part", TestFiles.Random(10, seed: 9));
 
-        var result = SafeFilePlacer.Place(source, Fingerprint.Compute(source), Target, "IMG_1.jpg", move: false);
+        var result = SafeFilePlacer.Place(source, Target, "IMG_1.jpg", move: false);
 
         Assert.Equal(Path.Combine(Target, "IMG_1.jpg"), result.Path);
         Assert.Equal(content, File.ReadAllBytes(result.Path));
@@ -93,11 +92,10 @@ public sealed class SafeFilePlacerTests : IDisposable
     public void Stopped_copy_leaves_nothing_behind()
     {
         var source = TestFiles.Write(Source, "IMG_1.jpg", TestFiles.Random(1000, seed: 1));
-        var fingerprint = Fingerprint.Compute(source);
         using var cts = new CancellationTokenSource();
         cts.Cancel();
 
-        Assert.ThrowsAny<OperationCanceledException>(() => SafeFilePlacer.Place(source, fingerprint, Target, "IMG_1.jpg", move: false, cts.Token));
+        Assert.ThrowsAny<OperationCanceledException>(() => SafeFilePlacer.Place(source, Target, "IMG_1.jpg", move: false, cts.Token));
 
         Assert.Empty(Directory.Exists(Target) ? Directory.GetFiles(Target) : []);
         Assert.True(File.Exists(source));
@@ -109,7 +107,7 @@ public sealed class SafeFilePlacerTests : IDisposable
         var content = TestFiles.Random(1000, seed: 1);
         var source = TestFiles.Write(Source, "IMG_1.jpg", content);
 
-        var result = SafeFilePlacer.Place(source, Fingerprint.Compute(source), Target, "IMG_1.jpg", move: true);
+        var result = SafeFilePlacer.Place(source, Target, "IMG_1.jpg", move: true);
 
         Assert.Equal(PlaceOutcome.Placed, result.Outcome);
         Assert.False(File.Exists(source));
@@ -123,7 +121,7 @@ public sealed class SafeFilePlacerTests : IDisposable
         var before = File.ReadAllBytes(existing);
         var source = TestFiles.Write(Source, "IMG_1.jpg", TestFiles.Random(1000, seed: 2));
 
-        var result = SafeFilePlacer.Place(source, Fingerprint.Compute(source), Target, "IMG_1.jpg", move: true);
+        var result = SafeFilePlacer.Place(source, Target, "IMG_1.jpg", move: true);
 
         Assert.Equal(Path.Combine(Target, "IMG_1 (1).jpg"), result.Path);
         Assert.Equal(before, File.ReadAllBytes(existing));

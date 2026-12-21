@@ -19,6 +19,14 @@ public sealed class FakePhone(string id, string name) : IPhone
     /// <summary>Called before each download, for example to press Stop.</summary>
     public Action<PhoneFile>? BeforeDownload { get; set; }
 
+    /// <summary>Writes files in pieces of this size, the way Windows does.</summary>
+    public int PieceSize { get; init; } = int.MaxValue;
+
+    /// <summary>Called after each piece with the bytes written so far.</summary>
+    public Action<int>? AfterPiece { get; set; }
+
+    public int LastWritten { get; private set; }
+
     public FakePhone Add(string path, byte[] content)
     {
         _files[path] = content;
@@ -38,6 +46,12 @@ public sealed class FakePhone(string id, string name) : IPhone
         }
 
         Downloaded.Add(file.Path);
-        destination.Write(_files[file.Path]);
+        LastWritten = 0;
+        foreach (var piece in _files[file.Path].Chunk(PieceSize))
+        {
+            destination.Write(piece);
+            LastWritten += piece.Length;
+            AfterPiece?.Invoke(LastWritten);
+        }
     }
 }

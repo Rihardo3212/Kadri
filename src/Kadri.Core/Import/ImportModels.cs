@@ -29,6 +29,9 @@ public enum ImportStage
 {
     /// <summary>Copying new files from a phone into staging.</summary>
     Downloading,
+
+    /// <summary>Looking for files that were moved, added or removed in the library since last time.</summary>
+    CheckingLibrary,
     Scanning,
     Importing,
     CleaningUp,
@@ -97,25 +100,14 @@ public enum ImportProblemKind
 
     /// <summary>The phone stopped answering while files were copied.</summary>
     PhoneNotResponding,
+
+    /// <summary>The new photos on a phone don't fit on the library's drive, so none were copied.</summary>
+    NotEnoughSpace,
+
+    /// <summary>The library's drive became full.</summary>
+    DiskFull,
 }
 
 /// <summary>A source that could not be imported. The app turns <see cref="Kind"/> into words.</summary>
-public sealed record ImportProblem(string SourceName, ImportProblemKind Kind, string Detail);
-
-/// <summary>A phone stopped answering (unplugged, locked, or asleep).</summary>
-public sealed class PhoneNotRespondingException : IOException
-{
-    public PhoneNotRespondingException()
-    {
-    }
-
-    public PhoneNotRespondingException(string message)
-        : base(message)
-    {
-    }
-
-    public PhoneNotRespondingException(string message, Exception inner)
-        : base(message, inner)
-    {
-    }
-}
+/// <param name="NeededBytes">For <see cref="ImportProblemKind.NotEnoughSpace"/>, with <paramref name="FreeBytes"/>.</param>
+public sealed record ImportProblem(string SourceName, ImportProblemKind Kind, string Detail, long NeededBytes = 0, long FreeBytes = 0);

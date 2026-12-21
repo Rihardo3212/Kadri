@@ -28,8 +28,9 @@ public sealed record PhoneScan(IPhone Phone, IReadOnlyList<PhoneFile> AllFiles, 
 /// <summary>A phone whose new files are in staging, ready for the <see cref="Importer"/>.</summary>
 public sealed class StagedPhone
 {
-    internal StagedPhone(IPhone phone, ImportSource source, Dictionary<string, PhoneFile> byStagingPath, int downloadFailed)
+    internal StagedPhone(IPhone phone, ImportSource source, Dictionary<string, PhoneFile> byStagingPath, int downloadFailed, ImportProblem? problem)
     {
+        Problem = problem;
         Phone = phone;
         Source = source;
         ByStagingPath = byStagingPath;
@@ -43,6 +44,9 @@ public sealed class StagedPhone
     /// <summary>Files that could not be copied from the phone.</summary>
     public int DownloadFailed { get; }
 
+    /// <summary>Why copying ended early, or null. The files copied before that are in staging and can be imported.</summary>
+    public ImportProblem? Problem { get; }
+
     /// <summary>Phone file for each staging path (full path), including files left from a stopped import.</summary>
     internal Dictionary<string, PhoneFile> ByStagingPath { get; }
 }
@@ -54,6 +58,9 @@ public sealed class StagedPhone
 public sealed class PhoneImporter
 {
     private const int GiveUpAfterFailuresInARow = 5;
+
+    /// <summary>Kept free for the index, the log and Windows.</summary>
+    private const long SpareBytes = 100L * 1024 * 1024;
     private readonly LibraryPaths _library;
     private readonly TimeProvider _clock;
 
@@ -62,6 +69,9 @@ public sealed class PhoneImporter
         _library = library;
         _clock = clock ?? TimeProvider.System;
     }
+
+    /// <summary>Free bytes on a folder's drive, or null when unknown. Tests set it.</summary>
+    internal Func<string, long?> FreeSpace { get; init; } = DiskSpace.Free;
 
     public PhoneScan Scan(IPhone phone, CancellationToken cancellationToken = default)
     {
@@ -78,6 +88,10 @@ public sealed class PhoneImporter
         return Path.Combine(_library.StagingFolder, $"{SafeName(phone.Name)} ({hash})");
     }
 
+    /// <summary>
+    /// Copies the new files into staging. A phone that stops answering or a full drive ends the copying early; see
+    /// <see cref="StagedPhone.Problem"/>.
+    /// </summary>
     public StagedPhone Download(PhoneScan scan, IProgress<ImportProgress>? progress = null, CancellationToken cancellationToken = default)
     {
         var phone = scan.Phone;
@@ -86,6 +100,14 @@ public sealed class PhoneImporter
         foreach (var file in scan.AllFiles)
         {
             map[StagingPathFor(staging, file)] = file;
+        }
+
+        var source = new ImportSource(staging, phone.Name, SourceKind.Staging);
+        var needed = scan.NewFiles.Where(f => !IsStaged(StagingPathFor(staging, f), f)).Sum(f => f.Size);
+        if (needed > 0 && FreeSpace(_library.Root) is { } free && needed + SpareBytes > free)
+        {
+            var problem = new ImportProblem(phone.Name, ImportProblemKind.NotEnoughSpace, "Not enough free space for the new photos.", needed, free);
+            return new StagedPhone(phone, source, map, 0, problem);
         }
 
         var failed = 0;
@@ -100,18 +122,24 @@ public sealed class PhoneImporter
                 DownloadOne(phone, file, StagingPathFor(staging, file), cancellationToken);
                 failedInARow = 0;
             }
-            catch (IOException) when (!cancellationToken.IsCancellationRequested)
+            catch (IOException ex) when (DiskSpace.IsFull(ex))
+            {
+                return new StagedPhone(phone, source, map, failed, new ImportProblem(_library.Root, ImportProblemKind.DiskFull, ex.Message));
+            }
+            catch (IOException ex) when (!cancellationToken.IsCancellationRequested)
             {
                 failed++;
                 if (++failedInARow >= GiveUpAfterFailuresInARow)
                 {
-                    throw new PhoneNotRespondingException($"{phone.Name} stopped responding.");
+                    // Unplugged or asleep, so these files are not to blame: they are tried again next time.
+                    failed -= failedInARow;
+                    return new StagedPhone(phone, source, map, failed, new ImportProblem(phone.Name, ImportProblemKind.PhoneNotResponding, ex.Message));
                 }
             }
         }
 
         progress?.Report(new ImportProgress(phone.Name, ImportStage.Downloading, scan.NewFiles.Count, scan.NewFiles.Count, null));
-        return new StagedPhone(phone, new ImportSource(staging, phone.Name, SourceKind.Staging), map, failed);
+        return new StagedPhone(phone, source, map, failed, null);
     }
 
     /// <summary>Remembers files that are now in the library, so they are not copied again.</summary>
@@ -125,9 +153,11 @@ public sealed class PhoneImporter
         }
     }
 
+    private static bool IsStaged(string target, PhoneFile file) => File.Exists(target) && new FileInfo(target).Length == file.Size;
+
     private static void DownloadOne(IPhone phone, PhoneFile file, string target, CancellationToken cancellationToken)
     {
-        if (File.Exists(target) && new FileInfo(target).Length == file.Size)
+        if (IsStaged(target, file))
         {
             return; // Already in staging from a stopped import.
         }
@@ -138,7 +168,11 @@ public sealed class PhoneImporter
         {
             using (var output = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None))
             {
-                phone.Download(file, output, cancellationToken);
+                using (var stoppable = new StoppableStream(output, cancellationToken))
+                {
+                    phone.Download(file, stoppable, cancellationToken);
+                }
+
                 output.Flush(flushToDisk: true);
                 if (output.Length != file.Size)
                 {
