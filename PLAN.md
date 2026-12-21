@@ -1,0 +1,226 @@
+# Kadri — Project Plan
+
+> All your family photos, in one place.
+
+**Kadri** (Latvian for "frames") (`Kadri` repo, `Kadri.exe`) is a free, open-source Windows app that gathers photos and videos from phones, USB drives and folders, removes duplicates, sorts everything into date folders on your PC, and then backs the library up to Google Photos (and optionally Google Drive). It is made to be simple enough for the whole family: plug in a phone, press one button.
+
+- **Language:** C# 13 / .NET 10 (LTS)
+- **UI:** Avalonia (latest stable 11.x), Fluent theme, MVVM with CommunityToolkit.Mvvm
+- **Platform:** Windows 10 and 11
+- **UI language:** Latvian and English, switchable in Settings (default follows Windows)
+- **License:** MIT
+- **Distribution:** portable single `.exe` (self-contained, single-file publish) via GitHub Releases
+
+---
+
+## 1. Goals and non-goals
+
+### Goals
+- **Dead simple for family:** three steps, big buttons, plain words, clear hints when a phone isn't showing up.
+- **One library on the PC** (for example `D:\Photos`) sorted as `2019\2019-07\…`.
+- **Never lose or overwrite anything.** Sources (phones, USB drives, folders) are only ever read.
+- **No duplicates**, even when the same photo comes from three phones and a USB stick.
+- **Only new photos next time:** each phone remembers what was already imported.
+- **Backed up to Google** with one click: Google Photos (main backup, album per year), with Google Drive as an optional extra copy.
+
+### Non-goals (for now)
+- Never deletes anything from phones or other sources (no "free up space" feature).
+- No photo editing, face recognition or AI tagging.
+- No Linux or macOS version.
+- Uploads go only to the owner's Google account, not each family member's.
+- No "similar photo" detection in v1 (only exact duplicates). Planned for later (see milestones).
+
+---
+
+## 2. User flow
+
+```mermaid
+flowchart LR
+    P[Phones<br/>iPhone / Android] --> I
+    U[USB drives] --> I
+    F[Folders] --> I
+    I[1. Connect] --> S[2. Import & sort]
+    S --> L[(Library on PC<br/>D:\Photos\2019\2019-07)]
+    L --> G[3. Upload]
+    G -.->|optional| D[Google Drive<br/>My Drive\Photos]
+    G --> GP[Google Photos<br/>album per year]
+```
+
+### Screens
+1. **Connect**
+   - Detected **phones** and **USB drives** shown as big cards (name, icon, how many photos). Refreshes automatically when something is plugged in.
+   - **Add folder** button for anything else.
+   - If no phone shows up, a help box: *iPhone: unlock it and tap "Trust". Android: swipe down and choose "File transfer".*
+   - Library location picker (first run only, changeable in Settings).
+2. **Import & sort**
+   - One big **Import** button. Progress per source, then a summary: photos added, duplicates skipped, photos without a date, and a bar chart by year.
+   - "Photos without a date" opens the `_No date` folder so they can be sorted by hand.
+3. **Upload**
+   - **Google Photos** card (main): *Upload new photos* and "x photos not uploaded yet".
+   - **Google Drive** card (optional, off by default): turned on in Settings. Shows a note that it uses the same Google storage again, so the library takes about twice the space.
+   - Google Photos shows sign-in state and a *Sign in again* button when the token has expired.
+4. **Settings**
+   - Language (Latviešu / English), library location, folder style, file naming, use modified date as fallback, Google Drive target folder, Google Photos album naming, About (version, GitHub link, update check).
+
+---
+
+## 3. Architecture
+
+### Solution layout
+```
+Kadri.sln
+src/
+  Kadri.App/        Avalonia UI: views, view models, localization, app startup
+  Kadri.Core/       Scanning, date detection, duplicates, sorting, library index (no UI, testable)
+  Kadri.Devices/    Phones (Windows Portable Devices) and USB drive detection
+  Kadri.Google/     Drive mirror and Google Photos upload
+tests/
+  Kadri.Core.Tests/ xUnit tests for the engine (fake folders, sample files)
+assets/                 logo.svg, Kadri.ico
+```
+
+### Packages
+| Package | Used for |
+|---|---|
+| `Avalonia`, `Avalonia.Desktop`, `Avalonia.Themes.Fluent` | UI |
+| `CommunityToolkit.Mvvm` | View models, commands |
+| `MetadataExtractor` | Date taken from JPEG, HEIC, PNG, RAW and MP4/MOV |
+| `MediaDevices` | Reading iPhones and Android phones over USB (wraps Windows Portable Devices) |
+| `Microsoft.Data.Sqlite` | Library index (what's imported, what's uploaded) |
+| `Google.Apis.Auth` | Google sign-in (OAuth, loopback redirect) and token refresh |
+| `xunit` | Tests |
+
+Google Photos uploads use plain `HttpClient` against the REST API (upload bytes, then `mediaItems:batchCreate`), since only the auth part needs a library.
+
+### Threading rule
+All scanning, copying and uploading runs on background tasks with `IProgress<T>` and `CancellationToken`. The UI thread only updates view models. Every long operation has a **Stop** button.
+
+---
+
+## 4. Data
+
+### Library layout
+```
+D:\Photos\
+  2019\
+    2019-07\
+      IMG_20190712_143005.jpg
+  _No date\
+  _kadri\
+    index.db            Library index (SQLite)
+    staging\            Temporary phone downloads (emptied after each import)
+    logs\               One CSV per import: from, to, date, where the date came from, result
+```
+The index lives inside the library, so the library can be moved to another drive or PC with its history intact.
+
+### Index (`_kadri\index.db`)
+- `files`: fingerprint, library path, size, date taken, date source, first seen from (source name)
+- `phone_imports`: phone id/serial, object path on phone, size, imported at (so only new photos are copied next time)
+- `uploads`: fingerprint, target (`drive` / `photos`), Google media item id, album, uploaded at
+
+### Settings
+`%APPDATA%\Kadri\settings.json`: language, library path, layout, naming, Google targets. Google tokens are stored with Windows DPAPI (`ProtectedData`), never in plain text.
+
+---
+
+## 5. Features in detail
+
+### 5.1 Sources
+- **Folders:** any folder, scanned recursively. Skip hidden and system folders (`.thumbnails`, `$RECYCLE.BIN`, `System Volume Information`) and the library itself.
+- **USB drives:** `DriveInfo.GetDrives()` for removable drives, plus external disks that aren't the system drive. Shown as cards with label and size.
+- **Phones:** `MediaDevice.GetDevices()`. Works for iPhone (shows as *Apple iPhone*, `Internal Storage\DCIM`) and Android (`Internal shared storage`). On Android scan `DCIM`, `Pictures`, `Movies` and `Android\media` (WhatsApp, Telegram); skip `Android\data` and `Android\obb`.
+- Media types: jpg, jpeg, png, heic, heif, gif, webp, tif, tiff, bmp, dng, cr2, cr3, nef, arw, orf, rw2, raf, mp4, mov, m4v, 3gp, avi, mkv, mts, m2ts, wmv.
+
+### 5.2 Phone import
+1. List media on the phone, compare with `phone_imports` and keep only new files.
+2. Copy them into `_kadri\staging\<phone name>\` (same drive as the library, so the later move is instant).
+3. Sort from staging by **moving** (not copying), then record each file in `phone_imports`.
+4. Empty the staging folder. A stopped import resumes where it left off.
+
+iPhone notes: photos must be on the phone, not only in iCloud ("Optimise iPhone Storage" keeps only previews locally); show a hint if many files are tiny. HEIC is kept as is (Google Photos and Windows read it).
+
+### 5.3 Date taken (in this order)
+1. EXIF `DateTimeOriginal` → `DateTimeDigitized` → `DateTime` (photos, HEIC, RAW)
+2. QuickTime/MP4 creation date (videos), converted from UTC to local time
+3. File name patterns: `IMG_20190712_143005`, `IMG-20190712-WA0001`, `Screenshot_2021-05-03-10-11-12`, `PXL_20230101_120000123`, `VID_…`
+4. Optional: file modified date (off by default, it's often wrong)
+5. Otherwise → `_No date`
+
+Dates before 1980 or in the future are ignored.
+
+### 5.4 Duplicates
+- Fingerprint = file size + hash (xxHash or SHA-256) of the first and last 64 KB. Checked against the scan **and** the library index, so re-imports are free.
+- Exact duplicates only in v1. Later: perceptual hash to catch resized copies (WhatsApp, Messenger).
+
+### 5.5 Sorting
+- Folder style: `2019\2019-07` (default), `2019\07 Jūlijs` / `07 July`, or `2019`.
+- File names: keep original (default) or rename to `2019-07-12 14.30.05.jpg`.
+- Never overwrite: same name but different file → `IMG_1234 (1).jpg`; identical file already there → skip.
+- Copy to a temporary `.part` name, then rename, so a stopped copy never leaves half a file.
+- Write a CSV log per run.
+
+### 5.6 Google Drive (optional, off by default)
+- Drive and Photos share the same Google storage, so turning this on roughly doubles the space the library uses. Settings says so next to the switch.
+- Detect Google Drive for desktop's *My Drive* folder (drive letter or `%USERPROFILE%\My Drive`); let the user pick if not found.
+- Mirror the library into `My Drive\Photos` (configurable): copy files that are missing or have a different size. Never delete anything in Drive. Skip `_kadri`.
+- Drive for desktop does the actual uploading in the background; show a hint that it needs to be running.
+
+### 5.7 Google Photos
+- One-time setup (documented in the README with screenshots): create a Google Cloud project, enable the **Photos Library API**, create an OAuth client (*Desktop app*), add your own account as a test user, paste the client ID and secret into Settings. Not committed to the repo.
+- Scope: `photoslibrary.appendonly` (the scope Google still allows for uploading and creating albums).
+- Upload flow: upload bytes → get upload token → `mediaItems:batchCreate` in batches of up to 50 → store the media item id in `uploads`.
+- **Album per year**, created by the app ("Kadri 2019", follows the UI language); album ids stored in the index.
+- Only files not in `uploads` are sent. Retries with backoff on errors and rate limits; resumes after a restart.
+- In testing mode Google's sign-in expires after about a week: catch the auth error, show *Sign in again*, then continue.
+
+### 5.8 Localization
+- All UI text in `Strings.lv.resx` and `Strings.en.resx` (or JSON), switched live from Settings.
+- Month names in folder names follow the chosen language when the *07 July* style is used.
+
+### 5.9 Safety rules (apply everywhere)
+- Never delete or change anything on a phone, USB drive or source folder.
+- Never overwrite a file in the library or in Google Drive.
+- Only Kadri's own staging files are ever deleted, and only after they were moved into the library successfully.
+- Everything that is copied is logged.
+
+### 5.10 Updates
+- About page checks GitHub Releases for a newer version and links to it (same idea as NGplus/duallink).
+
+---
+
+## Decisions made
+- C# + Avalonia instead of Rust + Slint: ready-made libraries for phones (MediaDevices), photo dates (MetadataExtractor) and Google sign-in.
+- Windows only.
+- Google Photos is the main backup (owner's account only, album per year); Google Drive is an optional extra copy, off by default.
+- Built in Claude Code from this plan, like NGplus.
+- Never delete from phones.
+- Latvian and English, switchable.
+
+---
+
+## 6. Milestones
+1. **M1 Engine:** `Kadri.Core` with scanning, dates, duplicates, sorting, index, logs. Full xUnit tests.
+2. **M2 Basic app:** Connect + Import screens with folders and USB drives, Settings, LV/EN.
+3. **M3 Phones:** iPhone and Android import with staging and "only new photos".
+4. **M4 Google Photos** sign-in, upload, albums per year, resume.
+5. **M5 Google Drive** optional mirror.
+6. **M6 Polish and v0.1.0:** icons, help texts, update check, README with screenshots, release build.
+7. Later: similar-photo detection, "open in timeline" view, scheduled automatic backup.
+
+## 7. Testing
+- Unit tests for date parsing (EXIF samples, MP4 header samples, file name patterns), duplicate detection, naming conflicts, re-runs (nothing copied twice), staging cleanup.
+- Manual test list: iPhone 17, an Android phone, a USB stick, a folder with WhatsApp images, a stopped import, re-import, Drive mirror, Photos upload of 100+ items.
+
+## 8. GitHub setup
+- Public repo `Rihardo3212/Kadri`, MIT, `.editorconfig`, `.gitignore` (bin/obj, CLAUDE.md, .claude/), `CHANGELOG.md`.
+- **CI** (`windows-latest`): `dotnet format --verify-no-changes`, build, test.
+- **Release** on `v*` tags: `dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true`, attach `Kadri.exe`.
+- Dependabot monthly for NuGet and GitHub Actions.
+- README in the same style as NGplus/LumaRGB: logo, badges, feature table, Download, Build from source, How it's put together.
+
+## 9. Notes for Claude Code (copy into `CLAUDE.md`)
+- Build: `dotnet build`. Test: `dotnet test`. Run: `dotnet run --project src/Kadri.App`.
+- Keep `Kadri.Core` free of UI and Windows-only code so it can be tested anywhere.
+- Every long operation takes `IProgress<T>` and `CancellationToken`.
+- Follow the safety rules in 5.9 in every change. Add a test for each bug fixed in Core.
+- All user-facing text goes through the string resources, in both Latvian and English.

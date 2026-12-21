@@ -1,0 +1,20 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      avalonia:
+        patterns: ["Avalonia*"]
+      all-other-packages:
+        patterns: ["*"]
+        exclude-patterns: ["Avalonia*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
