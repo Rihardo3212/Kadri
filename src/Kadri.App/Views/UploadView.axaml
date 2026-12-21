@@ -35,6 +35,7 @@
           <TextBlock Grid.Column="1" Classes="muted" Text="{l:T SigningIn}" IsVisible="{Binding IsSigningIn}" VerticalAlignment="Center" Margin="12,0,0,0" />
         </Grid>
         <TextBlock Classes="h2" Text="{Binding PendingPhotosText}" IsVisible="{Binding !IsNotSetUp}" />
+        <TextBlock Classes="muted" FontSize="13" Text="{Binding FoundText}" IsVisible="{Binding FoundText, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <Button Classes="accent big" Content="{l:T UploadNew}" Command="{Binding UploadPhotosCommand}" HorizontalAlignment="Left"
                 IsEnabled="{Binding CanUploadPhotos}" IsVisible="{Binding !IsNotSetUp}" />
         <TextBlock Text="{Binding PhotosMessage}" IsVisible="{Binding PhotosMessage, Converter={x:Static ObjectConverters.IsNotNull}}" />

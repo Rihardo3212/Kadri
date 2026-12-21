@@ -23,6 +23,7 @@ public sealed partial class UploadViewModel : ViewModelBase
     private CancellationTokenSource? _cts;
     private int _pendingPhotos;
     private int _pendingDrive;
+    private int _found;
     private (string Key, object?[] Args)? _photosMessage;
     private (string Key, object?[] Args)? _driveMessage;
 
@@ -73,6 +74,9 @@ public sealed partial class UploadViewModel : ViewModelBase
     public string PendingPhotosText =>
         !_app.LibraryHasIndex ? Loc["ImportFirst"] : _pendingPhotos == 0 ? Loc["AllUploaded"] : Loc.Plural("PendingPhotos", _pendingPhotos);
 
+    /// <summary>Photos that were in the library folder already are left out unless Settings says otherwise.</summary>
+    public string? FoundText => _found > 0 ? Loc.Plural("FoundNotIncluded", _found) : null;
+
     public string? PhotosMessage => _photosMessage is { } m ? Loc.Format(m.Key, m.Args) : null;
 
     public bool DriveEnabled => _app.Settings.DriveMirrorEnabled;
@@ -122,13 +126,18 @@ public sealed partial class UploadViewModel : ViewModelBase
 
         _pendingPhotos = 0;
         _pendingDrive = 0;
+        _found = 0;
         if (_app.LibraryHasIndex && _app.Library is { } library)
         {
             try
             {
                 using var index = LibraryIndex.Open(library);
-                _pendingPhotos = index.CountNotUploaded(UploadTargets.GooglePhotos);
-                _pendingDrive = index.CountNotUploaded(UploadTargets.GoogleDrive);
+                _pendingPhotos = index.CountNotUploaded(UploadTargets.GooglePhotos, _app.Settings.BackUpFoundPhotos);
+                _pendingDrive = index.CountNotUploaded(UploadTargets.GoogleDrive, _app.Settings.BackUpFoundPhotos);
+                if (!_app.Settings.BackUpFoundPhotos)
+                {
+                    _found = index.CountNotUploaded(UploadTargets.GooglePhotos, includeFound: true) - _pendingPhotos;
+                }
             }
             catch (Exception ex) when (ex is Microsoft.Data.Sqlite.SqliteException or IOException or InvalidOperationException)
             {
@@ -178,10 +187,12 @@ public sealed partial class UploadViewModel : ViewModelBase
         {
             try
             {
-                var client = new GooglePhotosClient(_app.Http, google);
-                var uploader = new PhotosUploader(library, client, _app.Settings.AlbumName);
+                var client = new GooglePhotosClient(_app.PhotosHttp, google);
+                var uploader = new PhotosUploader(library, client, _app.Settings.AlbumName, includeFound: _app.Settings.BackUpFoundPhotos);
                 var summary = await uploader.UploadAsync(progress, token);
-                _photosMessage = ("UploadDone", [summary.Uploaded, summary.Failed, summary.Missing]);
+                _photosMessage = summary.Problem is { } problem
+                    ? ("UploadDoneProblem", [summary.Uploaded, summary.Failed, summary.Missing, problem])
+                    : ("UploadDone", [summary.Uploaded, summary.Failed, summary.Missing]);
             }
             catch (SignInRequiredException)
             {
@@ -212,7 +223,7 @@ public sealed partial class UploadViewModel : ViewModelBase
         {
             try
             {
-                var summary = await new DriveMirror(library, folder).RunAsync(progress, token);
+                var summary = await new DriveMirror(library, folder, includeFound: _app.Settings.BackUpFoundPhotos).RunAsync(progress, token);
                 _driveMessage = ("DriveDone", [summary.Copied, summary.AlreadyThere, summary.Failed]);
             }
             catch (OperationCanceledException)

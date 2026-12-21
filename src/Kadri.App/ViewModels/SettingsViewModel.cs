@@ -88,6 +88,17 @@ public sealed partial class SettingsViewModel : ViewModelBase
         }
     }
 
+    public bool BackUpFound
+    {
+        get => _app.Settings.BackUpFoundPhotos;
+        set
+        {
+            _app.Settings.BackUpFoundPhotos = value;
+            _app.Save();
+            OnPropertyChanged();
+        }
+    }
+
     [ObservableProperty]
     public partial string ClientId { get; set; }
 

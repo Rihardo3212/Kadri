@@ -30,6 +30,8 @@ public sealed partial class SourceProgressViewModel(string name, SourceKind kind
     public string StatusText => _done ? Loc["StageDone"] : _last switch
     {
         null => Loc["StageWaiting"],
+        { Stage: ImportStage.CheckingLibrary, Total: 0 } => Loc["StageCheckingLibrary"],
+        { Stage: ImportStage.CheckingLibrary } p => Loc.Format("StageCheckingLibraryCount", p.Done.ToString("N0", Loc.Culture), p.Total.ToString("N0", Loc.Culture)),
         { Stage: ImportStage.Scanning } p => Loc.Format("StageScanning", p.Done.ToString("N0", Loc.Culture)),
         { Stage: ImportStage.Downloading } p => Loc.Format("StageDownloading", (p.Done + 1).ToString("N0", Loc.Culture), p.Total.ToString("N0", Loc.Culture)),
         { Stage: ImportStage.Importing } p => Loc.Format("StageImporting", Math.Min(p.Done + 1, p.Total).ToString("N0", Loc.Culture), p.Total.ToString("N0", Loc.Culture)),
@@ -275,10 +277,14 @@ public sealed partial class ImportViewModel : ViewModelBase
             {
                 ImportProblemKind.SourceNotFound => Loc.Format("ProblemNotFound", p.SourceName),
                 ImportProblemKind.PhoneNotResponding => Loc.Format("ProblemPhone", p.SourceName),
+                ImportProblemKind.NotEnoughSpace => Loc.Format("ProblemSpace", p.SourceName, Gigabytes(p.NeededBytes), Gigabytes(p.FreeBytes)),
+                ImportProblemKind.DiskFull => Loc["ProblemDiskFull"],
                 _ => Loc.Format("ProblemUnreadable", p.SourceName, p.Detail),
             });
         }
     }
+
+    private static string Gigabytes(long bytes) => (bytes / (1024.0 * 1024 * 1024)).ToString("N1", Loc.Culture);
 
     /// <summary>The name a source has in progress reports, the index and the log; unique within one import.</summary>
     private static string SourceName(SourceCardViewModel card, Dictionary<string, SourceProgressViewModel> taken)

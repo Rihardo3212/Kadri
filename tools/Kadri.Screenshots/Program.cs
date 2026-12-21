@@ -139,6 +139,13 @@ internal static class Program
         var laptop = Path.Combine(temp, "Old laptop");
         Directory.CreateDirectory(library);
         MakeDemoPhotos(laptop);
+        if (check)
+        {
+            // Shows the line about photos that were in the library folder already.
+            File.WriteAllBytes(Path.Combine(library, "IMG_20180505_120000.jpg"), [1, 2, 3]);
+            File.WriteAllBytes(Path.Combine(library, "IMG_20180506_120000.jpg"), [4, 5, 6]);
+        }
+
         AppServices.DisplayPath = p => p.Replace(temp, @"D:", StringComparison.OrdinalIgnoreCase);
 
         try
@@ -181,7 +188,7 @@ internal static class Program
             if (check)
             {
                 // Scrolled, so a page sliding under the update banner would show.
-                window.GetVisualDescendants().OfType<ScrollViewer>().First().Offset = new Vector(0, 300);
+                window.GetVisualDescendants().OfType<ScrollViewer>().First().Offset = new Vector(0, 520);
                 Save(window, output, $"settings-{language}{suffix}-small-scrolled.png");
             }
 

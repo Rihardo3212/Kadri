@@ -46,6 +46,10 @@
         <CheckBox IsChecked="{Binding UseModifiedDate}">
           <TextBlock Text="{l:T ModifiedFallback}" />
         </CheckBox>
+        <CheckBox IsChecked="{Binding BackUpFound}">
+          <TextBlock Text="{l:T BackUpFound}" />
+        </CheckBox>
+        <TextBlock Classes="caption" Text="{l:T BackUpFoundNote}" Margin="28,2,0,0" />
       </StackPanel>
     </Border>
 

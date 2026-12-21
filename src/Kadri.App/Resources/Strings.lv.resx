@@ -165,6 +165,12 @@
   <data name="StageWaiting" xml:space="preserve">
     <value>Gaida</value>
   </data>
+  <data name="StageCheckingLibrary" xml:space="preserve">
+    <value>Pārbauda bibliotēku…</value>
+  </data>
+  <data name="StageCheckingLibraryCount" xml:space="preserve">
+    <value>Pārbauda bibliotēku: {0} no {1}</value>
+  </data>
   <data name="StageScanning" xml:space="preserve">
     <value>Meklē fotogrāfijas… atrastas: {0}</value>
   </data>
@@ -226,7 +232,13 @@
     <value>{0}: neizdevās nolasīt ({1})</value>
   </data>
   <data name="ProblemPhone" xml:space="preserve">
-    <value>{0} pārstāja atbildēt. Atvienojiet to, pievienojiet vēlreiz un atbloķējiet.</value>
+    <value>{0} pārstāja atbildēt. Līdz tam nokopētās fotogrāfijas ir pievienotas. Lai iegūtu pārējās, pievienojiet to vēlreiz, atbloķējiet un nospiediet Importēt.</value>
+  </data>
+  <data name="ProblemSpace" xml:space="preserve">
+    <value>{0}: jaunajām fotogrāfijām nepietiek vietas. Vajag {1} GB, bet diskā ar bibliotēku ir brīvi tikai {2} GB.</value>
+  </data>
+  <data name="ProblemDiskFull" xml:space="preserve">
+    <value>Disks, kurā ir bibliotēka, ir pilns. Līdz šim pievienotās fotogrāfijas ir saglabātas. Atbrīvojiet vietu un vēlreiz nospiediet Importēt.</value>
   </data>
   <data name="UploadTitle" xml:space="preserve">
     <value>Augšupielādēt</value>
@@ -248,6 +260,12 @@
   </data>
   <data name="AllUploaded" xml:space="preserve">
     <value>Viss ir augšupielādēts.</value>
+  </data>
+  <data name="FoundNotIncluded.One" xml:space="preserve">
+    <value>{0} fotogrāfija jau bija bibliotēkas mapē un netiek iekļauta. To var mainīt iestatījumos.</value>
+  </data>
+  <data name="FoundNotIncluded.Other" xml:space="preserve">
+    <value>{0} fotogrāfijas jau bija bibliotēkas mapē un netiek iekļautas. To var mainīt iestatījumos.</value>
   </data>
   <data name="UploadNew" xml:space="preserve">
     <value>Augšupielādēt jaunās fotogrāfijas</value>
@@ -284,6 +302,9 @@
   </data>
   <data name="UploadDone" xml:space="preserve">
     <value>Augšupielādētas: {0}. Neizdevās: {1}. Nav bibliotēkā: {2}.</value>
+  </data>
+  <data name="UploadDoneProblem" xml:space="preserve">
+    <value>Augšupielādētas: {0}. Neizdevās: {1}. Nav bibliotēkā: {2}. Google Photos atbilde: {3}</value>
   </data>
   <data name="UploadStopped" xml:space="preserve">
     <value>Apturēts. Nospiediet pogu vēlreiz, lai turpinātu.</value>
@@ -368,6 +389,12 @@
   </data>
   <data name="ModifiedFallback" xml:space="preserve">
     <value>Izmantot faila izmaiņu datumu, ja labāka datuma nav (bieži ir nepareizs)</value>
+  </data>
+  <data name="BackUpFound" xml:space="preserve">
+    <value>Dublēt arī fotogrāfijas, kas jau bija bibliotēkas mapē</value>
+  </data>
+  <data name="BackUpFoundNote" xml:space="preserve">
+    <value>Iekļauj visus attēlus un video šajā mapē, arī tos, ko Kadri nav importējis. Kadri nevar tos vēlāk izņemt no Google Photos.</value>
   </data>
   <data name="GooglePhotosHeader" xml:space="preserve">
     <value>Google Photos</value>

@@ -31,6 +31,12 @@ public sealed class AppServices : IDisposable
 
     public HttpClient Http { get; } = new() { Timeout = TimeSpan.FromMinutes(10) };
 
+    /// <summary>
+    /// For Google Photos: no time limit, because a long video can take hours to upload.
+    /// <see cref="GooglePhotosClient"/> ends requests that stand still.
+    /// </summary>
+    public HttpClient PhotosHttp { get; } = new() { Timeout = Timeout.InfiniteTimeSpan };
+
     public static Version Version =>
         typeof(AppServices).Assembly.GetName().Version is { } v ? new Version(v.Major, v.Minor, Math.Max(v.Build, 0)) : new Version(0, 0, 0);
 
@@ -97,5 +103,6 @@ public sealed class AppServices : IDisposable
     {
         _google?.Dispose();
         Http.Dispose();
+        PhotosHttp.Dispose();
     }
 }

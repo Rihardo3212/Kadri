@@ -165,6 +165,12 @@
   <data name="StageWaiting" xml:space="preserve">
     <value>Waiting</value>
   </data>
+  <data name="StageCheckingLibrary" xml:space="preserve">
+    <value>Checking your library…</value>
+  </data>
+  <data name="StageCheckingLibraryCount" xml:space="preserve">
+    <value>Checking your library: {0} of {1}</value>
+  </data>
   <data name="StageScanning" xml:space="preserve">
     <value>Looking for photos… {0} found</value>
   </data>
@@ -226,7 +232,13 @@
     <value>{0}: could not be read ({1})</value>
   </data>
   <data name="ProblemPhone" xml:space="preserve">
-    <value>{0} stopped responding. Unplug it, plug it in again and unlock it.</value>
+    <value>{0} stopped responding. Photos copied before that were added. For the rest, plug it in again, unlock it and press Import.</value>
+  </data>
+  <data name="ProblemSpace" xml:space="preserve">
+    <value>{0}: not enough free space for the new photos. They need {1} GB, but only {2} GB is free where your library is.</value>
+  </data>
+  <data name="ProblemDiskFull" xml:space="preserve">
+    <value>The drive with your library is full. Photos added so far are kept. Free some space and press Import again.</value>
   </data>
   <data name="UploadTitle" xml:space="preserve">
     <value>Upload</value>
@@ -248,6 +260,12 @@
   </data>
   <data name="AllUploaded" xml:space="preserve">
     <value>Everything is uploaded.</value>
+  </data>
+  <data name="FoundNotIncluded.One" xml:space="preserve">
+    <value>{0} photo was already in the library folder and is not included. You can change this in Settings.</value>
+  </data>
+  <data name="FoundNotIncluded.Other" xml:space="preserve">
+    <value>{0} photos were already in the library folder and are not included. You can change this in Settings.</value>
   </data>
   <data name="UploadNew" xml:space="preserve">
     <value>Upload new photos</value>
@@ -284,6 +302,9 @@
   </data>
   <data name="UploadDone" xml:space="preserve">
     <value>Uploaded: {0}. Failed: {1}. Missing from the library: {2}.</value>
+  </data>
+  <data name="UploadDoneProblem" xml:space="preserve">
+    <value>Uploaded: {0}. Failed: {1}. Missing from the library: {2}. Google Photos said: {3}</value>
   </data>
   <data name="UploadStopped" xml:space="preserve">
     <value>Stopped. Press the button again to continue.</value>
@@ -368,6 +389,12 @@
   </data>
   <data name="ModifiedFallback" xml:space="preserve">
     <value>Use the file's modified date when there is no better date (often wrong)</value>
+  </data>
+  <data name="BackUpFound" xml:space="preserve">
+    <value>Also back up photos that were already in the library folder</value>
+  </data>
+  <data name="BackUpFoundNote" xml:space="preserve">
+    <value>Includes every picture and video in that folder, even ones Kadri did not import. Kadri cannot remove them from Google Photos again.</value>
   </data>
   <data name="GooglePhotosHeader" xml:space="preserve">
     <value>Google Photos</value>
