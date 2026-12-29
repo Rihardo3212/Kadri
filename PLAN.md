@@ -146,7 +146,7 @@ The index lives inside the library, so the library can be moved to another drive
 ### 5.1 Sources
 - **Folders:** any folder, scanned recursively. Skip hidden and system folders (`.thumbnails`, `$RECYCLE.BIN`, `System Volume Information`) and the library itself.
 - **USB drives:** `DriveInfo.GetDrives()` for removable drives, plus external disks that aren't the system drive. Shown as cards with label and size.
-- **Phones:** `MediaDevice.GetDevices()`. Works for iPhone (shows as *Apple iPhone*, `Internal Storage\DCIM`) and Android (`Internal shared storage`). On Android scan `DCIM`, `Pictures`, `Movies` and `Android\media` (WhatsApp, Telegram); skip `Android\data` and `Android\obb`.
+- **Phones:** `MediaDevice.GetDevices()`. Works for iPhone (shows as *Apple iPhone*; photos are in `Internal Storage\DCIM` or, on newer iOS versions, in folders such as `Internal Storage\202401_a`, so everything in the storage is scanned) and Android (`Internal shared storage`). On Android scan `DCIM`, `Pictures`, `Movies` and `Android\media` (WhatsApp, Telegram); skip `Android\data` and `Android\obb`.
 - Media types: jpg, jpeg, png, heic, heif, gif, webp, tif, tiff, bmp, dng, cr2, cr3, nef, arw, orf, rw2, raf, mp4, mov, m4v, 3gp, avi, mkv, mts, m2ts, wmv.
 
 ### 5.2 Phone import

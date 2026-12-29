@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed
+- Photos on iPhones with a newer iOS are found. They no longer have a `DCIM` folder, so Kadri said "No photos found".
+- A photo or video that the phone refuses to hand over no longer ends the import without a message: it is counted as
+  failed and the rest is copied. The same goes for **Stop** in the middle of a file.
+
 ## [0.3.0] - 2026-12-21
 
 ### Added

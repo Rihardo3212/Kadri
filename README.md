@@ -95,6 +95,8 @@ On first start Kadri suggests `Pictures\Kadri` as the library folder; you can pi
 
 - **iPhone:** unlock it and tap **Trust** when it asks. If many photos are only small previews, turn off
   *Settings → Photos → Optimise iPhone Storage* or let the originals download from iCloud first; Kadri warns you when it sees this.
+  If photos fail to copy, set *Settings → Photos → Transfer to Mac or PC* to **Keep Originals**
+  (on newer iPhones, *Photos* is under *Settings → Apps*).
 - **Android:** after plugging in, pull down the notification bar, tap the USB notification and choose **File transfer**.
 - Use a cable that carries data (some charging cables don't).
 

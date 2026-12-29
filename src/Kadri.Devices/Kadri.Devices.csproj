@@ -4,6 +4,9 @@
     <TargetFramework>net10.0-windows</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Kadri.App.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="MediaDevices" />
     <PackageReference Include="System.Management" />
   </ItemGroup>

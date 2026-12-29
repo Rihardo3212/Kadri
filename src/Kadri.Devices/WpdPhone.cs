@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using Kadri.Core;
 using Kadri.Core.Phones;
 using MediaDevices;
@@ -11,9 +10,8 @@ namespace Kadri.Devices;
 /// </summary>
 public sealed class WpdPhone : IPhone, IDisposable
 {
-    // Folders with photos and videos (PLAN.md 5.1). Android\data and Android\obb are never entered.
+    // Folders with photos and videos on Android (PLAN.md 5.1). Android\data and Android\obb are never entered.
     private static readonly string[] AndroidFolders = ["DCIM", "Pictures", "Movies", @"Android\media"];
-    private static readonly string[] AppleFolders = ["DCIM"];
 
     private readonly MediaDevice _device;
     private readonly Lock _lock = new();
@@ -45,7 +43,7 @@ public sealed class WpdPhone : IPhone, IDisposable
         {
             devices = MediaDeviceManager.Instance.GetDevices()?.ToList() ?? [];
         }
-        catch (COMException)
+        catch (Exception ex) when (DeviceErrors.IsDeviceError(ex))
         {
             return phones;
         }
@@ -79,7 +77,7 @@ public sealed class WpdPhone : IPhone, IDisposable
 
             return ids;
         }
-        catch (COMException)
+        catch (Exception ex) when (DeviceErrors.IsDeviceError(ex))
         {
             return [];
         }
@@ -106,7 +104,7 @@ public sealed class WpdPhone : IPhone, IDisposable
 
             return phone;
         }
-        catch (COMException)
+        catch (Exception ex) when (DeviceErrors.IsDeviceError(ex))
         {
             return null;
         }
@@ -124,7 +122,15 @@ public sealed class WpdPhone : IPhone, IDisposable
                     var files = new List<PhoneFile>();
                     foreach (var storage in _device.GetRootDirectory().EnumerateDirectories())
                     {
-                        foreach (var folder in IsApple ? AppleFolders : AndroidFolders)
+                        if (IsApple)
+                        {
+                            // An iPhone shows only its photos and videos: in DCIM\100APPLE on older iOS versions, in
+                            // folders such as 202401_a right in the storage on newer ones.
+                            Collect(storage, files, cancellationToken);
+                            continue;
+                        }
+
+                        foreach (var folder in AndroidFolders)
                         {
                             var path = storage.FullName.TrimEnd('\\') + "\\" + folder;
                             if (_device.DirectoryExists(path))
@@ -138,7 +144,7 @@ public sealed class WpdPhone : IPhone, IDisposable
                 }
                 finally
                 {
-                    _device.Disconnect();
+                    Disconnect(_device);
                 }
             });
         }
@@ -158,7 +164,7 @@ public sealed class WpdPhone : IPhone, IDisposable
                 }
                 finally
                 {
-                    _device.Disconnect();
+                    Disconnect(_device);
                 }
 
                 return 0;
@@ -183,7 +189,7 @@ public sealed class WpdPhone : IPhone, IDisposable
                     }
                     finally
                     {
-                        _device.Disconnect();
+                        Disconnect(_device);
                     }
                 });
             }
@@ -218,10 +224,10 @@ public sealed class WpdPhone : IPhone, IDisposable
             }
             finally
             {
-                device.Disconnect();
+                Disconnect(device);
             }
         }
-        catch (Exception ex) when (ex is COMException or IOException or UnauthorizedAccessException or InvalidOperationException)
+        catch (Exception ex) when (DeviceErrors.IsDeviceError(ex))
         {
             return null;
         }
@@ -249,15 +255,17 @@ public sealed class WpdPhone : IPhone, IDisposable
 
     private static string FirstNonEmpty(params string?[] values) => values.First(v => !string.IsNullOrWhiteSpace(v))!.Trim();
 
-    private T Wrap<T>(Func<T> action)
+    /// <summary>A failure here must not hide the result, or the error that came before it.</summary>
+    private static void Disconnect(MediaDevice device)
     {
         try
         {
-            return action();
+            device.Disconnect();
         }
-        catch (Exception ex) when (ex is COMException or InvalidOperationException or UnauthorizedAccessException or FileNotFoundException or DirectoryNotFoundException)
+        catch (Exception ex) when (DeviceErrors.IsDeviceError(ex))
         {
-            throw new IOException($"{Name}: {ex.Message}", ex);
         }
     }
+
+    private T Wrap<T>(Func<T> action) => DeviceErrors.Wrap(Name, action);
 }
