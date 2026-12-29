@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [0.4.0] - 2026-12-29
 
 ### Added
 - **Similar photos** (a button in the Library): finds photos that look nearly the same, such as copies from WhatsApp or

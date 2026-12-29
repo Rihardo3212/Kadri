@@ -7,18 +7,30 @@ using Kadri.Core.Settings;
 namespace Kadri.App.Tests;
 
 /// <summary>The automatic backup, with a folder in the place of Google Drive.</summary>
-public sealed class AutoBackupTests : IDisposable
+public sealed class AutoBackupTests : IAsyncDisposable
 {
     private readonly string _temp = Path.Combine(Path.GetTempPath(), "kadri-tests", Guid.NewGuid().ToString("N"));
 
+    private MainViewModel? _main;
+
     private string Drive => Path.Combine(_temp, "Drive");
 
-    public void Dispose() => Directory.Delete(_temp, recursive: true);
+    public async ValueTask DisposeAsync()
+    {
+        if (_main is not null)
+        {
+            // The library is read again after a backup: wait for that before its folder goes.
+            await _main.App.Photos.RefreshAsync();
+            _main.Dispose();
+        }
+
+        Directory.Delete(_temp, recursive: true);
+    }
 
     [Fact]
     public async Task Does_nothing_unless_turned_on()
     {
-        using var main = await StartAsync(AutoBackup.Off, last: null);
+        var main = await StartAsync(AutoBackup.Off, last: null);
 
         await main.BackUpIfDueAsync();
 
@@ -29,7 +41,7 @@ public sealed class AutoBackupTests : IDisposable
     [Fact]
     public async Task Backs_up_when_due_and_then_waits()
     {
-        using var main = await StartAsync(AutoBackup.Daily, DateTime.UtcNow.AddDays(-2));
+        var main = await StartAsync(AutoBackup.Daily, DateTime.UtcNow.AddDays(-2));
 
         await main.BackUpIfDueAsync();
 
@@ -40,7 +52,7 @@ public sealed class AutoBackupTests : IDisposable
     [Fact]
     public async Task Is_not_due_again_on_the_same_day()
     {
-        using var main = await StartAsync(AutoBackup.Daily, DateTime.UtcNow);
+        var main = await StartAsync(AutoBackup.Daily, DateTime.UtcNow);
 
         await main.BackUpIfDueAsync();
 
@@ -50,7 +62,7 @@ public sealed class AutoBackupTests : IDisposable
     [Fact]
     public async Task A_backup_that_failed_is_tried_again_later()
     {
-        using var main = await StartAsync(AutoBackup.Daily, last: null);
+        var main = await StartAsync(AutoBackup.Daily, last: null);
         await File.WriteAllTextAsync(Drive, "A file in the way of the folder.");
 
         await main.BackUpIfDueAsync();
@@ -77,7 +89,7 @@ public sealed class AutoBackupTests : IDisposable
             AutoBackup = every,
             LastAutoBackupUtc = last,
         });
-        var main = new MainViewModel(new AppServices(store, watchDevices: false));
+        var main = _main = new MainViewModel(new AppServices(store, watchDevices: false));
         await main.App.Photos.RefreshAsync();
         Assert.True(main.Upload.CanBackUp);
         return main;
