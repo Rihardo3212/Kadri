@@ -43,9 +43,11 @@ Kadri puts them all in one tidy library:
 | 🧹 | **No duplicates** | The same photo from three phones ends up in the library once |
 | 📅 | **Sorted by date** | Date taken from the photo itself, the video, or names like `IMG_20190712_143005` |
 | 🖼️ | **Library** | Browse everything by month, jump between years and see what is not backed up yet |
+| 👯 | **Similar photos** | Shows copies and near-copies side by side, so that you can choose which to keep. Kadri deletes nothing itself |
 | ❓ | **Needs a date** | Pick the month for old scans and photos without a date, several at a time |
 | ☁️ | **Google Photos** | Uploads new photos into an album per year, and never uploads the same photo twice |
 | 🗂️ | **Google Drive (optional)** | An extra copy through Google Drive for desktop |
+| ⏰ | **Automatic (optional)** | Back up once a day or week, and wait next to the clock for a phone to be plugged in. Off until you turn it on |
 | 🇱🇻 | **Latviešu / English** | Switch the language any time in Settings |
 
 <p align="center">
@@ -64,7 +66,7 @@ Kadri puts them all in one tidy library:
 - **Nothing is overwritten.** Different files with the same name get `(1)`, identical files are skipped.
 - **Simple enough for the whole family.** Big buttons, plain words, help when a phone doesn't show up.
 - **Portable.** A single `.exe`, no install needed.
-- **No telemetry.** The only network calls are Google uploads you start yourself and the check for a new version.
+- **No telemetry.** The only network calls are the Google uploads that you start or schedule yourself and the check for a new version.
 
 ## Download
 
@@ -88,6 +90,7 @@ On first start Kadri suggests `Pictures\Kadri` as the library folder; you can pi
 | Your photos | The library folder, sorted into `2019\2019-07` (and `_No date` for photos without a date) |
 | What was imported and uploaded | `_kadri\index.db` inside the library |
 | A log of every import | `_kadri\logs\import-….csv` inside the library (opens in Excel) |
+| What photos look like, for finding similar ones | `_kadri\looks.txt` inside the library (safe to delete; Kadri makes it again) |
 | Settings | `%APPDATA%\Kadri\settings.json` |
 | Google sign-in | `%APPDATA%\Kadri\google`, encrypted for your Windows user |
 

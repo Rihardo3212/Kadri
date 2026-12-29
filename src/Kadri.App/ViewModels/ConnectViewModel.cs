@@ -10,6 +10,8 @@ namespace Kadri.App.ViewModels;
 /// <summary>What can be imported from: phones, USB drives and folders. Also the library location on first run.</summary>
 public sealed partial class ConnectViewModel : ViewModelBase, IDisposable
 {
+    private static readonly TimeSpan QuickPoll = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan SlowPoll = TimeSpan.FromSeconds(10);
     private readonly AppServices _app;
     private readonly DispatcherTimer? _timer;
     private bool _polling;
@@ -34,7 +36,7 @@ public sealed partial class ConnectViewModel : ViewModelBase, IDisposable
 
         if (app.WatchDevices)
         {
-            _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+            _timer = new DispatcherTimer { Interval = QuickPoll };
             _timer.Tick += async (_, _) => await PollDevicesAsync();
             _timer.Start();
             _ = PollDevicesAsync();
@@ -74,6 +76,15 @@ public sealed partial class ConnectViewModel : ViewModelBase, IDisposable
 
     /// <summary>A phone was counted and has new photos. Raised again after each count until <see cref="SourceCardViewModel.IsAnnounced"/> is set.</summary>
     public event EventHandler<SourceCardViewModel>? PhoneHasNewPhotos;
+
+    /// <summary>Without a window nobody waits for a phone to appear, so save some work.</summary>
+    public void PollSlowly(bool slowly)
+    {
+        if (_timer is not null)
+        {
+            _timer.Interval = slowly ? SlowPoll : QuickPoll;
+        }
+    }
 
     [RelayCommand]
     private void UseSuggestedLibrary() => SetLibrary(SuggestedLibrary);

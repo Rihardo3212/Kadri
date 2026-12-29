@@ -18,6 +18,7 @@
         <Button Classes="chip" Classes.active="{Binding IsNotBackedUp}" Content="{l:T FilterNotBackedUp}" Command="{Binding ShowOnlyCommand}" CommandParameter="{x:Static vm:LibraryFilter.NotBackedUp}" />
         <Button Classes="chip" Classes.active="{Binding IsFound}" Content="{l:T FilterFound}" Command="{Binding ShowOnlyCommand}" CommandParameter="{x:Static vm:LibraryFilter.Found}"
                 IsVisible="{Binding HasFound}" />
+        <Button Classes="link" Content="{l:T SimilarTitle}" Command="{Binding FindSimilarCommand}" Margin="8,0,0,0" />
       </WrapPanel>
     </Grid>
 

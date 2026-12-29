@@ -72,6 +72,15 @@ public sealed class AppServices : IDisposable
         SettingsChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>Tells Windows whether to start Kadri. Not for a demo, which must leave the user's own Kadri alone.</summary>
+    public void ApplyAutostart()
+    {
+        if (WatchDevices)
+        {
+            Autostart.Set(Settings is { RunInBackground: true, StartWithWindows: true });
+        }
+    }
+
     /// <summary>"9 December", with the year when it is not this one.</summary>
     public string Day(DateTime utc)
     {

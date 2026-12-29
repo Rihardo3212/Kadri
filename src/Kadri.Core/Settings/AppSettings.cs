@@ -1,3 +1,4 @@
+using Kadri.Core.Backup;
 using Kadri.Core.Sorting;
 
 namespace Kadri.Core.Settings;
@@ -44,6 +45,18 @@ public sealed class AppSettings
 
     /// <summary>Look for a newer Kadri on GitHub Releases at start-up (PLAN.md 5.10).</summary>
     public bool CheckForUpdatesOnStart { get; set; } = true;
+
+    /// <summary>Back up by itself. Off by default: nothing goes to Google unless the user says so.</summary>
+    public AutoBackup AutoBackup { get; set; } = AutoBackup.Off;
+
+    /// <summary>When the last automatic backup ended, in UTC.</summary>
+    public DateTime? LastAutoBackupUtc { get; set; }
+
+    /// <summary>Stay next to the clock when the window is closed, to notice phones. Off by default.</summary>
+    public bool RunInBackground { get; set; }
+
+    /// <summary>With <see cref="RunInBackground"/>: start, without a window, when the user signs in to Windows.</summary>
+    public bool StartWithWindows { get; set; }
 
     public const string DefaultAlbumNameFormat = "Kadri {year}";
 

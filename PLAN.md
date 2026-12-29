@@ -28,7 +28,7 @@
 - No photo editing, face recognition or AI tagging.
 - No Linux or macOS version.
 - Uploads go only to the owner's Google account, not each family member's.
-- No "similar photo" detection in v1 (only exact duplicates). Planned for later (see milestones).
+- Deletes no similar photos either: it only shows them (5.4).
 
 ---
 
@@ -55,23 +55,30 @@ flowchart LR
 2. **Library**
    - Every photo and video by month, newest first, with a ruler of years to jump by. Photos not backed up carry an arrow.
    - Filters: all, videos, not backed up, and files that were already in the folder. A click opens the photo in Windows.
+   - A Live Photo from an iPhone (a picture and a short video with one name and moment) is one tile and one item in every
+     count. Both files stay, and both are backed up.
+   - **Similar photos** opens a page with groups of photos that look nearly the same, to open or show in their folder.
    - Only the rows on screen are drawn; thumbnails come from Windows, so HEIC and videos look as they do in File Explorer.
 3. **Import**
    - Tick phones, USB drives and folders, then one **Import** button. New ones appear when plugged in.
    - If no phone shows up, a help box: *iPhone: unlock it and tap "Trust". Android: swipe down and choose "File transfer".*
+     One that is there but shows no photos, or does not hand them over, gets tips of its own.
    - While it runs: a progress ring, a bar per source, the photo just sorted and the last ones added, and **Stop**.
-   - Then a summary: photos added, duplicates skipped, photos without a date, and a bar chart by year.
+   - Then a summary: photos added, duplicates skipped, photos without a date, a bar chart by year, and the names of
+     photos that could not be copied, with the reason.
    - The library folder is chosen on first run (Home and Import ask for it) and can be changed in Settings.
 4. **Needs a date** (with a count in the menu)
    - Photos from `_No date`, where each came from, and a year and month to pick. One button moves the selected ones to that
      month. *I don't know* leaves them where they are and stops asking.
 5. **Settings**
-   - Language (Latviešu / English), library location, folder style, file naming, use modified date as fallback, Google Drive target folder, Google Photos album naming, About (version, GitHub link, update check).
+   - Language (Latviešu / English), library location, folder style, file naming, use modified date as fallback, Google Drive target folder, Google Photos album naming, automatic backup, running in the background, About (version, GitHub link, update check).
 
 **When a phone is plugged in** while Kadri is open, a small window in the corner of the screen says how many photos are new
 and offers *Import and back up*. It does not take the keyboard. With *Always import from this phone* ticked, the import
-starts by itself from then on, also for a phone that is there when Kadri starts. It only imports: a backup is always started
-by the user. Kadri does not run in the background when it is closed.
+starts by itself from then on, also for a phone that is there when Kadri starts. It only imports.
+
+**By itself, only when turned on in Settings** (all off by default, see 5.11): a backup once a day or week, and staying next to
+the clock when the window is closed. Without these a backup is always started by the user and closing the window ends Kadri.
 
 ---
 
@@ -127,6 +134,7 @@ D:\Photos\
   _kadri\
     index.db            Library index (SQLite)
     staging\            Temporary phone downloads (emptied after each import)
+    looks.txt           What photos look like, to find similar ones (a cache, can be deleted)
     logs\               One CSV per import: from, to, date, where the date came from, result
 ```
 The index lives inside the library, so the library can be moved to another drive or PC with its history intact.
@@ -150,11 +158,13 @@ The index lives inside the library, so the library can be moved to another drive
 - Media types: jpg, jpeg, png, heic, heif, gif, webp, tif, tiff, bmp, dng, cr2, cr3, nef, arw, orf, rw2, raf, mp4, mov, m4v, 3gp, avi, mkv, mts, m2ts, wmv.
 
 ### 5.2 Phone import
-1. List media on the phone, compare with `phone_imports` and keep only new files.
+1. List media on the phone, compare with `phone_imports` and keep only new files. A file at another path counts as imported
+   when it has the name and size of one that is gone from its old place: an iOS update moves photos to other folders.
 2. Copy them into `_kadri\staging\<phone name>\` (same drive as the library, so the later move is instant).
 3. Sort from staging by **moving** (not copying), then record each file in `phone_imports`.
    A phone that stops answering (5 files in a row) or a full drive ends the copying; what was copied is still sorted.
    Nothing is copied when the new files would not fit on the library's drive.
+   Kadri stays connected from the listing to the end; a file that fails is named in the summary and the log.
 4. Empty the staging folder: moved files are gone already, duplicates (already in the library) are deleted, files that failed stay. A stopped import resumes where it left off.
 
 iPhone notes: photos must be on the phone, not only in iCloud ("Optimise iPhone Storage" keeps only previews locally); show a hint if many files are tiny. HEIC is kept as is (Google Photos and Windows read it).
@@ -185,7 +195,10 @@ is not changed.
   but are backed up only when *Also back up photos that were already in the library folder* is on, because a library at
   the root of a drive also holds pictures that are no photos. Importing the same photo from a source makes it a normal one.
   Before an upload or Drive copy, only missing files are looked for.
-- Exact duplicates only in v1. Later: perceptual hash to catch resized copies (WhatsApp, Messenger).
+- **Similar photos** (resized copies from WhatsApp, edits, several shots of one moment) are only shown, never skipped or
+  deleted. A difference hash of 128 bits is made from the preview Windows has of each photo (`PictureLook`); two are similar
+  when at most 10 bits differ and they have the same shape. Plain pictures are left out, and so are videos. The hashes are
+  kept in `_kadri\looks.txt` by fingerprint, apart from the index, so older versions can still open the index.
 
 ### 5.5 Sorting
 - Folder style: `2019\2019-07` (default), `2019\07 Jūlijs` / `07 July`, or `2019`.
@@ -232,6 +245,16 @@ is not changed.
   v0.1.0 has no updater, so updating from it is a manual download.
 - Builds from source (with `Kadri.dll` next to the exe) and read-only folders open the release page instead.
 
+### 5.11 Automatic, when turned on
+- **Automatic backup** (`BackupSchedule`): once a day or week, counted in calendar days, while Kadri is running. It does
+  what *Back up now* does and never opens the browser to sign in. When Google or the network is down it tries again after
+  an hour.
+- **Keep Kadri running when I close the window:** closing hides the window and an icon stays next to the clock, with *Open
+  Kadri* and *Quit*. Windows shutting down and an update still end it.
+- **Start Kadri with Windows** (only with the one above): a value in `HKCU\…\Run` with `--background`, which starts without
+  a window. Written again at every start, because the exe may have moved, and removed when turned off.
+- One Kadri at a time: starting it again shows the window of the one that runs (`SingleInstance`).
+
 ---
 
 ## Decisions made
@@ -260,7 +283,9 @@ is not changed.
 - The app is built around Home and Library (2026-12-21, from a set of designs the owner approved) instead of the three steps
   Connect, Import and Upload: most days the question is "is everything safe?", not "what is step 1?". Connect became the
   first part of Import, and uploading a button on Home.
-- *Always import from this phone* does not back up by itself: nothing goes to Google unless the user presses a button.
+- *Always import from this phone* does not back up by itself: nothing goes to Google unless the user presses a button or
+  turned on the automatic backup.
+- Similar photos have no delete button: deleting stays something people do in their own folder.
 - Text keeps a contrast of at least 4.5 to 1 on pages and cards, and buttons are 44 pixels high. The orange of the logo is too light for
   white text, so filled buttons are a darker orange in the light theme and have dark text in the dark one.
 - `tools/Kadri.Screenshots`: `--palettes <folder>` renders alternative colour schemes (`Palettes.cs`) for comparison,
@@ -279,7 +304,7 @@ is not changed.
 6. **M6 Polish and v0.1.0:** icons, help texts, update check, README with screenshots, release build.
    *Status (2026-12-21): M1–M6 are built and tested automatically and released as v0.x pre-releases; the manual test
    list in section 7 is still to do with real phones.*
-7. Later: similar-photo detection, scheduled automatic backup, running in the background to notice phones.
+7. **M7:** similar photos, automatic backup, running in the background to notice phones, Live Photos.
 
 ## 7. Testing
 - Unit tests for date parsing (EXIF samples, MP4 header samples, file name patterns), duplicate detection, naming conflicts, re-runs (nothing copied twice), staging cleanup.

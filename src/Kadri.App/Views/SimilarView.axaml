@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Kadri.App.Localization"
+             xmlns:vm="using:Kadri.App.ViewModels"
+             xmlns:c="using:Kadri.App.Controls"
+             x:Class="Kadri.App.Views.SimilarView"
+             x:Name="Root"
+             x:DataType="vm:SimilarViewModel">
+  <StackPanel Spacing="20">
+    <StackPanel Spacing="8">
+      <Button Classes="link" Content="{l:T BackToLibrary}" Command="{Binding BackCommand}" HorizontalAlignment="Left" />
+      <TextBlock Classes="title" Text="{l:T SimilarTitle}" />
+      <TextBlock Classes="subtitle" Text="{l:T SimilarIntro}" />
+    </StackPanel>
+
+    <Border Classes="card" IsVisible="{Binding IsRunning}">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="8" VerticalAlignment="Center">
+          <ProgressBar Value="{Binding Percent}" />
+          <TextBlock Classes="muted" Text="{Binding ProgressText}" />
+        </StackPanel>
+        <Button Grid.Column="1" Content="{l:T Stop}" Command="{Binding StopCommand}" Margin="16,0,0,0" />
+      </Grid>
+    </Border>
+
+    <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding CanLookAgain}">
+      <StackPanel Spacing="6" VerticalAlignment="Center">
+        <TextBlock Classes="h2" Text="{Binding ResultText}" IsVisible="{Binding ResultText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Classes="muted" Text="{Binding UnreadText}" IsVisible="{Binding UnreadText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </StackPanel>
+      <Button Grid.Column="1" Content="{l:T LookAgain}" Command="{Binding LookAgainCommand}" VerticalAlignment="Top" Margin="16,0,0,0" />
+    </Grid>
+
+    <Border Classes="callout" Padding="16,12" IsVisible="{Binding HasGroups}">
+      <TextBlock Text="{l:T SimilarNote}" />
+    </Border>
+
+    <ItemsControl ItemsSource="{Binding Groups}" IsVisible="{Binding HasGroups}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:SimilarGroup">
+          <Border Classes="card" Margin="0,0,0,14">
+            <StackPanel Spacing="8">
+              <ItemsControl ItemsSource="{Binding Photos}" Margin="-6">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SimilarPhoto">
+                    <StackPanel Width="168" Margin="6" Spacing="4">
+                      <Button Classes="photo" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Name}"
+                              Command="{Binding #Root.((vm:SimilarViewModel)DataContext).OpenPhotoCommand}" CommandParameter="{Binding}">
+                        <c:PhotoView Path="{Binding FullPath}" Ratio="1.333" />
+                      </Button>
+                      <TextBlock Text="{Binding Name}" FontSize="13" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="caption" Text="{Binding Detail}" />
+                      <TextBlock FontSize="13" FontWeight="SemiBold" Text="{l:T SimilarLargest}" Foreground="{DynamicResource SuccessBrush}" IsVisible="{Binding IsLargest}" />
+                      <Button Classes="link" Content="{l:T ShowInFolder}" HorizontalAlignment="Left"
+                              Command="{Binding #Root.((vm:SimilarViewModel)DataContext).ShowInFolderCommand}" CommandParameter="{Binding}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Classes="muted" Text="{Binding More}" IsVisible="{Binding More, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <Button Content="{l:T ShowMore}" Command="{Binding ShowMoreCommand}" IsVisible="{Binding HasMore}" HorizontalAlignment="Left" />
+  </StackPanel>
+</UserControl>

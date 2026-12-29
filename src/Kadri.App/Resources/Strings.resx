@@ -789,4 +789,91 @@
   <data name="PlayVideo" xml:space="preserve">
     <value>Play the video</value>
   </data>
+  <data name="AutomaticHeader" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="AutoBackupTitle" xml:space="preserve">
+    <value>Automatic backup</value>
+  </data>
+  <data name="AutoBackupOff" xml:space="preserve">
+    <value>Off: only when I press “Back up now”</value>
+  </data>
+  <data name="AutoBackupDaily" xml:space="preserve">
+    <value>Once a day</value>
+  </data>
+  <data name="AutoBackupWeekly" xml:space="preserve">
+    <value>Once a week</value>
+  </data>
+  <data name="AutoBackupNote" xml:space="preserve">
+    <value>Sends new photos to Google Photos and Google Drive, whichever are set up, while Kadri is running. Google may ask you to sign in again from time to time.</value>
+  </data>
+  <data name="RunInBackground" xml:space="preserve">
+    <value>Keep Kadri running when I close the window</value>
+  </data>
+  <data name="RunInBackgroundNote" xml:space="preserve">
+    <value>Kadri stays next to the clock and notices when you plug in a phone. To close it, right-click its icon and choose “Quit”.</value>
+  </data>
+  <data name="StartWithWindows" xml:space="preserve">
+    <value>Start Kadri with Windows</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>Open Kadri</value>
+  </data>
+  <data name="TrayQuit" xml:space="preserve">
+    <value>Quit</value>
+  </data>
+  <data name="SimilarTitle" xml:space="preserve">
+    <value>Similar photos</value>
+  </data>
+  <data name="SimilarIntro" xml:space="preserve">
+    <value>Photos that look nearly the same, such as copies from WhatsApp or several shots of one moment.</value>
+  </data>
+  <data name="SimilarNote" xml:space="preserve">
+    <value>Kadri deletes nothing itself. If you don't need a photo, open its folder and delete it there. It is not copied from the phone again, but a copy in Google Photos or Google Drive stays.</value>
+  </data>
+  <data name="SimilarLooking" xml:space="preserve">
+    <value>Looking at photo {0} of {1}…</value>
+  </data>
+  <data name="SimilarComparing" xml:space="preserve">
+    <value>Comparing…</value>
+  </data>
+  <data name="SimilarNone" xml:space="preserve">
+    <value>No similar photos found.</value>
+  </data>
+  <data name="SimilarFound.One" xml:space="preserve">
+    <value>{0} group of similar photos</value>
+  </data>
+  <data name="SimilarFound.Other" xml:space="preserve">
+    <value>{0} groups of similar photos</value>
+  </data>
+  <data name="SimilarUnread.One" xml:space="preserve">
+    <value>{0} photo was left out, because Windows has no preview of it.</value>
+  </data>
+  <data name="SimilarUnread.Other" xml:space="preserve">
+    <value>{0} photos were left out, because Windows has no preview of them.</value>
+  </data>
+  <data name="SimilarStopped" xml:space="preserve">
+    <value>Stopped. Kadri remembers the photos it has looked at.</value>
+  </data>
+  <data name="SimilarFailed" xml:space="preserve">
+    <value>Could not look for similar photos: {0}</value>
+  </data>
+  <data name="SimilarLargest" xml:space="preserve">
+    <value>Largest file</value>
+  </data>
+  <data name="SimilarMore.One" xml:space="preserve">
+    <value>And {0} more like these</value>
+  </data>
+  <data name="SimilarMore.Other" xml:space="preserve">
+    <value>And {0} more like these</value>
+  </data>
+  <data name="LookAgain" xml:space="preserve">
+    <value>Look again</value>
+  </data>
+  <data name="ShowMore" xml:space="preserve">
+    <value>Show more</value>
+  </data>
+  <data name="BackToLibrary" xml:space="preserve">
+    <value>Back to the library</value>
+  </data>
 </root>

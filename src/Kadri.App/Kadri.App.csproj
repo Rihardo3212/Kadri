@@ -9,6 +9,7 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <!-- Single-file release: unpack Skia/SQLite native libraries next to the exe at startup. -->
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <SatelliteResourceLanguages>en;lv</SatelliteResourceLanguages>
     <ApplicationIcon>Assets\Kadri.ico</ApplicationIcon>
   </PropertyGroup>
@@ -20,6 +21,7 @@
   </ItemGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
+    <InternalsVisibleTo Include="Kadri.App.Tests" />
     <InternalsVisibleTo Include="Kadri.Screenshots" />
   </ItemGroup>
   <ItemGroup>

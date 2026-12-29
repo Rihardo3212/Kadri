@@ -789,4 +789,91 @@
   <data name="PlayVideo" xml:space="preserve">
     <value>Atskaņot video</value>
   </data>
+  <data name="AutomaticHeader" xml:space="preserve">
+    <value>Automātiski</value>
+  </data>
+  <data name="AutoBackupTitle" xml:space="preserve">
+    <value>Automātiska rezerves kopija</value>
+  </data>
+  <data name="AutoBackupOff" xml:space="preserve">
+    <value>Izslēgta: tikai tad, kad nospiežu “Izveidot rezerves kopiju”</value>
+  </data>
+  <data name="AutoBackupDaily" xml:space="preserve">
+    <value>Reizi dienā</value>
+  </data>
+  <data name="AutoBackupWeekly" xml:space="preserve">
+    <value>Reizi nedēļā</value>
+  </data>
+  <data name="AutoBackupNote" xml:space="preserve">
+    <value>Nosūta jaunās fotogrāfijas uz Google Photos un Google Drive (to, kas ir iestatīts), kamēr Kadri darbojas. Google laiku pa laikam var lūgt pierakstīties vēlreiz.</value>
+  </data>
+  <data name="RunInBackground" xml:space="preserve">
+    <value>Atstāt Kadri darbojamies, kad aizveru logu</value>
+  </data>
+  <data name="RunInBackgroundNote" xml:space="preserve">
+    <value>Kadri paliek blakus pulkstenim un pamana, kad pievienojat telefonu. Lai to aizvērtu, noklikšķiniet uz ikonas ar peles labo pogu un izvēlieties “Iziet”.</value>
+  </data>
+  <data name="StartWithWindows" xml:space="preserve">
+    <value>Palaist Kadri kopā ar Windows</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>Atvērt Kadri</value>
+  </data>
+  <data name="TrayQuit" xml:space="preserve">
+    <value>Iziet</value>
+  </data>
+  <data name="SimilarTitle" xml:space="preserve">
+    <value>Līdzīgas fotogrāfijas</value>
+  </data>
+  <data name="SimilarIntro" xml:space="preserve">
+    <value>Fotogrāfijas, kas izskatās gandrīz vienādas, piemēram, WhatsApp kopijas vai vairāki viena mirkļa kadri.</value>
+  </data>
+  <data name="SimilarNote" xml:space="preserve">
+    <value>Kadri pati neko neizdzēš. Ja kāda fotogrāfija nav vajadzīga, atveriet tās mapi un izdzēsiet to tur. No telefona tā vairs netiks kopēta, bet kopija Google Photos vai Google Drive paliks.</value>
+  </data>
+  <data name="SimilarLooking" xml:space="preserve">
+    <value>Apskata fotogrāfijas: {0} no {1}…</value>
+  </data>
+  <data name="SimilarComparing" xml:space="preserve">
+    <value>Salīdzina…</value>
+  </data>
+  <data name="SimilarNone" xml:space="preserve">
+    <value>Līdzīgas fotogrāfijas nav atrastas.</value>
+  </data>
+  <data name="SimilarFound.One" xml:space="preserve">
+    <value>{0} līdzīgu fotogrāfiju grupa</value>
+  </data>
+  <data name="SimilarFound.Other" xml:space="preserve">
+    <value>{0} līdzīgu fotogrāfiju grupas</value>
+  </data>
+  <data name="SimilarUnread.One" xml:space="preserve">
+    <value>{0} fotogrāfija ir izlaista, jo sistēmai Windows nav tās priekšskatījuma.</value>
+  </data>
+  <data name="SimilarUnread.Other" xml:space="preserve">
+    <value>{0} fotogrāfijas ir izlaistas, jo sistēmai Windows nav to priekšskatījuma.</value>
+  </data>
+  <data name="SimilarStopped" xml:space="preserve">
+    <value>Apturēts. Kadri atceras jau apskatītās fotogrāfijas.</value>
+  </data>
+  <data name="SimilarFailed" xml:space="preserve">
+    <value>Neizdevās meklēt līdzīgas fotogrāfijas: {0}</value>
+  </data>
+  <data name="SimilarLargest" xml:space="preserve">
+    <value>Lielākais fails</value>
+  </data>
+  <data name="SimilarMore.One" xml:space="preserve">
+    <value>Un vēl {0} līdzīga</value>
+  </data>
+  <data name="SimilarMore.Other" xml:space="preserve">
+    <value>Un vēl {0} līdzīgas</value>
+  </data>
+  <data name="LookAgain" xml:space="preserve">
+    <value>Meklēt vēlreiz</value>
+  </data>
+  <data name="ShowMore" xml:space="preserve">
+    <value>Rādīt vairāk</value>
+  </data>
+  <data name="BackToLibrary" xml:space="preserve">
+    <value>Atpakaļ uz bibliotēku</value>
+  </data>
 </root>

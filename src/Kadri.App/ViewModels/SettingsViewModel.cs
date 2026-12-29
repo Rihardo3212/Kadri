@@ -132,6 +132,48 @@ public sealed partial class SettingsViewModel : ViewModelBase
 
     public string? DriveMessage => _driveMessage is { } m ? Loc.Format(m.Key, m.Args) : null;
 
+    public bool IsBackupOff
+    {
+        get => _app.Settings.AutoBackup == AutoBackup.Off;
+        set => SetAutoBackup(value, AutoBackup.Off);
+    }
+
+    public bool IsBackupDaily
+    {
+        get => _app.Settings.AutoBackup == AutoBackup.Daily;
+        set => SetAutoBackup(value, AutoBackup.Daily);
+    }
+
+    public bool IsBackupWeekly
+    {
+        get => _app.Settings.AutoBackup == AutoBackup.Weekly;
+        set => SetAutoBackup(value, AutoBackup.Weekly);
+    }
+
+    public bool RunInBackground
+    {
+        get => _app.Settings.RunInBackground;
+        set
+        {
+            _app.Settings.RunInBackground = value;
+            _app.Save();
+            _app.ApplyAutostart();
+            OnPropertyChanged();
+        }
+    }
+
+    public bool StartWithWindows
+    {
+        get => _app.Settings.StartWithWindows;
+        set
+        {
+            _app.Settings.StartWithWindows = value;
+            _app.Save();
+            _app.ApplyAutostart();
+            OnPropertyChanged();
+        }
+    }
+
     public string VersionText => Loc.Format("Version", AppServices.VersionText);
 
     public UpdaterViewModel Updater { get; }
@@ -261,6 +303,18 @@ public sealed partial class SettingsViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsYearMonth));
             OnPropertyChanged(nameof(IsYearMonthName));
             OnPropertyChanged(nameof(IsYear));
+        }
+    }
+
+    private void SetAutoBackup(bool on, AutoBackup every)
+    {
+        if (on && _app.Settings.AutoBackup != every)
+        {
+            _app.Settings.AutoBackup = every;
+            _app.Save();
+            OnPropertyChanged(nameof(IsBackupOff));
+            OnPropertyChanged(nameof(IsBackupDaily));
+            OnPropertyChanged(nameof(IsBackupWeekly));
         }
     }
 

@@ -1,6 +1,8 @@
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Kadri.App.Services;
+using Kadri.Core.Backup;
 
 namespace Kadri.App.ViewModels;
 
@@ -10,12 +12,16 @@ public enum Page
     Library,
     Import,
     Dates,
+    Similar,
     Settings,
 }
 
 /// <summary>The window and its pages (PLAN.md section 2).</summary>
 public sealed partial class MainViewModel : ViewModelBase, IDisposable
 {
+    private static readonly TimeSpan RetryAfter = TimeSpan.FromHours(1);
+    private readonly DispatcherTimer? _schedule;
+    private DateTime _nextTryUtc;
     private PhoneArrivalViewModel? _arrival;
 
     public MainViewModel(AppServices app)
@@ -27,6 +33,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         Home = new HomeViewModel(app, Connect, Upload);
         Library = new LibraryViewModel(app);
         Dates = new DatesViewModel(app);
+        Similar = new SimilarViewModel(app);
         Updater = new UpdaterViewModel(app, () => Import.IsRunning || Upload.IsBusy);
         Settings = new SettingsViewModel(app, Connect, Upload, Updater);
 
@@ -50,7 +57,16 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             }
         };
 
+        Library.GoToSimilar = () => Show(Page.Similar);
+        Similar.GoToLibrary = () => Show(Page.Library);
+
         Current = Home;
+        if (app.WatchDevices)
+        {
+            _schedule = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
+            _schedule.Tick += async (_, _) => await BackUpIfDueAsync();
+            _schedule.Start();
+        }
     }
 
     public AppServices App { get; }
@@ -65,6 +81,8 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     public DatesViewModel Dates { get; }
 
+    public SimilarViewModel Similar { get; }
+
     public UploadViewModel Upload { get; }
 
     public SettingsViewModel Settings { get; }
@@ -72,7 +90,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public UpdaterViewModel Updater { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsHome), nameof(IsLibrary), nameof(IsImport), nameof(IsDates), nameof(IsSettings), nameof(ScrollingPage))]
+    [NotifyPropertyChangedFor(nameof(IsHome), nameof(IsLibrary), nameof(IsInLibrary), nameof(IsImport), nameof(IsDates), nameof(IsSettings), nameof(ScrollingPage))]
     public partial ViewModelBase Current { get; private set; }
 
     /// <summary>The page inside the window's scroll area; the Library scrolls by itself.</summary>
@@ -81,6 +99,9 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     public bool IsHome => Current == Home;
 
     public bool IsLibrary => Current == Library;
+
+    /// <summary>Similar photos are reached from the Library and have no place of their own in the menu.</summary>
+    public bool IsInLibrary => IsLibrary || Current == Similar;
 
     public bool IsImport => Current == Import;
 
@@ -119,6 +140,10 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
             case Page.Dates:
                 Current = Dates;
                 break;
+            case Page.Similar:
+                Similar.Show();
+                Current = Similar;
+                break;
             case Page.Settings:
                 Settings.Refresh();
                 Current = Settings;
@@ -136,9 +161,35 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
 
     public void Dispose()
     {
+        _schedule?.Stop();
         _arrival?.Dispose();
+        Similar.Dispose();
         Connect.Dispose();
         App.Dispose();
+    }
+
+    /// <summary>The automatic backup, when the user turned it on. Asks for nothing: without a sign-in it does not start.</summary>
+    internal async Task BackUpIfDueAsync()
+    {
+        var now = DateTime.UtcNow;
+        if (now < _nextTryUtc
+            || Import.IsRunning
+            || !Upload.CanBackUp
+            || !BackupSchedule.IsDue(App.Settings.AutoBackup, App.Settings.LastAutoBackupUtc?.ToLocalTime(), now.ToLocalTime()))
+        {
+            return;
+        }
+
+        await Upload.BackUpCommand.ExecuteAsync(null);
+        if (Upload.IsSettled)
+        {
+            App.Settings.LastAutoBackupUtc = DateTime.UtcNow;
+            App.Save();
+        }
+        else
+        {
+            _nextTryUtc = DateTime.UtcNow + RetryAfter; // Offline, for example.
+        }
     }
 
     internal PhoneArrivalViewModel CreateArrival(SourceCardViewModel card) =>

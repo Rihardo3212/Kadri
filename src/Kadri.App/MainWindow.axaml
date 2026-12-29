@@ -18,6 +18,7 @@
     <DataTemplate DataType="vm:HomeViewModel"><v:HomeView /></DataTemplate>
     <DataTemplate DataType="vm:ImportViewModel"><v:ImportView /></DataTemplate>
     <DataTemplate DataType="vm:DatesViewModel"><v:DatesView /></DataTemplate>
+    <DataTemplate DataType="vm:SimilarViewModel"><v:SimilarView /></DataTemplate>
     <DataTemplate DataType="vm:SettingsViewModel"><v:SettingsView /></DataTemplate>
   </Window.DataTemplates>
 
@@ -46,7 +47,7 @@
               <TextBlock Text="{l:T NavHome}" VerticalAlignment="Center" />
             </DockPanel>
           </Button>
-          <Button Classes="nav" Classes.active="{Binding IsLibrary}" AutomationProperties.Name="{l:T NavLibrary}" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:Page.Library}">
+          <Button Classes="nav" Classes.active="{Binding IsInLibrary}" AutomationProperties.Name="{l:T NavLibrary}" Command="{Binding ShowCommand}" CommandParameter="{x:Static vm:Page.Library}">
             <DockPanel>
               <Path Data="{StaticResource IconLibrary}" />
               <TextBlock Text="{l:T NavLibrary}" VerticalAlignment="Center" />

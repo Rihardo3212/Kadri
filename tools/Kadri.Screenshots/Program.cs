@@ -38,6 +38,16 @@ internal static class Program
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .SetupWithoutStarting();
 
+        if (!OperatingSystem.IsWindows())
+        {
+            // There the previews come from Explorer.
+            Thumbnails.LoadPreview = (path, size) =>
+            {
+                using var file = File.OpenRead(path);
+                return path.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ? WriteableBitmap.DecodeToWidth(file, size) : null;
+            };
+        }
+
         WriteIcon(Path.Combine(repo, "src", "Kadri.App", "Assets", "Kadri.ico"));
         WritePng(Path.Combine(repo, "assets", "logo-256.png"), 256);
 
@@ -231,6 +241,12 @@ internal static class Program
                 Save(window, output, "library-2020" + end);
                 vm.Library.ShowOnlyCommand.Execute(LibraryFilter.Found);
                 Save(window, output, "library-found" + end);
+
+                vm.Library.FindSimilarCommand.Execute(null);
+                Save(window, output, "similar-looking" + end);
+                Pump(() => !vm.Similar.IsRunning);
+                Save(window, output, "similar" + end, check);
+                vm.App.Settings.RunInBackground = true; // Shows the choice below it in Settings.
             }
 
             vm.Show(Page.Dates);
@@ -309,6 +325,13 @@ internal static class Program
             // Also shows whether a page slides under the update banner.
             page.Offset = new Vector(0, 440);
             Save(window, folder, name.Replace(".png", "-scrolled.png", StringComparison.Ordinal));
+            if (page.Extent.Height > page.Viewport.Height + 880)
+            {
+                // Settings: the part above About.
+                page.Offset = new Vector(0, page.Extent.Height - page.Viewport.Height - 380);
+                Save(window, folder, name.Replace(".png", "-later.png", StringComparison.Ordinal));
+            }
+
             page.Offset = default;
         }
     }

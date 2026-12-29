@@ -1,3 +1,4 @@
+using Kadri.Core.Backup;
 using Kadri.Core.Settings;
 using Kadri.Core.Sorting;
 using Kadri.Core.Tests.Helpers;
@@ -19,6 +20,9 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Null(settings.LibraryPath);
         Assert.Equal(FolderStyle.YearMonth, settings.FolderStyle);
         Assert.False(settings.DriveMirrorEnabled);
+        Assert.Equal(AutoBackup.Off, settings.AutoBackup);
+        Assert.False(settings.RunInBackground);
+        Assert.False(settings.StartWithWindows);
         Assert.Equal("Kadri 2019", settings.AlbumName(2019));
     }
 

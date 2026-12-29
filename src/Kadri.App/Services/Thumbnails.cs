@@ -18,6 +18,9 @@ public static class Thumbnails
     private static long _cachedPixels;
     private static bool _started;
 
+    /// <summary>Makes a preview. The screenshot tool has one of its own for where there is no Windows.</summary>
+    internal static Func<string, int, Bitmap?> LoadPreview { get; set; } = ShellThumbnail.Load;
+
     /// <summary>Requests not finished yet, for the screenshot tool.</summary>
     internal static int Pending => Volatile.Read(ref _pending);
 
@@ -75,7 +78,7 @@ public static class Thumbnails
             {
                 try
                 {
-                    bitmap = ShellThumbnail.Load(request.Path, request.Size);
+                    bitmap = LoadPreview(request.Path, request.Size);
                 }
                 catch (Exception ex) when (ex is not OutOfMemoryException)
                 {

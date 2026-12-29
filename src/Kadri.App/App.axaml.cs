@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using Kadri.App.Services;
 using Kadri.App.ViewModels;
 using Kadri.Core.Settings;
@@ -26,16 +27,27 @@ public partial class App : Application
             var viewModel = new MainViewModel(services);
             var window = new MainWindow { DataContext = viewModel };
             services.Dialogs = window;
-            desktop.MainWindow = window;
-            desktop.ShutdownMode = Avalonia.Controls.ShutdownMode.OnMainWindowClose; // Also while the phone window is open.
+            var background = new BackgroundMode(desktop, window, services);
+            var hidden = services.Settings.RunInBackground && desktop.Args?.Contains(Autostart.BackgroundArgument) == true;
+            background.Start(hidden);
+            viewModel.Connect.PollSlowly(hidden);
+            window.PropertyChanged += (_, e) =>
+            {
+                if (e.Property == Visual.IsVisibleProperty)
+                {
+                    viewModel.Connect.PollSlowly(!window.IsVisible);
+                }
+            };
+            services.ApplyAutostart();
+            SingleInstance.WhenStartedAgain(() => Dispatcher.UIThread.Post(background.ShowWindow));
             viewModel.PhoneArrived += (_, arrival) =>
             {
-                if (window.IsVisible)
+                if (window.IsVisible || services.Settings.RunInBackground)
                 {
                     new PhoneWindow { DataContext = arrival }.ShowBy(window);
                 }
             };
-            viewModel.ImportStarted += (_, _) => window.ComeForward();
+            viewModel.ImportStarted += (_, _) => background.ShowWindow();
             desktop.Exit += (_, _) => viewModel.Dispose();
             viewModel.Updater.StartHelperAndExit = helper =>
             {

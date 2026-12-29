@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Added
+- **Similar photos** (a button in the Library): finds photos that look nearly the same, such as copies from WhatsApp or
+  several shots of one moment, and shows them side by side. Kadri deletes none of them.
+- **Settings → Automatic → Automatic backup**, once a day or once a week. Off by default.
+- **Settings → Automatic → Keep Kadri running when I close the window:** Kadri stays next to the clock and notices when
+  you plug in a phone. It can also start with Windows. Both are off by default.
+- **Live Photos:** the photo and its short video are one item in the Library, with a *LIVE* mark. Both files are kept and
+  backed up.
+- After an import, Kadri names the photos that could not be copied and says why. The import log lists them too.
+- Tips for a phone that is connected but shows no photos or does not hand them over, such as **Keep Originals** on an iPhone.
+
+### Changed
+- Copying from a phone is faster: Kadri stays connected and goes straight to each photo.
+- Photos that were already imported are recognised when the phone moves them to another folder, as iPhones do after an
+  iOS update.
+- Starting Kadri while it is already open brings its window to the front instead of opening a second one.
+
 ### Fixed
 - Photos on iPhones with a newer iOS are found. They no longer have a `DCIM` folder, so Kadri said "No photos found".
 - A photo or video that the phone refuses to hand over no longer ends the import without a message: it is counted as

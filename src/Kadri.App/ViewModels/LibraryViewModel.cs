@@ -95,6 +95,8 @@ public sealed partial class LibraryViewModel : ViewModelBase
     /// <summary>Asks the view to scroll to a row.</summary>
     public event EventHandler<int>? ScrollTo;
 
+    public Action? GoToSimilar { get; set; }
+
     private LibrarySnapshot Library => _app.Photos.Current;
 
     /// <summary>Lays the photos out if the library changed since this screen was last shown.</summary>
@@ -116,6 +118,9 @@ public sealed partial class LibraryViewModel : ViewModelBase
         Rebuild();
         ScrollTo?.Invoke(this, 0);
     }
+
+    [RelayCommand]
+    private void FindSimilar() => GoToSimilar?.Invoke();
 
     [RelayCommand]
     private void GoToYear(YearViewModel year)

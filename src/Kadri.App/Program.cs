@@ -17,6 +17,11 @@ internal static class Program
             return UpdateHelper.Run(args[1]);
         }
 
+        if (!SingleInstance.TryStart(showOther: !args.Contains(Autostart.BackgroundArgument)))
+        {
+            return 0;
+        }
+
         return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 

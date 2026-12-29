@@ -96,6 +96,21 @@
       </StackPanel>
     </Border>
 
+    <TextBlock Classes="group" Text="{l:T AutomaticHeader}" />
+    <Border Classes="card">
+      <StackPanel>
+        <TextBlock Classes="h3" Text="{l:T AutoBackupTitle}" Margin="0,0,0,4" />
+        <RadioButton GroupName="autobackup" IsChecked="{Binding IsBackupOff}"><TextBlock Text="{l:T AutoBackupOff}" /></RadioButton>
+        <RadioButton GroupName="autobackup" IsChecked="{Binding IsBackupDaily}"><TextBlock Text="{l:T AutoBackupDaily}" /></RadioButton>
+        <RadioButton GroupName="autobackup" IsChecked="{Binding IsBackupWeekly}"><TextBlock Text="{l:T AutoBackupWeekly}" /></RadioButton>
+        <TextBlock Classes="caption" Text="{l:T AutoBackupNote}" Margin="28,2,0,0" />
+        <Border Classes="separator" />
+        <CheckBox IsChecked="{Binding RunInBackground}"><TextBlock Text="{l:T RunInBackground}" /></CheckBox>
+        <TextBlock Classes="caption" Text="{l:T RunInBackgroundNote}" Margin="28,2,0,0" />
+        <CheckBox IsChecked="{Binding StartWithWindows}" IsVisible="{Binding RunInBackground}" Margin="28,4,0,0"><TextBlock Text="{l:T StartWithWindows}" /></CheckBox>
+      </StackPanel>
+    </Border>
+
     <TextBlock Classes="group" Text="{l:T AboutHeader}" />
     <Border Classes="card">
       <StackPanel>

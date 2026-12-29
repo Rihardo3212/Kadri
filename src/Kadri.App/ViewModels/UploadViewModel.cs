@@ -66,6 +66,9 @@ public sealed partial class UploadViewModel : ViewModelBase
     /// <summary>There is somewhere to back up to.</summary>
     public bool IsReady => State == PhotosState.SignedIn || (_app.Settings.DriveMirrorEnabled && DriveHasFolder);
 
+    /// <summary>The last backup got to its end, or the user stopped it: no reason to start again by itself.</summary>
+    public bool IsSettled { get; private set; }
+
     public bool CanBackUp => !IsBusy && (WillUpload || WillCopy);
 
     public string SignInButtonText => State == PhotosState.Expired ? Loc["SignInAgain"] : Loc["SignIn"];
@@ -141,6 +144,7 @@ public sealed partial class UploadViewModel : ViewModelBase
         _photosMessage = null;
         _driveMessage = null;
         _stopped = false;
+        IsSettled = true;
         if (WillUpload)
         {
             await UploadPhotosAsync();
@@ -194,12 +198,14 @@ public sealed partial class UploadViewModel : ViewModelBase
                 var client = new GooglePhotosClient(_app.PhotosHttp, google);
                 var uploader = new PhotosUploader(library, client, _app.Settings.AlbumName, includeFound: _app.Settings.BackUpFoundPhotos);
                 var summary = await uploader.UploadAsync(progress, token);
+                IsSettled &= summary.Problem is null;
                 _photosMessage = summary.Problem is { } problem
                     ? ("UploadDoneProblem", [summary.Uploaded, summary.Failed, summary.Missing, problem])
                     : ("UploadDone", [summary.Uploaded, summary.Failed, summary.Missing]);
             }
             catch (SignInRequiredException)
             {
+                IsSettled = false;
                 State = PhotosState.Expired;
                 _photosMessage = ("SignInExpired", []);
             }
@@ -209,6 +215,7 @@ public sealed partial class UploadViewModel : ViewModelBase
             }
             catch (Exception ex) when (ex is GooglePhotosException or HttpRequestException or IOException)
             {
+                IsSettled = false;
                 _photosMessage = ("UploadFailed", [ex.Message]);
             }
         }, "Uploading");
@@ -227,6 +234,7 @@ public sealed partial class UploadViewModel : ViewModelBase
             try
             {
                 var summary = await new DriveMirror(library, folder, includeFound: _app.Settings.BackUpFoundPhotos).RunAsync(progress, token);
+                IsSettled &= summary.Failed == 0 || summary.Copied > 0; // When all fail, the folder is out of reach.
                 _driveMessage = ("DriveDone", [summary.Copied, summary.AlreadyThere, summary.Failed]);
             }
             catch (OperationCanceledException)
@@ -235,6 +243,7 @@ public sealed partial class UploadViewModel : ViewModelBase
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
             {
+                IsSettled = false;
                 _driveMessage = ("DriveFailed", [ex.Message]);
             }
         }, "Copying");
