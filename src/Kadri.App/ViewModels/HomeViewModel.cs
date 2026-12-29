@@ -90,7 +90,7 @@ public sealed partial class HomeViewModel : ViewModelBase
                 return Loc["NavHome"];
             }
 
-            var total = Library.Photos.Count;
+            var total = Library.Items.Count();
             return total == 0 ? Loc["HomeEmptyTitle"]
                 : Upload.IsBusy ? Loc["HomeBackingUp"]
                 : _onlyHere > 0 ? Loc.Plural("HomeOnlyHere", _onlyHere)
@@ -112,7 +112,7 @@ public sealed partial class HomeViewModel : ViewModelBase
                 return "";
             }
 
-            var total = Library.Photos.Count;
+            var total = Library.Items.Count();
             return total == 0 ? Loc["HomeEmptyText"]
                 : Upload.IsBusy ? Loc["HomeBackingUpText"]
                 : _onlyHere > 0 ? Loc.Plural("HomeOnlyHereText", _onlyHere, total.ToString("N0", Loc.Culture))
@@ -153,12 +153,12 @@ public sealed partial class HomeViewModel : ViewModelBase
         Strip.Clear();
         Memories.Clear();
         // Photos with no second copy anywhere.
-        _onlyHere = Library.Photos.Count(p => !p.InPhotos && !(p.InDrive && _app.Settings.DriveMirrorEnabled));
+        _onlyHere = Library.Items.Count(i => !Library.Whole(i, p => p.InPhotos || (p.InDrive && _app.Settings.DriveMirrorEnabled)));
         _pendingBytes = Library.NotInPhotos.Sum(p => p.File.Size);
         if (_app.Library is { } library)
         {
-            var waiting = Library.NotInPhotos.Select(p => p.File.LibraryPath).ToList();
-            var shown = waiting.Count > 0 ? waiting : [.. Library.Photos.Take(StripLength).Select(p => p.File.LibraryPath)];
+            var waiting = Library.Items.Where(i => !Library.Whole(i, p => p.InPhotos)).Select(p => p.File.LibraryPath).ToList();
+            var shown = waiting.Count > 0 ? waiting : [.. Library.Items.Take(StripLength).Select(p => p.File.LibraryPath)];
             var fits = shown.Count <= StripLength;
             foreach (var path in shown.Take(fits ? StripLength : StripLength - 1))
             {
@@ -201,7 +201,7 @@ public sealed partial class HomeViewModel : ViewModelBase
             return;
         }
 
-        var total = Library.Photos.Count;
+        var total = Library.Items.Count();
         var drive = _app.Settings.DriveMirrorEnabled;
         var path = AppServices.DisplayPath(library.Root);
         Places.Add(new PlaceRow(
@@ -209,7 +209,7 @@ public sealed partial class HomeViewModel : ViewModelBase
             _app.Photos.FreeBytes is { } free ? Loc.Format("PlaceFree", path, Text.Size(free)) : path,
             total.ToString("N0", Loc.Culture), total == 0 ? 0 : 100, true, false, false, true));
 
-        var inPhotos = total - Library.NotInPhotos.Count();
+        var inPhotos = Library.Items.Count(i => Library.Whole(i, p => p.InPhotos));
         var photosDetail = Upload.State switch
         {
             PhotosState.NotSetUp => Loc["PlaceNotSetUp"],
@@ -221,7 +221,7 @@ public sealed partial class HomeViewModel : ViewModelBase
 
         if (drive)
         {
-            var inDrive = total - Library.NotInDrive.Count();
+            var inDrive = Library.Items.Count(i => Library.Whole(i, p => p.InDrive));
             var driveDetail = !Upload.DriveHasFolder ? Loc["PlaceNoFolder"]
                 : Library.LastDriveCopyUtc is { } copy ? Loc.Format("LastCopy", _app.Day(copy)) : Loc["NothingCopied"];
             Places.Add(new PlaceRow("Google Drive", driveDetail, inDrive.ToString("N0", Loc.Culture), Share(inDrive, total), false, false, true, false));

@@ -204,7 +204,7 @@ public sealed class PhoneImporter
                 output.Flush(flushToDisk: true);
                 if (output.Length != file.Size)
                 {
-                    throw new IOException($"{file.Path} was not copied completely.");
+                    throw new IOException("The phone sent only part of the file.");
                 }
             }
 

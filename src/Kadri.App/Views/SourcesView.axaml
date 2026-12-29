@@ -22,6 +22,7 @@
                            VerticalAlignment="Center" IsVisible="{Binding IsCounting}" />
               <TextBlock Grid.Column="1" FontSize="13" Text="{Binding Status}" />
             </Grid>
+            <TextBlock Classes="caption" Text="{Binding Problem}" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <TextBlock Classes="warning" FontSize="12" Text="{l:T CloudHint}" IsVisible="{Binding ShowCloudHint}" Margin="0,4,0,0" />
             <Button Classes="link" FontSize="12" Content="{l:T RemoveFromList}" Command="{Binding RemoveCommand}"
                     IsVisible="{Binding CanRemove}" Margin="0,6,0,0" />
@@ -42,6 +43,18 @@
         <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
       </ItemsControl.ItemsPanel>
     </ItemsControl>
+    <Border Classes="inset" IsVisible="{Binding PhoneTipsTitle, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Grid ColumnDefinitions="Auto,*">
+        <Border Classes="tile small grey" VerticalAlignment="Top" Margin="0,0,12,0">
+          <Path Data="{StaticResource IconInfo}" />
+        </Border>
+        <StackPanel Grid.Column="1" Spacing="6">
+          <TextBlock FontWeight="SemiBold" Text="{Binding PhoneTipsTitle}" />
+          <v:PhoneTips />
+          <TextBlock Classes="muted" FontSize="13" Text="{l:T PhoneTipsRetry}" />
+        </StackPanel>
+      </Grid>
+    </Border>
     <Border Classes="inset" IsVisible="{Binding HasNoPhones}">
       <Grid ColumnDefinitions="Auto,*">
         <Border Classes="tile small grey" VerticalAlignment="Top" Margin="0,0,12,0">

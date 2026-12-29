@@ -47,7 +47,7 @@ public static class Thumbnails
                 {
                     // Windows' preview makers expect a single-threaded apartment.
                     var thread = new Thread(Work) { IsBackground = true, Name = "Previews", Priority = ThreadPriority.BelowNormal };
-                    thread.SetApartmentState(ApartmentState.STA);
+                    thread.TrySetApartmentState(ApartmentState.STA); // False only where there are no apartments: the screenshot tool on Linux.
                     thread.Start();
                 }
             }

@@ -62,6 +62,13 @@ public sealed partial class SourceCardViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     public partial bool ShowCloudHint { get; private set; }
 
+    /// <summary>What Windows or the phone said when it could not be read.</summary>
+    [ObservableProperty]
+    public partial string? Problem { get; private set; }
+
+    /// <summary>A phone that is connected but shows no photos.</summary>
+    public bool NeedsTips => IsPhone && (State == CountState.Failed || (State == CountState.Counted && _total == 0));
+
     public bool IsPhone => Kind == SourceKind.Phone;
 
     public bool IsDrive => Kind == SourceKind.Drive;
@@ -121,7 +128,7 @@ public sealed partial class SourceCardViewModel : ViewModelBase, IDisposable
     /// True for a phone that showed nothing (locked, or "Trust this computer" not tapped yet) or could not be read:
     /// it is asked again on the next device check, so the card updates once the phone is unlocked.
     /// </summary>
-    public bool ShouldRecount => Kind == SourceKind.Phone && !_counting && (State == CountState.Failed || (State == CountState.Counted && _total == 0));
+    public bool ShouldRecount => NeedsTips && !_counting;
 
     /// <summary>Counts photos (or new phone photos) in the background.</summary>
     /// <param name="quiet">Keep showing the last result while counting again.</param>
@@ -152,9 +159,16 @@ public sealed partial class SourceCardViewModel : ViewModelBase, IDisposable
             if (Phone is not null)
             {
                 var scan = await Task.Run(
-                    () => library is null
-                        ? new PhoneScan(Phone, Phone.ListMedia(token), Phone.ListMedia(token))
-                        : new PhoneImporter(new Kadri.Core.Library.LibraryPaths(library)).Scan(Phone, token),
+                    () =>
+                    {
+                        if (library is not null)
+                        {
+                            return new PhoneImporter(new Kadri.Core.Library.LibraryPaths(library)).Scan(Phone, token);
+                        }
+
+                        var files = Phone.ListMedia(token);
+                        return new PhoneScan(Phone, files, files);
+                    },
                     token);
                 _total = scan.AllFiles.Count;
                 _count = scan.NewFiles.Count;
@@ -174,6 +188,7 @@ public sealed partial class SourceCardViewModel : ViewModelBase, IDisposable
                     token);
             }
 
+            Problem = null;
             State = CountState.Counted;
             OnPropertyChanged(nameof(Status));
         }
@@ -182,6 +197,7 @@ public sealed partial class SourceCardViewModel : ViewModelBase, IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            Problem = ex.Message;
             State = CountState.Failed;
         }
         finally

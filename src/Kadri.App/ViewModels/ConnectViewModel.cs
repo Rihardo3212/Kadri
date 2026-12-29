@@ -26,6 +26,7 @@ public sealed partial class ConnectViewModel : ViewModelBase, IDisposable
         Phones.CollectionChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(HasNoPhones));
+            OnPropertyChanged(nameof(PhoneTipsTitle));
             PhonesChanged?.Invoke(this, EventArgs.Empty);
         };
         Drives.CollectionChanged += (_, _) => OnPropertyChanged(nameof(HasNoDrives));
@@ -51,6 +52,9 @@ public sealed partial class ConnectViewModel : ViewModelBase, IDisposable
     public IReadOnlyList<SourceCardViewModel> SelectedCards => [.. AllCards.Where(c => c.IsSelected && c.State != CountState.Missing)];
 
     public bool HasNoPhones => Phones.Count == 0;
+
+    /// <summary>"Anna's iPhone is connected, but Kadri can't see its photos", or null when all phones are fine.</summary>
+    public string? PhoneTipsTitle => Phones.FirstOrDefault(p => p.NeedsTips) is { } phone ? Loc.Format("PhoneTipsTitle", phone.Title) : null;
 
     public bool HasNoDrives => Drives.Count == 0;
 
@@ -226,6 +230,7 @@ public sealed partial class ConnectViewModel : ViewModelBase, IDisposable
                 return;
             }
 
+            OnPropertyChanged(nameof(PhoneTipsTitle));
             PhonesChanged?.Invoke(this, EventArgs.Empty);
             if (card.State == CountState.Counted && card.NewCount > 0 && !card.IsAnnounced && !NeedsLibrary)
             {

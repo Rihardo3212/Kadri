@@ -7,7 +7,8 @@ namespace Kadri.App.ViewModels;
 public readonly record struct PhotoCell(int Column, int Row, int Columns = 1, int Rows = 1);
 
 /// <summary>A photo on the wall.</summary>
-public sealed record PhotoTile(LibraryPhoto Photo, string FullPath, bool ShowNotBackedUp)
+/// <param name="LiveVideoPath">The short video of a Live Photo.</param>
+public sealed record PhotoTile(LibraryPhoto Photo, string FullPath, bool ShowNotBackedUp, string? LiveVideoPath = null)
 {
     public string Name => Path.GetFileName(FullPath);
 }

@@ -13,7 +13,7 @@ public sealed class WpdPhone : IPhone, IDisposable
     // Folders with photos and videos on Android (PLAN.md 5.1). Android\data and Android\obb are never entered.
     private static readonly string[] AndroidFolders = ["DCIM", "Pictures", "Movies", @"Android\media"];
 
-    private readonly MediaDevice _device;
+    private MediaDevice _device;
     private readonly Lock _lock = new();
 
     /// <summary>
@@ -23,6 +23,7 @@ public sealed class WpdPhone : IPhone, IDisposable
     /// </summary>
     private readonly Dictionary<string, MediaFileInfo> _found = new(StringComparer.Ordinal);
     private int _sessions;
+    private bool _isStuck;
     private int _failuresInARow;
 
     private WpdPhone(MediaDevice device, string id, string name, bool isApple)
@@ -97,21 +98,18 @@ public sealed class WpdPhone : IPhone, IDisposable
     {
         try
         {
-            var devices = MediaDeviceManager.Instance.GetDevices()?.ToList() ?? [];
-            WpdPhone? phone = null;
-            foreach (var device in devices)
+            if (Find(deviceId) is not { } device)
             {
-                if (phone is null && device.DeviceId == deviceId && TryOpen(device) is { } opened)
-                {
-                    phone = opened;
-                }
-                else
-                {
-                    device.Dispose();
-                }
+                return null;
             }
 
-            return phone;
+            if (TryOpen(device) is { } phone)
+            {
+                return phone;
+            }
+
+            device.Dispose();
+            return null;
         }
         catch (Exception ex) when (DeviceErrors.IsDeviceError(ex))
         {
@@ -194,6 +192,24 @@ public sealed class WpdPhone : IPhone, IDisposable
 
     public void Dispose() => _device.Dispose();
 
+    private static MediaDevice? Find(string deviceId)
+    {
+        MediaDevice? found = null;
+        foreach (var device in MediaDeviceManager.Instance.GetDevices()?.ToList() ?? [])
+        {
+            if (found is null && device.DeviceId == deviceId)
+            {
+                found = device;
+            }
+            else
+            {
+                device.Dispose();
+            }
+        }
+
+        return found;
+    }
+
     private static WpdPhone? TryOpen(MediaDevice device)
     {
         try
@@ -260,11 +276,7 @@ public sealed class WpdPhone : IPhone, IDisposable
             {
                 var result = DeviceErrors.Wrap(Name, () =>
                 {
-                    if (!_device.IsConnected)
-                    {
-                        _device.Connect(MediaDeviceAccess.GenericRead, MediaDeviceShare.Read, false);
-                    }
-
+                    Connect();
                     return action();
                 });
                 worked = true;
@@ -282,10 +294,35 @@ public sealed class WpdPhone : IPhone, IDisposable
         }
     }
 
+    private void Connect()
+    {
+        if (_isStuck)
+        {
+            var fresh = Find(DeviceId) ?? throw new IOException($"{Name}: not connected.");
+            var old = _device;
+            _device = fresh;
+            _isStuck = false;
+            try
+            {
+                old.Dispose();
+            }
+            catch (Exception ex) when (DeviceErrors.IsDeviceError(ex))
+            {
+            }
+        }
+
+        if (!_device.IsConnected)
+        {
+            _device.Connect(MediaDeviceAccess.GenericRead, MediaDeviceShare.Read, false);
+        }
+    }
+
     private void LetGo()
     {
         _found.Clear();
         Disconnect(_device);
+        // After an error the library can fail to disconnect and then never connects again, so the next try needs a new object.
+        _isStuck = _device.IsConnected;
     }
 
     private void EndSession()

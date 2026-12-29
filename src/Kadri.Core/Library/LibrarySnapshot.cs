@@ -38,10 +38,15 @@ public sealed partial record LibraryPhoto(IndexedFile File, bool InPhotos, bool 
 /// </summary>
 public sealed class LibrarySnapshot
 {
+    private readonly Dictionary<string, LibraryPhoto> _liveVideos;
+    private readonly HashSet<string> _partOfLivePhoto;
+
     private LibrarySnapshot(IReadOnlyList<LibraryPhoto> photos, IReadOnlyList<LibraryPhoto> found)
     {
         Photos = photos;
         Found = found;
+        _liveVideos = LivePhotos.Pair(photos).Concat(LivePhotos.Pair(found)).ToDictionary(StringComparer.Ordinal);
+        _partOfLivePhoto = _liveVideos.Values.Select(v => v.File.Fingerprint).ToHashSet(StringComparer.Ordinal);
     }
 
     public static LibrarySnapshot Empty { get; } = new([], []);
@@ -51,6 +56,9 @@ public sealed class LibrarySnapshot
 
     /// <summary>Files that were in the folder already and are not backed up, unless the user asked for them to be included.</summary>
     public IReadOnlyList<LibraryPhoto> Found { get; }
+
+    /// <summary><see cref="Photos"/> as people count them: a Live Photo is one, not a photo and a video.</summary>
+    public IEnumerable<LibraryPhoto> Items => Photos.Where(p => !IsPartOfLivePhoto(p));
 
     public DateTime? LastPhotosUploadUtc { get; private init; }
 
@@ -64,6 +72,15 @@ public sealed class LibrarySnapshot
     public IEnumerable<LibraryPhoto> NotInDrive => Photos.Where(p => !p.InDrive);
 
     public IEnumerable<LibraryPhoto> NeedsDate => Photos.Where(p => p.NeedsDate);
+
+    /// <summary>The short video of a Live Photo, or null when <paramref name="photo"/> is none.</summary>
+    public LibraryPhoto? LiveVideoOf(LibraryPhoto photo) => _liveVideos.GetValueOrDefault(photo.File.Fingerprint);
+
+    /// <summary>True when <paramref name="test"/> holds for the photo and, for a Live Photo, for its video too.</summary>
+    public bool Whole(LibraryPhoto photo, Func<LibraryPhoto, bool> test) => test(photo) && (LiveVideoOf(photo) is not { } video || test(video));
+
+    /// <summary>True for the video of a Live Photo: it is shown with its photo and not by itself.</summary>
+    public bool IsPartOfLivePhoto(LibraryPhoto video) => _partOfLivePhoto.Contains(video.File.Fingerprint);
 
     /// <param name="includeFound">Treat files that are <see cref="LibraryIndex.FoundInLibrary"/> like all others.</param>
     public static LibrarySnapshot Load(LibraryPaths library, bool includeFound)

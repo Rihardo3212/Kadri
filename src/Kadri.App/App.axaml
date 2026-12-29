@@ -463,6 +463,19 @@
       <Setter Property="VerticalAlignment" Value="Bottom" />
       <Setter Property="Margin" Value="8" />
     </Style>
+    <Style Selector="Border.live">
+      <Setter Property="Background" Value="#CC1D1B19" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="6,2" />
+      <Setter Property="Margin" Value="8" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Border.live > TextBlock">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
     <Style Selector="Path.icon, Border.notBackedUp > Path">
       <Setter Property="Width" Value="24" />
       <Setter Property="Height" Value="24" />

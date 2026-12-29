@@ -753,4 +753,40 @@
   <data name="AlwaysImport" xml:space="preserve">
     <value>Always import from this phone</value>
   </data>
+  <data name="PhoneTipsTitle" xml:space="preserve">
+    <value>{0} is connected, but Kadri can't see its photos</value>
+  </data>
+  <data name="PhoneTipUnlock" xml:space="preserve">
+    <value>Unlock the phone and keep it unlocked while Kadri copies.</value>
+  </data>
+  <data name="PhoneTipTrust" xml:space="preserve">
+    <value>If the phone asks, tap “Trust” or “Allow”. Then unplug it and plug it in again.</value>
+  </data>
+  <data name="PhoneTipOriginals" xml:space="preserve">
+    <value>iPhone: open Settings, Apps, Photos (on older iPhones Settings, Photos). Under “Transfer to Mac or PC” choose “Keep Originals”.</value>
+  </data>
+  <data name="PhoneTipsRetry" xml:space="preserve">
+    <value>Kadri looks again by itself every few seconds.</value>
+  </data>
+  <data name="PhoneTipsAfter" xml:space="preserve">
+    <value>If the phone keeps doing this:</value>
+  </data>
+  <data name="FailedTitle" xml:space="preserve">
+    <value>These could not be copied:</value>
+  </data>
+  <data name="FailedMore.One" xml:space="preserve">
+    <value>And {0} more, see the log.</value>
+  </data>
+  <data name="FailedMore.Other" xml:space="preserve">
+    <value>And {0} more, see the log.</value>
+  </data>
+  <data name="FailedRetry" xml:space="preserve">
+    <value>Kadri tries them again at the next import.</value>
+  </data>
+  <data name="LivePhoto" xml:space="preserve">
+    <value>Live Photo</value>
+  </data>
+  <data name="PlayVideo" xml:space="preserve">
+    <value>Play the video</value>
+  </data>
 </root>

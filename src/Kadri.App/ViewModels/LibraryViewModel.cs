@@ -85,7 +85,7 @@ public sealed partial class LibraryViewModel : ViewModelBase
                 return "";
             }
 
-            var count = Loc.Plural("PhotosAndVideos", Library.Photos.Count);
+            var count = Loc.Plural("PhotosAndVideos", Library.Items.Count());
             return Library.Photos.LastOrDefault(p => p.Date is not null)?.Date is { } first
                 ? Loc.Format("LibrarySince", count, first.Year.ToString(System.Globalization.CultureInfo.InvariantCulture))
                 : count;
@@ -151,18 +151,25 @@ public sealed partial class LibraryViewModel : ViewModelBase
         }
     }
 
+    /// <summary>A Live Photo is backed up when both its files are.</summary>
+    private bool IsInPhotos(LibraryPhoto photo) => Library.Whole(photo, p => p.InPhotos);
+
     private void Rebuild()
     {
         _stale = false;
         var photos = Filter switch
         {
             LibraryFilter.Videos => Library.Photos.Where(p => p.IsVideo),
-            LibraryFilter.NotBackedUp => Library.NotInPhotos,
+            LibraryFilter.NotBackedUp => Library.Photos.Where(p => !IsInPhotos(p)),
             LibraryFilter.Found => Library.Found,
             _ => Library.Photos,
         };
         var (rows, years) = _app.Library is { } library
-            ? Timeline.Build(photos.Select(p => new PhotoTile(p, library.ToFull(p.File.LibraryPath), !IsFound && !p.InPhotos)))
+            ? Timeline.Build(photos.Where(p => !Library.IsPartOfLivePhoto(p)).Select(p => new PhotoTile(
+                p,
+                library.ToFull(p.File.LibraryPath),
+                !IsFound && !IsInPhotos(p),
+                Library.LiveVideoOf(p) is { } video ? library.ToFull(video.File.LibraryPath) : null)))
             : ([], []);
         Rows = rows;
 

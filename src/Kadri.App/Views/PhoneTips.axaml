@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:Kadri.App.Localization"
+             x:Class="Kadri.App.Views.PhoneTips">
+  <!-- For a phone that is connected but does not hand over its photos. -->
+  <StackPanel Spacing="6">
+    <TextBlock FontSize="13" Text="{l:T PhoneTipUnlock}" />
+    <TextBlock FontSize="13" Text="{l:T PhoneTipTrust}" />
+    <TextBlock FontSize="13" Text="{l:T PhoneTipOriginals}" />
+    <TextBlock FontSize="13" Text="{l:T PhoneHelpAndroid}" />
+  </StackPanel>
+</UserControl>

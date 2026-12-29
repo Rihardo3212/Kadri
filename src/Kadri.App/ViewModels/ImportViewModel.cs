@@ -61,6 +61,9 @@ public sealed partial class SourceProgressViewModel(string name, SourceKind kind
 /// <summary>One bar of the "added by year" chart.</summary>
 public sealed record YearBar(string Year, int Count, double Height);
 
+/// <summary>A photo that could not be copied, on the summary.</summary>
+public sealed record FailedFile(string Name, string Reason);
+
 /// <summary>
 /// The Import screen (PLAN.md section 2): choose what to import, then progress with the photos as they arrive, then a
 /// summary.
@@ -69,6 +72,7 @@ public sealed partial class ImportViewModel : ViewModelBase
 {
     private const double MaxBarHeight = 120;
     private const int LatestCount = 10;
+    private const int FailedShown = 5;
     private readonly AppServices _app;
     private readonly Lock _arrivedLock = new();
     private readonly List<string> _arrived = [];
@@ -100,6 +104,9 @@ public sealed partial class ImportViewModel : ViewModelBase
     public ObservableCollection<YearBar> YearBars { get; } = [];
 
     public ObservableCollection<string> Problems { get; } = [];
+
+    /// <summary>The first photos that could not be copied; the log has them all.</summary>
+    public ObservableCollection<FailedFile> FailedFiles { get; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanImport), nameof(IsChoosing), nameof(Title), nameof(Subtitle))]
@@ -178,6 +185,17 @@ public sealed partial class ImportViewModel : ViewModelBase
     public bool HasYearBars => YearBars.Count > 0;
 
     public bool HasProblems => Problems.Count > 0;
+
+    public bool HasFailedFiles => FailedFiles.Count > 0;
+
+    public string? FailedMore => _summary is { } s && s.Failed > FailedFiles.Count ? Loc.Plural("FailedMore", s.Failed - FailedFiles.Count) : null;
+
+    /// <summary>A phone did not hand over its photos, so say what usually helps.</summary>
+    public bool ShowPhoneTips =>
+        _summary is { } s
+        && (s.Failures.Any(f => f.IsOnPhone)
+            || s.Problems.Any(p => p.Kind == ImportProblemKind.PhoneNotResponding)
+            || s.Problems.Any(p => p.Kind == ImportProblemKind.SourceUnreadable && Rows.Any(r => r.IsPhone && r.Name == p.SourceName)));
 
     public string Added => (_summary?.Added ?? 0).ToString("N0", Loc.Culture);
 
@@ -377,6 +395,7 @@ public sealed partial class ImportViewModel : ViewModelBase
         Latest.Clear();
         YearBars.Clear();
         Problems.Clear();
+        FailedFiles.Clear();
     }
 
     /// <summary>Called on the import's own thread.</summary>
@@ -437,6 +456,11 @@ public sealed partial class ImportViewModel : ViewModelBase
     private void ShowSummary(ImportSummary summary)
     {
         _summary = summary;
+        foreach (var failure in summary.Failures.Take(FailedShown))
+        {
+            FailedFiles.Add(new FailedFile(failure.FileName, failure.Reason));
+        }
+
         YearBars.Clear();
         var max = Math.Max(1, summary.AddedPerYear.Values.DefaultIfEmpty(0).Max());
         foreach (var (year, count) in summary.AddedPerYear.OrderBy(p => p.Key))

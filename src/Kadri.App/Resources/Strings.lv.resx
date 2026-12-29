@@ -753,4 +753,40 @@
   <data name="AlwaysImport" xml:space="preserve">
     <value>Vienmēr importēt no šī telefona</value>
   </data>
+  <data name="PhoneTipsTitle" xml:space="preserve">
+    <value>{0} ir pievienots, bet Kadri neredz tā fotogrāfijas</value>
+  </data>
+  <data name="PhoneTipUnlock" xml:space="preserve">
+    <value>Atbloķējiet telefonu un neļaujiet tam aizslēgties, kamēr Kadri kopē.</value>
+  </data>
+  <data name="PhoneTipTrust" xml:space="preserve">
+    <value>Ja telefons jautā, pieskarieties “Uzticēties” vai “Atļaut”. Pēc tam atvienojiet to un pievienojiet vēlreiz.</value>
+  </data>
+  <data name="PhoneTipOriginals" xml:space="preserve">
+    <value>iPhone: atveriet Settings, Apps, Photos (vecākos iPhone Settings, Photos). Pie “Transfer to Mac or PC” izvēlieties “Keep Originals”.</value>
+  </data>
+  <data name="PhoneTipsRetry" xml:space="preserve">
+    <value>Kadri ik pēc dažām sekundēm pārbauda vēlreiz.</value>
+  </data>
+  <data name="PhoneTipsAfter" xml:space="preserve">
+    <value>Ja ar telefonu tas atkārtojas:</value>
+  </data>
+  <data name="FailedTitle" xml:space="preserve">
+    <value>Šīs neizdevās nokopēt:</value>
+  </data>
+  <data name="FailedMore.One" xml:space="preserve">
+    <value>Un vēl {0}, skatiet žurnālu.</value>
+  </data>
+  <data name="FailedMore.Other" xml:space="preserve">
+    <value>Un vēl {0}, skatiet žurnālu.</value>
+  </data>
+  <data name="FailedRetry" xml:space="preserve">
+    <value>Nākamajā importēšanas reizē Kadri mēģinās vēlreiz.</value>
+  </data>
+  <data name="LivePhoto" xml:space="preserve">
+    <value>Live Photo</value>
+  </data>
+  <data name="PlayVideo" xml:space="preserve">
+    <value>Atskaņot video</value>
+  </data>
 </root>

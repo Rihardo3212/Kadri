@@ -75,14 +75,29 @@ public sealed class PhotoBandPanel : Panel
             content.Children.Add(mark);
         }
 
+        if (tile.LiveVideoPath is not null)
+        {
+            var live = new Border { Child = new TextBlock { Text = "LIVE" }, IsHitTestVisible = false };
+            live.Classes.Add("live");
+            content.Children.Add(live);
+        }
+
         var button = new Button { Content = content };
         button.Classes.Add("photo");
-        AutomationProperties.SetName(button, tile.ShowNotBackedUp ? $"{tile.Name}, {loc["NotBackedUpYet"]}" : tile.Name);
-        ToolTip.SetTip(button, tile.ShowNotBackedUp ? $"{tile.Name}\n{loc["NotBackedUpYet"]}" : tile.Name);
+        string?[] about = [tile.Name, tile.LiveVideoPath is null ? null : loc["LivePhoto"], tile.ShowNotBackedUp ? loc["NotBackedUpYet"] : null];
+        AutomationProperties.SetName(button, string.Join(", ", about.OfType<string>()));
+        ToolTip.SetTip(button, string.Join('\n', about.OfType<string>()));
         button.Click += (_, _) => Shell.Open(tile.FullPath);
         var show = new MenuItem { Header = loc["ShowInFolder"] };
         show.Click += (_, _) => Shell.ShowInFolder(tile.FullPath);
         button.ContextMenu = new ContextMenu { Items = { show } };
+        if (tile.LiveVideoPath is { } video)
+        {
+            var play = new MenuItem { Header = loc["PlayVideo"] };
+            play.Click += (_, _) => Shell.Open(video);
+            button.ContextMenu.Items.Insert(0, play);
+        }
+
         return button;
     }
 

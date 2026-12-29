@@ -157,6 +157,31 @@
         </StackPanel>
       </Border>
 
+      <Border Classes="card" IsVisible="{Binding HasFailedFiles}">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="h3" Text="{l:T FailedTitle}" />
+          <ItemsControl ItemsSource="{Binding FailedFiles}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FailedFile">
+                <StackPanel Margin="0,4">
+                  <TextBlock Text="{Binding Name}" />
+                  <TextBlock Classes="caption" Text="{Binding Reason}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="muted" Text="{Binding FailedMore}" IsVisible="{Binding FailedMore, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock Classes="muted" Text="{l:T FailedRetry}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="inset" IsVisible="{Binding ShowPhoneTips}">
+        <StackPanel Spacing="6">
+          <TextBlock FontWeight="SemiBold" Text="{l:T PhoneTipsAfter}" />
+          <v:PhoneTips />
+        </StackPanel>
+      </Border>
+
       <TextBlock Classes="muted" Text="{l:T NoDateHint}" IsVisible="{Binding HasNoDateFiles}" Margin="4,6,0,0" />
       <WrapPanel Margin="0,6,0,0">
         <Button Classes="accent" Content="{l:T NextBackUp}" Command="{Binding NextCommand}" Margin="0,0,8,8" />

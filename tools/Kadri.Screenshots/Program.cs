@@ -189,6 +189,11 @@ internal static class Program
             var pixel = new DemoPhone("Pixel 8", 84);
             var iphone = new DemoPhone("Anna's iPhone", 0);
             MakeDemoLibrary(library, laptop, pixel, iphone, withFound: check);
+            if (check)
+            {
+                pixel.BreakFirst(10); // To see the list of photos that could not be copied.
+            }
+
             var store = new SettingsStore(Path.Combine(temp, "settings.json"));
             store.Save(new AppSettings
             {
@@ -377,6 +382,11 @@ internal static class Program
             // Files that were in the library folder already.
             TestFiles.Write(library, "IMG_20180505_120000.jpg", DemoPictures.Jpeg("beach", null, 9100));
             TestFiles.Write(library, "IMG_20180506_120000.jpg", DemoPictures.Jpeg("city", null, 9101));
+
+            // A Live Photo.
+            var taken = Today.AddMinutes(-150);
+            TestFiles.Write(camera, "IMG_0001.jpg", DemoPictures.Jpeg("dog", taken, 9102));
+            TestFiles.Write(camera, "IMG_0001.mov", TestFiles.QuickTime(TestFiles.SecondsSince1904(taken.ToUniversalTime()), "qt  "));
         }
 
         new Importer(library).Import([new Kadri.Core.Import.ImportSource(camera, "Pixel 8"), new Kadri.Core.Import.ImportSource(laptop, "Old laptop")]);
@@ -417,6 +427,11 @@ internal static class Program
             }
         }
 
+        private readonly HashSet<string> _broken = [];
+
+        /// <summary>Every other of the first files can't be copied.</summary>
+        public void BreakFirst(int count) => _broken.UnionWith(_files.Keys.Where((_, i) => i % 2 == 0).Take(count));
+
         public string Id => "demo-" + Name;
 
         public string Name { get; }
@@ -424,8 +439,15 @@ internal static class Program
         public IReadOnlyList<PhoneFile> ListMedia(CancellationToken cancellationToken) =>
             [.. _files.Select(f => new PhoneFile(f.Key, f.Value.Length))];
 
-        public void Download(PhoneFile file, Stream destination, CancellationToken cancellationToken) =>
+        public void Download(PhoneFile file, Stream destination, CancellationToken cancellationToken)
+        {
+            if (_broken.Contains(file.Path))
+            {
+                throw new IOException($"{Name}: Element not found. (0x80070490)");
+            }
+
             destination.Write(_files[file.Path]);
+        }
 
         public bool TryDownloadThumbnail(PhoneFile file, Stream destination, CancellationToken cancellationToken)
         {

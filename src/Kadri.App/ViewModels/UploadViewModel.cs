@@ -126,8 +126,8 @@ public sealed partial class UploadViewModel : ViewModelBase
     private void UpdateCounts()
     {
         var library = _app.Photos.Current;
-        _pendingPhotos = library.NotInPhotos.Count();
-        _pendingDrive = library.NotInDrive.Count();
+        _pendingPhotos = library.Items.Count(i => !library.Whole(i, p => p.InPhotos));
+        _pendingDrive = library.Items.Count(i => !library.Whole(i, p => p.InDrive));
         _found = library.Found.Count;
         BackUpCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(string.Empty);
