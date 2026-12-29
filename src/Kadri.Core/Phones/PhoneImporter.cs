@@ -28,21 +28,21 @@ public sealed record PhoneScan(IPhone Phone, IReadOnlyList<PhoneFile> AllFiles, 
 /// <summary>A phone whose new files are in staging, ready for the <see cref="Importer"/>.</summary>
 public sealed class StagedPhone
 {
-    internal StagedPhone(IPhone phone, ImportSource source, Dictionary<string, PhoneFile> byStagingPath, int downloadFailed, ImportProblem? problem)
+    internal StagedPhone(IPhone phone, ImportSource source, Dictionary<string, PhoneFile> byStagingPath, IReadOnlyList<ImportFailure> failures, ImportProblem? problem)
     {
         Problem = problem;
         Phone = phone;
         Source = source;
         ByStagingPath = byStagingPath;
-        DownloadFailed = downloadFailed;
+        Failures = failures;
     }
 
     public IPhone Phone { get; }
 
     public ImportSource Source { get; }
 
-    /// <summary>Files that could not be copied from the phone.</summary>
-    public int DownloadFailed { get; }
+    /// <summary>Files that could not be copied from the phone, and why.</summary>
+    public IReadOnlyList<ImportFailure> Failures { get; }
 
     /// <summary>Why copying ended early, or null. The files copied before that are in staging and can be imported.</summary>
     public ImportProblem? Problem { get; }
@@ -77,9 +77,37 @@ public sealed class PhoneImporter
     {
         var all = phone.ListMedia(cancellationToken).Where(f => MediaTypes.IsMedia(f.Path)).ToList();
         using var index = LibraryIndex.Open(_library);
-        var fresh = all.Where(f => !index.IsPhoneFileImported(phone.Id, f.Path, f.Size)).ToList();
-        return new PhoneScan(phone, all, fresh);
+        return new PhoneScan(phone, all, NotImported(all, index.ImportedPhoneFiles(phone.Id)));
     }
+
+    /// <summary>
+    /// Leaves out the files that were imported before. An iOS update can move every photo to another folder, so a file
+    /// with the name and size of an imported one counts as that one, but only when that one is no longer in its old place:
+    /// two photos on the phone may share a name, and then both are wanted.
+    /// </summary>
+    internal static IReadOnlyList<PhoneFile> NotImported(IReadOnlyList<PhoneFile> all, IReadOnlyList<PhoneFile> imported)
+    {
+        var known = imported.ToHashSet();
+        var here = all.ToHashSet();
+        var moved = imported.Where(f => !here.Contains(f)).GroupBy(NameAndSize).ToDictionary(g => g.Key, g => g.Count());
+        var fresh = new List<PhoneFile>();
+        foreach (var file in all.Where(f => !known.Contains(f)))
+        {
+            var key = NameAndSize(file);
+            if (moved.GetValueOrDefault(key) is > 0 and var left)
+            {
+                moved[key] = left - 1;
+            }
+            else
+            {
+                fresh.Add(file);
+            }
+        }
+
+        return fresh;
+    }
+
+    private static (string Name, long Size) NameAndSize(PhoneFile file) => (file.Name.ToUpperInvariant(), file.Size);
 
     /// <summary><c>_kadri\staging\Anna's iPhone (1a2b3c)</c>: the name plus a short hash of the id, so two phones with the same name stay apart.</summary>
     public string StagingFolderFor(IPhone phone)
@@ -107,10 +135,10 @@ public sealed class PhoneImporter
         if (needed > 0 && FreeSpace(_library.Root) is { } free && needed + SpareBytes > free)
         {
             var problem = new ImportProblem(phone.Name, ImportProblemKind.NotEnoughSpace, "Not enough free space for the new photos.", needed, free);
-            return new StagedPhone(phone, source, map, 0, problem);
+            return new StagedPhone(phone, source, map, [], problem);
         }
 
-        var failed = 0;
+        var failures = new List<ImportFailure>();
         var failedInARow = 0;
         for (var i = 0; i < scan.NewFiles.Count; i++)
         {
@@ -124,22 +152,22 @@ public sealed class PhoneImporter
             }
             catch (IOException ex) when (DiskSpace.IsFull(ex))
             {
-                return new StagedPhone(phone, source, map, failed, new ImportProblem(_library.Root, ImportProblemKind.DiskFull, ex.Message));
+                return new StagedPhone(phone, source, map, failures, new ImportProblem(_library.Root, ImportProblemKind.DiskFull, ex.Message));
             }
             catch (IOException ex) when (!cancellationToken.IsCancellationRequested)
             {
-                failed++;
+                failures.Add(new ImportFailure(phone.Name, file.Path, ex.Message, IsOnPhone: true));
                 if (++failedInARow >= GiveUpAfterFailuresInARow)
                 {
                     // Unplugged or asleep, so these files are not to blame: they are tried again next time.
-                    failed -= failedInARow;
-                    return new StagedPhone(phone, source, map, failed, new ImportProblem(phone.Name, ImportProblemKind.PhoneNotResponding, ex.Message));
+                    failures.RemoveRange(failures.Count - failedInARow, failedInARow);
+                    return new StagedPhone(phone, source, map, failures, new ImportProblem(phone.Name, ImportProblemKind.PhoneNotResponding, ex.Message));
                 }
             }
         }
 
         progress?.Report(new ImportProgress(phone.Name, ImportStage.Downloading, scan.NewFiles.Count, scan.NewFiles.Count, null));
-        return new StagedPhone(phone, source, map, failed, null);
+        return new StagedPhone(phone, source, map, failures, null);
     }
 
     /// <summary>Remembers files that are now in the library, so they are not copied again.</summary>

@@ -53,6 +53,7 @@ public sealed class ImportSummary
 {
     private readonly Dictionary<int, int> _addedPerYear = [];
     private readonly List<ImportProblem> _problems = [];
+    private readonly List<ImportFailure> _failures = [];
 
     public int Added { get; internal set; }
 
@@ -61,7 +62,10 @@ public sealed class ImportSummary
     /// <summary>Added files that went to <c>_No date</c>.</summary>
     public int NoDate { get; internal set; }
 
-    public int Failed { get; internal set; }
+    public int Failed => _failures.Count;
+
+    /// <summary>Files that could not be copied, and why.</summary>
+    public IReadOnlyList<ImportFailure> Failures => _failures;
 
     /// <summary>Added files per year, for the bar chart.</summary>
     public IReadOnlyDictionary<int, int> AddedPerYear => _addedPerYear;
@@ -84,7 +88,18 @@ public sealed class ImportSummary
         }
     }
 
+    internal void AddFailure(ImportFailure failure) => _failures.Add(failure);
+
     internal void AddProblem(ImportProblem problem) => _problems.Add(problem);
+}
+
+/// <summary>A file that could not be copied.</summary>
+/// <param name="Path">The file in the source, or on the phone.</param>
+/// <param name="Reason">What Windows or the phone said.</param>
+/// <param name="IsOnPhone">The phone did not hand the file over.</param>
+public sealed record ImportFailure(string SourceName, string Path, string Reason, bool IsOnPhone = false)
+{
+    public string FileName => Path[(Path.LastIndexOfAny(['\\', '/']) + 1)..];
 }
 
 /// <param name="SourcePath">The file in the source (for a phone: its copy in staging).</param>

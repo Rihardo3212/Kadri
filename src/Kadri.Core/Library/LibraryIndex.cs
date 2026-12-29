@@ -1,5 +1,6 @@
 using System.Globalization;
 using Kadri.Core.Dates;
+using Kadri.Core.Phones;
 using Microsoft.Data.Sqlite;
 
 namespace Kadri.Core.Library;
@@ -222,15 +223,18 @@ public sealed class LibraryIndex : IDisposable
         return (long)cmd.ExecuteScalar()!;
     }
 
-    /// <summary>True when this file on this phone was imported before (PLAN.md 5.2).</summary>
-    public bool IsPhoneFileImported(string deviceId, string objectPath, long size)
+    /// <summary>The files on this phone that were imported before (PLAN.md 5.2), where they were on the phone at the time.</summary>
+    public IReadOnlyList<PhoneFile> ImportedPhoneFiles(string deviceId)
     {
-        using var cmd = Command(
-            "SELECT 1 FROM phone_imports WHERE device_id = $dev AND object_path = $obj AND size = $size",
-            ("$dev", deviceId),
-            ("$obj", objectPath),
-            ("$size", size));
-        return cmd.ExecuteScalar() is not null;
+        using var cmd = Command("SELECT object_path, size FROM phone_imports WHERE device_id = $dev", ("$dev", deviceId));
+        using var reader = cmd.ExecuteReader();
+        var files = new List<PhoneFile>();
+        while (reader.Read())
+        {
+            files.Add(new PhoneFile(reader.GetString(0), reader.GetInt64(1)));
+        }
+
+        return files;
     }
 
     public void AddPhoneImport(string deviceId, string objectPath, long size, DateTime importedAtUtc)

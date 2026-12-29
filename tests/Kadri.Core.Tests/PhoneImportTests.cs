@@ -169,6 +169,77 @@ public sealed class PhoneImportTests : IDisposable
     }
 
     [Fact]
+    public void A_failed_photo_is_named_with_the_reason_in_the_summary_and_the_log()
+    {
+        var phone = IPhoneWithThreePhotos();
+        phone.Broken.Add(@"\Internal Storage\DCIM\100APPLE\IMG_0002.JPG");
+
+        var summary = NewJob().Run([], [phone]);
+
+        var failure = Assert.Single(summary.Failures);
+        Assert.Equal(("Anna's iPhone", "IMG_0002.JPG", "The device stopped responding.", true), (failure.SourceName, failure.FileName, failure.Reason, failure.IsOnPhone));
+        Assert.Contains(File.ReadAllLines(summary.LogPath), l => l.Contains("IMG_0002.JPG", StringComparison.Ordinal) && l.EndsWith("Failed,The device stopped responding.", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_phone_that_stops_responding_is_in_the_log()
+    {
+        var phone = new FakePhone("p", "Phone");
+        for (var i = 0; i < 6; i++)
+        {
+            phone.Add($@"\DCIM\IMG_{i}.JPG", TestFiles.Jpeg(seed: i));
+            phone.Broken.Add($@"\DCIM\IMG_{i}.JPG");
+        }
+
+        var summary = NewJob().Run([], [phone]);
+
+        Assert.Contains(File.ReadAllLines(summary.LogPath), l => l.EndsWith("SourceFailed,The device stopped responding.", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Photos_that_an_iOS_update_moved_to_other_folders_are_not_new()
+    {
+        var phone = IPhoneWithThreePhotos();
+        NewJob().Run([], [phone]);
+        File.Delete(Path.Combine(LibraryRoot, "2019", "2019-07", "IMG_0001.JPG")); // Taken out of the library on purpose.
+        phone.Downloaded.Clear();
+
+        phone.MoveFolder(@"\Internal Storage\DCIM\100APPLE", @"\Internal Storage\202401_a");
+        phone.Add(@"\Internal Storage\202401_a\IMG_0004.JPG", TestFiles.Jpeg(original: "2024:01:03 04:05:06", seed: 4));
+        var summary = NewJob().Run([], [phone]);
+
+        Assert.Equal([@"\Internal Storage\202401_a\IMG_0004.JPG"], phone.Downloaded);
+        Assert.Equal(1, summary.Added);
+        Assert.DoesNotContain("2019/2019-07/IMG_0001.JPG", LibraryFiles());
+    }
+
+    [Fact]
+    public void A_second_photo_with_the_same_name_and_size_is_new_while_the_first_is_still_there()
+    {
+        PhoneFile first = new(@"\DCIM\100APPLE\IMG_0001.JPG", 500), second = new(@"\DCIM\101APPLE\IMG_0001.JPG", 500);
+
+        Assert.Equal([second], PhoneImporter.NotImported([first, second], [first]));
+        Assert.Empty(PhoneImporter.NotImported([second], [first]));
+        Assert.Empty(PhoneImporter.NotImported([second with { Path = @"\DCIM\101APPLE\img_0001.jpg" }], [first]));
+        Assert.Equal([second with { Size = 501 }], PhoneImporter.NotImported([second with { Size = 501 }], [first]));
+        // Two photos where one was imported: only one of them can be that one.
+        Assert.Equal([second], PhoneImporter.NotImported([first with { Path = @"\a\IMG_0001.JPG" }, second], [first]));
+    }
+
+    [Fact]
+    public void The_phone_stays_connected_for_the_whole_copy_and_is_let_go_afterwards()
+    {
+        var phone = IPhoneWithThreePhotos();
+        phone.BeforeDownload = _ => Assert.True(phone.IsOpen);
+        phone.Broken.Add(@"\Internal Storage\DCIM\100APPLE\IMG_0002.JPG");
+
+        NewJob().Run([], [phone]);
+
+        Assert.Equal(1, phone.Sessions);
+        Assert.False(phone.IsOpen);
+    }
+
+    [Fact]
     public void A_phone_that_stops_responding_is_reported_and_folders_still_import()
     {
         var phone = new FakePhone("p", "Phone");

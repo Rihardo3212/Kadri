@@ -13,6 +13,11 @@ public sealed class FakePhone(string id, string name) : IPhone
 
     public List<string> Downloaded { get; } = [];
 
+    /// <summary>How often the phone was kept open, and whether it still is.</summary>
+    public int Sessions { get; private set; }
+
+    public bool IsOpen { get; private set; }
+
     /// <summary>Paths whose download throws an <see cref="IOException"/>.</summary>
     public HashSet<string> Broken { get; } = [];
 
@@ -31,6 +36,28 @@ public sealed class FakePhone(string id, string name) : IPhone
     {
         _files[path] = content;
         return this;
+    }
+
+    /// <summary>What an iOS update does: the same photos in other folders.</summary>
+    public void MoveFolder(string from, string to)
+    {
+        foreach (var path in _files.Keys.Where(k => k.StartsWith(from, StringComparison.Ordinal)).ToList())
+        {
+            _files.Remove(path, out var content);
+            _files[to + path[from.Length..]] = content!;
+        }
+    }
+
+    public IDisposable KeepOpen()
+    {
+        Sessions++;
+        IsOpen = true;
+        return new Session(this);
+    }
+
+    private sealed class Session(FakePhone phone) : IDisposable
+    {
+        public void Dispose() => phone.IsOpen = false;
     }
 
     public IReadOnlyList<PhoneFile> ListMedia(CancellationToken cancellationToken) =>

@@ -2,7 +2,11 @@ namespace Kadri.Core.Phones;
 
 /// <summary>A photo or video on a phone.</summary>
 /// <param name="Path">The phone's own path, for example <c>\Internal Storage\DCIM\100APPLE\IMG_0001.HEIC</c>.</param>
-public sealed record PhoneFile(string Path, long Size);
+public sealed record PhoneFile(string Path, long Size)
+{
+    /// <summary>For example <c>IMG_0001.HEIC</c>. Phone paths have a backslash on every system.</summary>
+    public string Name => Path[(Path.LastIndexOfAny(['\\', '/']) + 1)..];
+}
 
 /// <summary>
 /// A connected phone. Implementations only ever read from the phone (PLAN.md 5.9) and wrap device errors
@@ -24,4 +28,17 @@ public interface IPhone
 
     /// <summary>Copies the phone's own small preview of a file (a JPEG as a rule). False when it has none.</summary>
     bool TryDownloadThumbnail(PhoneFile file, Stream destination, CancellationToken cancellationToken) => false;
+
+    /// <summary>
+    /// Stays connected until the result is disposed, which makes copying many files after <see cref="ListMedia"/> much
+    /// quicker. Everything also works without it.
+    /// </summary>
+    IDisposable KeepOpen() => new NothingToClose();
+
+    private sealed class NothingToClose : IDisposable
+    {
+        public void Dispose()
+        {
+        }
+    }
 }

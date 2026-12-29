@@ -1,5 +1,6 @@
 using Kadri.Core.Dates;
 using Kadri.Core.Library;
+using Kadri.Core.Phones;
 using Kadri.Core.Tests.Helpers;
 
 namespace Kadri.Core.Tests;
@@ -81,9 +82,8 @@ public sealed class LibraryIndexTests : IDisposable
         index.AddPhoneImport("iphone-1", @"Internal Storage\DCIM\100APPLE\IMG_0001.HEIC", 2048, DateTime.UtcNow);
         index.AddPhoneImport("iphone-1", @"Internal Storage\DCIM\100APPLE\IMG_0001.HEIC", 2048, DateTime.UtcNow);
 
-        Assert.True(index.IsPhoneFileImported("iphone-1", @"Internal Storage\DCIM\100APPLE\IMG_0001.HEIC", 2048));
-        Assert.False(index.IsPhoneFileImported("iphone-1", @"Internal Storage\DCIM\100APPLE\IMG_0001.HEIC", 4096));
-        Assert.False(index.IsPhoneFileImported("android-2", @"Internal Storage\DCIM\100APPLE\IMG_0001.HEIC", 2048));
+        Assert.Equal([new PhoneFile(@"Internal Storage\DCIM\100APPLE\IMG_0001.HEIC", 2048)], index.ImportedPhoneFiles("iphone-1"));
+        Assert.Empty(index.ImportedPhoneFiles("android-2"));
     }
 
     [Fact]

@@ -16,6 +16,15 @@ public sealed class WpdPhone : IPhone, IDisposable
     private readonly MediaDevice _device;
     private readonly Lock _lock = new();
 
+    /// <summary>
+    /// The files seen by <see cref="ListMedia"/> while <see cref="KeepOpen"/> is on. Finding a file by its path makes Windows
+    /// list every folder on the way again, which takes seconds in a folder with thousands of photos; these go straight to
+    /// the file. They are only good for as long as the connection lasts.
+    /// </summary>
+    private readonly Dictionary<string, MediaFileInfo> _found = new(StringComparer.Ordinal);
+    private int _sessions;
+    private int _failuresInARow;
+
     private WpdPhone(MediaDevice device, string id, string name, bool isApple)
     {
         _device = device;
@@ -110,93 +119,76 @@ public sealed class WpdPhone : IPhone, IDisposable
         }
     }
 
-    public IReadOnlyList<PhoneFile> ListMedia(CancellationToken cancellationToken)
+    public IDisposable KeepOpen()
     {
         lock (_lock)
         {
-            return Wrap(() =>
-            {
-                _device.Connect(MediaDeviceAccess.GenericRead, MediaDeviceShare.Read, false);
-                try
-                {
-                    var files = new List<PhoneFile>();
-                    foreach (var storage in _device.GetRootDirectory().EnumerateDirectories())
-                    {
-                        if (IsApple)
-                        {
-                            // An iPhone shows only its photos and videos: in DCIM\100APPLE on older iOS versions, in
-                            // folders such as 202401_a right in the storage on newer ones.
-                            Collect(storage, files, cancellationToken);
-                            continue;
-                        }
-
-                        foreach (var folder in AndroidFolders)
-                        {
-                            var path = storage.FullName.TrimEnd('\\') + "\\" + folder;
-                            if (_device.DirectoryExists(path))
-                            {
-                                Collect(_device.GetDirectoryInfo(path), files, cancellationToken);
-                            }
-                        }
-                    }
-
-                    return files;
-                }
-                finally
-                {
-                    Disconnect(_device);
-                }
-            });
+            _sessions++;
         }
+
+        return new Session(this);
     }
+
+    public IReadOnlyList<PhoneFile> ListMedia(CancellationToken cancellationToken) => Connected(() =>
+    {
+        var files = new List<PhoneFile>();
+        _found.Clear();
+        foreach (var storage in _device.GetRootDirectory().EnumerateDirectories())
+        {
+            if (IsApple)
+            {
+                // An iPhone shows only its photos and videos: in DCIM\100APPLE on older iOS versions, in
+                // folders such as 202401_a right in the storage on newer ones.
+                Collect(storage, files, cancellationToken);
+                continue;
+            }
+
+            foreach (var folder in AndroidFolders)
+            {
+                var path = storage.FullName.TrimEnd('\\') + "\\" + folder;
+                if (_device.DirectoryExists(path))
+                {
+                    Collect(_device.GetDirectoryInfo(path), files, cancellationToken);
+                }
+            }
+        }
+
+        return files;
+    });
 
     public void Download(PhoneFile file, Stream destination, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        lock (_lock)
+        Connected(() =>
         {
-            Wrap(() =>
+            if (_found.TryGetValue(file.Path, out var known))
             {
-                _device.Connect(MediaDeviceAccess.GenericRead, MediaDeviceShare.Read, false);
-                try
-                {
-                    _device.DownloadFile(file.Path, destination);
-                }
-                finally
-                {
-                    Disconnect(_device);
-                }
+                using var source = known.OpenRead();
+                source.CopyTo(destination);
+            }
+            else
+            {
+                _device.DownloadFile(file.Path, destination);
+            }
 
-                return 0;
-            });
-        }
+            return 0;
+        });
     }
 
     public bool TryDownloadThumbnail(PhoneFile file, Stream destination, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        lock (_lock)
+        try
         {
-            try
+            return Connected(() =>
             {
-                return Wrap(() =>
-                {
-                    _device.Connect(MediaDeviceAccess.GenericRead, MediaDeviceShare.Read, false);
-                    try
-                    {
-                        _device.DownloadThumbnail(file.Path, destination);
-                        return destination.Position > 0;
-                    }
-                    finally
-                    {
-                        Disconnect(_device);
-                    }
-                });
-            }
-            catch (IOException)
-            {
-                return false; // Many phones have no preview for some files.
-            }
+                _device.DownloadThumbnail(file.Path, destination);
+                return destination.Position > 0;
+            });
+        }
+        catch (IOException)
+        {
+            return false; // Many phones have no preview for some files.
         }
     }
 
@@ -233,14 +225,19 @@ public sealed class WpdPhone : IPhone, IDisposable
         }
     }
 
-    private static void Collect(MediaDirectoryInfo folder, List<PhoneFile> files, CancellationToken cancellationToken)
+    private void Collect(MediaDirectoryInfo folder, List<PhoneFile> files, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         foreach (var file in folder.EnumerateFiles())
         {
             if (MediaTypes.IsMedia(file.Name) && !file.Name.StartsWith('.'))
             {
-                files.Add(new PhoneFile(file.FullName, (long)file.Length));
+                var path = file.FullName;
+                files.Add(new PhoneFile(path, (long)file.Length));
+                if (_sessions > 0)
+                {
+                    _found[path] = file;
+                }
             }
         }
 
@@ -249,6 +246,55 @@ public sealed class WpdPhone : IPhone, IDisposable
             if (!sub.Name.StartsWith('.'))
             {
                 Collect(sub, files, cancellationToken);
+            }
+        }
+    }
+
+    /// <summary>Runs <paramref name="action"/> with the phone connected, one at a time, and lets go of it unless it is kept open.</summary>
+    private T Connected<T>(Func<T> action)
+    {
+        lock (_lock)
+        {
+            var worked = false;
+            try
+            {
+                var result = DeviceErrors.Wrap(Name, () =>
+                {
+                    if (!_device.IsConnected)
+                    {
+                        _device.Connect(MediaDeviceAccess.GenericRead, MediaDeviceShare.Read, false);
+                    }
+
+                    return action();
+                });
+                worked = true;
+                return result;
+            }
+            finally
+            {
+                // One file that the phone can't hand over says nothing about the connection; several do, so start a new one.
+                _failuresInARow = worked ? 0 : _failuresInARow + 1;
+                if (_sessions == 0 || _failuresInARow > 1)
+                {
+                    LetGo();
+                }
+            }
+        }
+    }
+
+    private void LetGo()
+    {
+        _found.Clear();
+        Disconnect(_device);
+    }
+
+    private void EndSession()
+    {
+        lock (_lock)
+        {
+            if (--_sessions == 0)
+            {
+                LetGo();
             }
         }
     }
@@ -267,5 +313,17 @@ public sealed class WpdPhone : IPhone, IDisposable
         }
     }
 
-    private T Wrap<T>(Func<T> action) => DeviceErrors.Wrap(Name, action);
+    private sealed class Session(WpdPhone phone) : IDisposable
+    {
+        private bool _ended;
+
+        public void Dispose()
+        {
+            if (!_ended)
+            {
+                _ended = true;
+                phone.EndSession();
+            }
+        }
+    }
 }

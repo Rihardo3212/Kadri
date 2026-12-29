@@ -49,7 +49,16 @@ public sealed partial class Importer
     public ImportSummary Import(
         IReadOnlyList<ImportSource> sources,
         IProgress<ImportProgress>? progress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) => Import(sources, [], [], progress, cancellationToken);
+
+    /// <param name="failures">Phone files that did not get as far as staging: they belong in this import's log and summary.</param>
+    /// <param name="problems">What went wrong with the phones as a whole.</param>
+    internal ImportSummary Import(
+        IReadOnlyList<ImportSource> sources,
+        IReadOnlyList<ImportFailure> failures,
+        IReadOnlyList<ImportProblem> problems,
+        IProgress<ImportProgress>? progress,
+        CancellationToken cancellationToken)
     {
         foreach (var source in sources)
         {
@@ -61,6 +70,16 @@ public sealed partial class Importer
         using var index = LibraryIndex.Open(_library);
         using var log = ImportLog.Create(_library.LogsFolder, NowLocal());
         summary.LogPath = log.Path;
+        foreach (var failure in failures)
+        {
+            summary.AddFailure(failure);
+            log.Write(new ImportLogEntry(NowLocal(), failure.SourceName, failure.Path, null, null, "", nameof(ImportResult.Failed), failure.Reason));
+        }
+
+        foreach (var problem in problems)
+        {
+            log.Write(new ImportLogEntry(NowLocal(), problem.SourceName, "", null, null, "", "SourceFailed", problem.Detail));
+        }
 
         try
         {
@@ -75,6 +94,12 @@ public sealed partial class Importer
         {
             // Every other file would fail the same way. What was done so far is kept.
             summary.AddProblem(new ImportProblem(_library.Root, ImportProblemKind.DiskFull, ex.Message));
+        }
+
+        // A full drive is one problem, however many sources ran into it.
+        foreach (var problem in problems.Where(p => p.Kind != ImportProblemKind.DiskFull || summary.Problems.All(s => s.Kind != p.Kind)))
+        {
+            summary.AddProblem(problem);
         }
 
         return summary;
@@ -226,7 +251,7 @@ public sealed partial class Importer
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && !DiskSpace.IsFull(ex))
         {
-            summary.Failed++;
+            summary.AddFailure(new ImportFailure(source.Name, file.FullPath, ex.Message));
             Log(log, source, file, null, date.Value, date.Source, ImportResult.Failed, ex.Message);
             return (ImportResult.Failed, null);
         }

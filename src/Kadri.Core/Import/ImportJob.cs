@@ -43,6 +43,7 @@ public sealed class ImportJob
             try
             {
                 progress?.Report(new ImportProgress(phone.Name, ImportStage.Scanning, 0, 0, null));
+                using var open = phone.KeepOpen();
                 var scan = _phones.Scan(phone, cancellationToken);
                 var download = _phones.Download(scan, progress, cancellationToken);
                 staged.Add(download);
@@ -70,11 +71,10 @@ public sealed class ImportJob
         }
 
         var sources = folders.Concat(staged.Where(s => Directory.Exists(s.Source.Path)).Select(s => s.Source)).ToList();
-        ImportSummary summary;
         _importer.FileImported += OnFile;
         try
         {
-            summary = _importer.Import(sources, progress, cancellationToken);
+            return _importer.Import(sources, [.. staged.SelectMany(s => s.Failures)], problems, progress, cancellationToken);
         }
         finally
         {
@@ -85,14 +85,5 @@ public sealed class ImportJob
                 _phones.RecordImported(phone.Phone, imported[phone.Source.Path]);
             }
         }
-
-        // A full drive is one problem, however many sources ran into it.
-        foreach (var problem in problems.Where(p => p.Kind != ImportProblemKind.DiskFull || summary.Problems.All(s => s.Kind != p.Kind)))
-        {
-            summary.AddProblem(problem);
-        }
-
-        summary.Failed += staged.Sum(s => s.DownloadFailed);
-        return summary;
     }
 }
